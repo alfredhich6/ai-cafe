@@ -398,8 +398,13 @@ function MenuManagement({ data, onRefresh }) {
 }
 
 
-function TableManagement({ tables, onCreate, onStatus, busyId }) {
+function TableManagement({ tables, orders, onCreate, onStatus, onAssign, busyId }) {
   const [form, setForm] = useState({ label: '', seats: '2' });
+  const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
+  const dineInOrders = orders.filter(order => order.orderType === 'DINE_IN' && activeStatuses.includes(order.status));
+  const unassignedOrders = dineInOrders.filter(order => !order.tableId);
+  const assignedTo = tableId => dineInOrders.filter(order => order.tableId === tableId);
+  const tableChoices = tables.filter(table => table.status !== 'RESERVED');
   async function submit(event) {
     event.preventDefault();
     if (!form.label.trim()) return;
@@ -407,27 +412,62 @@ function TableManagement({ tables, onCreate, onStatus, busyId }) {
       setForm({ label: '', seats: '2' });
     }
   }
-  return <div className="menu-management">
-    <form className="manager-form" onSubmit={submit}>
-      <div className="panel-heading"><h2>Add a table</h2><span>Floor plan</span></div>
-      <label>Table name<input required maxLength={40} value={form.label} onChange={event => setForm({ ...form, label: event.target.value })} placeholder="e.g. Window 1" /></label>
-      <label>Seats<input required type="number" min="1" max="20" value={form.seats} onChange={event => setForm({ ...form, seats: event.target.value })} /></label>
-      <button className="action-button" disabled={busyId === 'create' || !form.label.trim() || Number(form.seats) < 1 || Number(form.seats) > 20}>{busyId === 'create' ? 'Adding table…' : 'Add table'}</button>
-    </form>
-    <section className="data-panel">
-      <div className="panel-heading"><h2>Floor plan</h2><span>{tables.length} tables</span></div>
-      {tables.map(table => <article className="manager-record" key={table.id}>
-        <div><strong>{table.label}</strong><small>{table.seats} seats · Updated {table.updatedAt ? new Date(table.updatedAt).toLocaleString() : 'just now'}</small></div>
-        <div className="manager-record-actions">
-          <span className={'order-status status-' + String(table.status).toLowerCase()}>{table.status}</span>
-          <select aria-label={'Service status for ' + table.label} value={table.status} disabled={busyId === table.id} onChange={event => onStatus(table.id, event.target.value)}>
-            <option value="AVAILABLE">Available</option><option value="OCCUPIED">Occupied</option><option value="RESERVED">Reserved</option>
-          </select>
-        </div>
-      </article>)}
-      {!tables.length && <p className="panel-empty">No tables yet. Add the first table to start managing floor service.</p>}
+  return <div className="table-workspace">
+    <section className="table-summary" aria-label="Table service summary">
+      <div><strong>{tables.length}</strong><span>Total tables</span></div>
+      <div><strong>{tables.filter(table => table.status === 'AVAILABLE').length}</strong><span>Available</span></div>
+      <div><strong>{tables.filter(table => table.status === 'OCCUPIED').length}</strong><span>Occupied</span></div>
+      <div><strong>{unassignedOrders.length}</strong><span>Unassigned dine-in orders</span></div>
     </section>
-    <p className="login-note">Table availability is stored by the café service. Changes are shared with other signed-in staff.</p>
+    <div className="table-management-layout">
+      <form className="manager-form table-create-form" onSubmit={submit}>
+        <div className="panel-heading"><h2>Add a table</h2><span>Floor setup</span></div>
+        <label>Table name<input required maxLength={40} value={form.label} onChange={event => setForm({ ...form, label: event.target.value })} placeholder="e.g. Window 1" /></label>
+        <label>Seats<input required type="number" min="1" max="20" value={form.seats} onChange={event => setForm({ ...form, seats: event.target.value })} /></label>
+        <button className="action-button" disabled={busyId === 'create' || !form.label.trim() || Number(form.seats) < 1 || Number(form.seats) > 20}>{busyId === 'create' ? 'Adding table…' : 'Add table'}</button>
+      </form>
+      <section className="data-panel table-legend-panel">
+        <div className="panel-heading"><h2>Service key</h2><span>Live status</span></div>
+        <div className="table-legend">
+          <span><i className="table-dot table-dot-available" />Available</span>
+          <span><i className="table-dot table-dot-occupied" />Occupied</span>
+          <span><i className="table-dot table-dot-reserved" />Reserved</span>
+        </div>
+        <p className="login-note">Assign active dine-in orders to a table. Tables with active orders cannot be released until those orders are completed or unassigned.</p>
+      </section>
+    </div>
+    <section className="data-panel floor-plan-panel">
+      <div className="panel-heading"><div><h2>Floor plan</h2><p className="table-panel-subtitle">A live view of seating and service activity.</p></div><span>{tables.length} tables · {tables.reduce((sum, table) => sum + Number(table.seats || 0), 0)} seats</span></div>
+      <div className="floor-plan-stage">
+        <div className="floor-plan-counter"><span>COUNTER</span><strong>ORDER & PICK-UP</strong></div>
+        <div className="floor-plan-tables">
+          {tables.map(table => {
+            const tableOrders = assignedTo(table.id);
+            return <article className={`floor-table floor-table-${String(table.status).toLowerCase()}`} key={table.id}>
+              <div className="floor-table-top"><span className="table-number-mark" aria-hidden="true">✳</span><span className="order-status">{table.status}</span></div>
+              <h3>{table.label}</h3>
+              <p>{table.seats} seats</p>
+              <div className="floor-table-orders">
+                {tableOrders.length ? tableOrders.map(order => <div className="floor-table-order" key={order.id}><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {statusLabel[order.status] || order.status}</span></div>)
+                  : <span className="floor-table-empty">{table.status === 'RESERVED' ? 'Reserved seating' : table.status === 'OCCUPIED' ? 'In service · no active order linked' : 'Ready for guests'}</span>}
+              </div>
+              <label className="floor-table-status">Table status<select aria-label={`Status for ${table.label}`} value={table.status} disabled={busyId === table.id} onChange={event => onStatus(table.id, event.target.value)}><option value="AVAILABLE">Available</option><option value="OCCUPIED">Occupied</option><option value="RESERVED">Reserved</option></select></label>
+            </article>;
+          })}
+          {!tables.length && <div className="floor-plan-empty"><span aria-hidden="true">⌑</span><h3>Your floor is ready to set up.</h3><p>Add your first table to see the floor plan here.</p></div>}
+        </div>
+        <div className="floor-plan-entrance"><span>ENTRANCE</span><i /></div>
+      </div>
+    </section>
+    <section className="data-panel table-service-panel">
+      <div className="panel-heading"><div><h2>Dine-in service queue</h2><p className="table-panel-subtitle">Assign each incoming dine-in order to its seating.</p></div><span>{dineInOrders.length} active orders</span></div>
+      {unassignedOrders.length ? <div className="table-order-queue">{unassignedOrders.map(order => <article className="table-queue-order" key={order.id}>
+        <div><strong>#{String(order.id).slice(0, 8)} · {order.customerName || 'Guest'}</strong><small>{(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} items · {statusLabel[order.status] || order.status}</small></div>
+        <label>Assign table<select aria-label={`Assign order ${String(order.id).slice(0, 8)} to table`} value="" disabled={busyId === order.id || !tableChoices.length} onChange={event => onAssign(order.id, event.target.value)}><option value="">Choose a table…</option>{tableChoices.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats · {table.status.toLowerCase()}</option>)}</select></label>
+      </article>)}</div>
+        : <p className="panel-empty">{dineInOrders.length ? 'All active dine-in orders are assigned to a table.' : 'No active dine-in orders. New dine-in orders will appear here.'}</p>}
+      <p className="login-note">Takeaway and delivery orders are not shown in the table-service queue. Completed and cancelled orders are excluded.</p>
+    </section>
   </div>;
 }
 
@@ -547,7 +587,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         items: Array.isArray(items) ? items : [],
       }));
     else if (section === 'team') load = apiRequest('/staff/users', options);
-    else if (section === 'tables') load = apiRequest('/staff/tables', options);
+    else if (section === 'tables') load = Promise.all([apiRequest('/staff/tables', options), apiRequest('/staff/orders', options)]).then(([tables, orders]) => ({ tables: Array.isArray(tables) ? tables : [], orders: Array.isArray(orders) ? orders : [] }));
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
     else if (section === 'settings') load = Promise.all([
       apiRequest('/staff/orders', options),
@@ -678,6 +718,25 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }
   }
 
+  async function assignOrderToTable(orderId, tableId) {
+    setBusyId(orderId);
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(orderId) + '/table', {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ tableId }),
+      });
+      setNotice('Dine-in order assigned to its table.');
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setNotice(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function updateTableStatus(id, status) {
     setBusyId(id);
     setNotice('');
@@ -720,7 +779,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'orders' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
-          : section === 'tables' ? <TableManagement tables={Array.isArray(state.data) ? state.data : []} onCreate={createTable} onStatus={updateTableStatus} busyId={busyId} />
+          : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
           : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} />
           : <div className="data-panel"><div className="panel-heading"><h2>Service status</h2><span>{state.data?.status || 'Unknown'}</span></div><div className="data-row"><div><strong>{state.data?.service || 'AI Café API'}</strong><small>Backend service</small></div><span>{state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : '—'}</span></div></div>}
