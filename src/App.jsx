@@ -295,6 +295,25 @@ function MenuManagement({ data, onRefresh }) {
   </div>;
 }
 
+
+function ManagerSetup({ onSetup, busy, error }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const mismatch = confirmPassword.length > 0 && password !== confirmPassword;
+  return <form className="login-panel" onSubmit={event => { event.preventDefault(); onSetup(username, password); }}>
+    <p className="eyebrow">FIRST-RUN SETUP</p><h2>Create the café Manager</h2>
+    <p className="login-note">This one-time setup creates the first Manager account. Choose a username and a strong password; no default credentials are provided.</p>
+    <label>Manager username<input autoComplete="username" minLength={3} maxLength={32} pattern="[A-Za-z0-9._-]{3,32}" value={username} onChange={event => setUsername(event.target.value)} required /></label>
+    <label>Password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} value={password} onChange={event => setPassword(event.target.value)} required /></label>
+    <label>Confirm password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required /></label>
+    {mismatch && <p className="inline-error">The passwords do not match.</p>}
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    <button className="action-button" type="submit" disabled={busy || !username || password.length < 12 || password.length > 72 || password !== confirmPassword}>{busy ? 'Creating Manager…' : 'Create Manager account'}</button>
+    <p className="login-note">For security, the backend accepts initial setup only from a loopback connection. For remote setup, use an SSH local port-forward.</p>
+  </form>;
+}
+
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
   const [state, setState] = useState({ loading: false, data: null, error: null });
@@ -302,6 +321,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [busyId, setBusyId] = useState(null);
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [setupState, setSetupState] = useState({ loading: false, required: false, error: null });
+  const [setupBusy, setSetupBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [eyebrow, title, description] = copy[section] || copy.overview;
 
@@ -330,6 +351,39 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     });
     return () => controller.abort();
   }, [configured, section, refresh]);
+
+  useEffect(() => {
+    if (state.error?.status !== 401 || !configured) return undefined;
+    const controller = new AbortController();
+    setSetupState({ loading: true, required: false, error: null });
+    apiRequest('/setup/status', { signal: controller.signal, credentials: 'include' })
+      .then(result => {
+        if (!controller.signal.aborted) setSetupState({ loading: false, required: Boolean(result?.setupRequired), error: null });
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) setSetupState({ loading: false, required: false, error });
+      });
+    return () => controller.abort();
+  }, [state.error, configured]);
+
+  async function createInitialManager(username, password) {
+    setSetupBusy(true);
+    setLoginError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/setup/manager', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ username, password }),
+      });
+      setSetupState({ loading: false, required: false, error: null });
+      await signIn(username, password);
+    } catch (error) {
+      setLoginError(messageFor(error));
+    } finally {
+      setSetupBusy(false);
+    }
+  }
 
   async function signIn(username, password) {
     setLoginBusy(true);
@@ -378,7 +432,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   }
 
   const orders = Array.isArray(state.data) ? state.data : [];
-  const needsLogin = state.error?.status === 401 || state.error?.status === 403;
+  const needsLogin = state.error?.status === 401;
   const online = !state.loading && !state.error && state.data !== null;
   return <div className="staff-app">
     <a className="skip-link" href="#workspace-main">Skip to workspace</a>
@@ -395,7 +449,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         {!configured ? <section className="workspace-empty"><h2>Backend URL is not configured</h2><p>Set VITE_API_BASE_URL to your backend API base path and restart the frontend development server.</p></section>
           : section === 'tables' ? <section className="workspace-empty"><div className="empty-mark">▦</div><p className="eyebrow">TABLE SERVICE</p><h2>Table workflow is not available yet</h2><p>The current backend contract does not include table endpoints. This screen will be connected when that workflow is implemented.</p></section>
           : state.loading ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
-          : needsLogin ? <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
+          : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <><section className="welcome-panel"><div><p className="eyebrow">BACKEND STATUS</p><h2>{state.data?.status === 'ok' ? 'Your café service is online.' : 'The café service responded.'}</h2><p>Service: {state.data?.service || 'AI Café API'} · Last checked: {state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : 'just now'}</p></div><span className="welcome-symbol">a.</span></section><div className="overview-grid">{sections.slice(1, 6).map(([id, label]) => <button className="workspace-card" key={id} onClick={() => navigate(id)}><span className="workspace-card-arrow">↗</span><strong>{label}</strong><span>{copy[id][2]}</span><small>Open workspace</small></button>)}</div></>
           : section === 'orders' || section === 'kitchen' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} kitchen={section === 'kitchen'} />
