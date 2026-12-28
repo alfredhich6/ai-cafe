@@ -17,6 +17,8 @@
 - [x] Add a shared API client with configurable base URL and structured errors.
 - [x] Add dependency-free API client tests and run them in CI.
 - [x] Add skip navigation, visible keyboard focus, reduced-motion support, and semantic page landmarks.
+- [x] Parse structured JSON error media types and preserve plain-text error bodies in the API client.
+- [x] Add descriptive document metadata and font preconnect hints.
 - [ ] Complete keyboard and narrow-viewport manual QA.
 - [ ] Inspect the backend API contract when available.
 
