@@ -125,3 +125,12 @@ test('normalizes invalid staff deep links to the overview route', () => {
   assert.ok(app.includes('useState(sectionFromHash)'));
   assert.ok(app.includes('setSection(sectionFromHash())'));
 });
+
+test('keeps menu management safe before menu data is available', () => {
+  assert.match(app, /function MenuManagement\(\{ data, onRefresh \}\) \{/);
+  assert.match(app, /Array\.isArray\(data\?\.categories\) \? data\.categories : \[\]/);
+  assert.match(app, /Array\.isArray\(data\?\.items\) \? data\.items : \[\]/);
+  assert.match(app, /useState\(\{ loading: true, data: null, error: null \}\)/);
+  assert.match(app, /categories: Array\.isArray\(categories\) \? categories : \[\]/);
+  assert.match(app, /items: Array\.isArray\(items\) \? items : \[\]/);
+});
