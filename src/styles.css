@@ -144,3 +144,17 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 @media(max-width:950px){.dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.dashboard-columns{grid-template-columns:1fr}.dashboard-recent-row{grid-template-columns:58px minmax(80px,1fr) auto}.dashboard-recent-row .dashboard-order-total{display:none}}
 @media(max-width:460px){.dashboard-toolbar{align-items:flex-start;flex-direction:column}.dashboard-metrics{gap:8px}.dashboard-metric{min-height:112px;padding:14px}.dashboard-metric>strong{font-size:25px}.dashboard-panel{padding-inline:14px}.dashboard-meta{flex-direction:column}.dashboard-recent-row{grid-template-columns:52px minmax(60px,1fr) auto;gap:7px}.dashboard-recent-row .order-status{font-size:8px;padding:5px 6px}}
+
+/* Complete order operations workspace */
+.orders-workspace{display:grid;gap:16px}
+.orders-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.orders-summary>div{display:grid;gap:6px;padding:17px 18px;border:1px solid #e4e9e1;background:#fff}
+.orders-summary strong{font:500 27px 'Playfair Display',serif;color:#2d4e37}
+.orders-summary span{font-size:10px;color:#7a8178}
+.orders-toolbar{display:flex;align-items:end;gap:12px;padding:16px 18px;border:1px solid #e4e9e1;background:#fff}
+.orders-toolbar label{display:grid;gap:6px;color:#535d53;font-size:10px;font-weight:700}
+.orders-search{flex:1}
+.orders-toolbar input,.orders-toolbar select{min-width:0;width:100%;padding:10px 11px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#252c26;font:inherit;font-weight:400}
+.orders-toolbar .quiet-button{flex:0 0 auto;min-height:36px}
+.orders-refresh-error{margin:0;padding:11px 14px;border:1px solid #ead8c7;background:#fbf5ed;color:#8b6538;font-size:11px}
+@media(max-width:620px){.orders-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.orders-toolbar{align-items:stretch;flex-direction:column}.orders-toolbar .quiet-button{width:100%}}

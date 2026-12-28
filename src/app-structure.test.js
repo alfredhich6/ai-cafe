@@ -163,3 +163,14 @@ test('renders a live operational overview with real order and table metrics', as
   assert.match(dashboard, /Auto-refreshes every 30 seconds/);
   assert.match(app, /setInterval\(\(\) => setRefresh/);
 });
+
+
+test('Orders and Kitchen provide searchable, filterable live operations queues with refresh and workload totals', () => {
+  assert.match(app, /function OrderList\(\{ orders, onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null \}\)/);
+  assert.match(app, /Search orders/);
+  assert.match(app, /Status<select value=\{filter\}/);
+  assert.match(app, /orders-summary/);
+  assert.match(app, /No orders match these filters/);
+  assert.match(app, /onRefresh=\{\(\) => setRefresh/);
+  assert.match(app, /Updated \$\{/);
+});
