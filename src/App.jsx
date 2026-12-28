@@ -400,72 +400,64 @@ function MenuManagement({ data, onRefresh }) {
 
 function TableManagement({ tables, orders, onCreate, onStatus, onAssign, busyId }) {
   const [form, setForm] = useState({ label: '', seats: '2' });
+  const [tableZones, setTableZones] = useState({});
+  const [draggedTable, setDraggedTable] = useState(null);
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
   const dineInOrders = orders.filter(order => order.orderType === 'DINE_IN' && activeStatuses.includes(order.status));
   const unassignedOrders = dineInOrders.filter(order => !order.tableId);
   const assignedTo = tableId => dineInOrders.filter(order => order.tableId === tableId);
   const tableChoices = tables.filter(table => table.status !== 'RESERVED');
+  useEffect(() => {
+    setTableZones(current => {
+      const next = { ...current };
+      tables.forEach((table, index) => { if (!next[table.id]) next[table.id] = index % 3 === 2 ? 'outdoor' : 'indoor'; });
+      Object.keys(next).forEach(id => { if (!tables.some(table => String(table.id) === id)) delete next[id]; });
+      return next;
+    });
+  }, [tables]);
   async function submit(event) {
     event.preventDefault();
     if (!form.label.trim()) return;
-    if (await onCreate({ label: form.label.trim(), seats: Number(form.seats) })) {
-      setForm({ label: '', seats: '2' });
-    }
+    if (await onCreate({ label: form.label.trim(), seats: Number(form.seats) })) setForm({ label: '', seats: '2' });
+  }
+  function moveTable(tableId, zone) { setTableZones(current => ({ ...current, [tableId]: zone })); }
+  function renderTable(table) {
+    const tableOrders = assignedTo(table.id);
+    return <article className={`mixed-table-card floor-table-${String(table.status).toLowerCase()}`} key={table.id} draggable onDragStart={event => { setDraggedTable(table.id); event.dataTransfer.setData('text/plain', String(table.id)); event.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => setDraggedTable(null)} aria-label={`${table.label}, ${table.seats} seats, ${table.status}`}>
+      <div className="mixed-table-top"><span className="mixed-table-icon" aria-hidden="true">✳</span><span className="order-status">{table.status}</span></div>
+      <h3>{table.label}</h3><p>{table.seats} seats</p>
+      <div className="floor-table-orders">{tableOrders.length ? tableOrders.map(order => <div className="floor-table-order" key={order.id}><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {statusLabel[order.status] || order.status}</span></div>) : <span className="floor-table-empty">{table.status === 'RESERVED' ? 'Reserved seating' : table.status === 'OCCUPIED' ? 'In service · no active order linked' : 'Ready for guests'}</span>}</div>
+      <label className="floor-table-status">Table status<select aria-label={`Status for ${table.label}`} value={table.status} disabled={busyId === table.id} onChange={event => onStatus(table.id, event.target.value)}><option value="AVAILABLE">Available</option><option value="OCCUPIED">Occupied</option><option value="RESERVED">Reserved</option></select></label>
+      <label className="mixed-zone-select">Area<select aria-label={`Area for ${table.label}`} value={tableZones[table.id] || 'indoor'} onChange={event => moveTable(table.id, event.target.value)}><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option></select></label>
+    </article>;
+  }
+  function renderZone(zone, title, subtitle, icon) {
+    const zoneTables = tables.filter(table => (tableZones[table.id] || 'indoor') === zone);
+    return <section className={`mixed-zone mixed-zone-${zone}`} onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }} onDrop={event => { event.preventDefault(); const id = event.dataTransfer.getData('text/plain') || draggedTable; if (id) moveTable(id, zone); setDraggedTable(null); }} aria-label={title + ' seating area'}>
+      <div className="mixed-zone-heading"><div><span className="mixed-zone-kicker">{icon} ZONE 0{zone === 'indoor' ? '1' : '2'}</span><h3>{title}</h3><p>{subtitle}</p></div><span className="mixed-zone-count">{zoneTables.length} tables</span></div>
+      <div className="mixed-zone-scene">
+        {zone === 'indoor' ? <><div className="scene-counter"><span>BAR & COUNTER</span><strong>ORDER · COFFEE · PICK-UP</strong></div><div className="scene-window"><i /><i /><i /></div><div className="scene-floor-label">INDOOR LOUNGE</div></> : <><div className="scene-pergola"><span>GARDEN TERRACE</span></div><div className="scene-planter planter-one">✿</div><div className="scene-planter planter-two">♣</div><div className="scene-path" /><div className="scene-umbrella">☂</div></>}
+        <div className="mixed-zone-tables">{zoneTables.map(renderTable)}{!zoneTables.length && <div className="mixed-zone-empty">Drop a table here, or choose this area from its table card.</div>}</div>
+        {zone === 'outdoor' && <div className="scene-garden-edge"><span>PLANTING</span><span>OPEN AIR</span><span>PLANTING</span></div>}
+      </div>
+      <p className="mixed-zone-hint">Drag tables between areas, or use the Area selector on each table.</p>
+    </section>;
   }
   return <div className="table-workspace">
-    <section className="table-summary" aria-label="Table service summary">
-      <div><strong>{tables.length}</strong><span>Total tables</span></div>
-      <div><strong>{tables.filter(table => table.status === 'AVAILABLE').length}</strong><span>Available</span></div>
-      <div><strong>{tables.filter(table => table.status === 'OCCUPIED').length}</strong><span>Occupied</span></div>
-      <div><strong>{unassignedOrders.length}</strong><span>Unassigned dine-in orders</span></div>
-    </section>
+    <section className="table-summary" aria-label="Table service summary"><div><strong>{tables.length}</strong><span>Total tables</span></div><div><strong>{tables.filter(table => table.status === 'AVAILABLE').length}</strong><span>Available</span></div><div><strong>{tables.filter(table => table.status === 'OCCUPIED').length}</strong><span>Occupied</span></div><div><strong>{unassignedOrders.length}</strong><span>Unassigned dine-in orders</span></div></section>
     <div className="table-management-layout">
-      <form className="manager-form table-create-form" onSubmit={submit}>
-        <div className="panel-heading"><h2>Add a table</h2><span>Floor setup</span></div>
-        <label>Table name<input required maxLength={40} value={form.label} onChange={event => setForm({ ...form, label: event.target.value })} placeholder="e.g. Window 1" /></label>
-        <label>Seats<input required type="number" min="1" max="20" value={form.seats} onChange={event => setForm({ ...form, seats: event.target.value })} /></label>
-        <button className="action-button" disabled={busyId === 'create' || !form.label.trim() || Number(form.seats) < 1 || Number(form.seats) > 20}>{busyId === 'create' ? 'Adding table…' : 'Add table'}</button>
-      </form>
-      <section className="data-panel table-legend-panel">
-        <div className="panel-heading"><h2>Service key</h2><span>Live status</span></div>
-        <div className="table-legend">
-          <span><i className="table-dot table-dot-available" />Available</span>
-          <span><i className="table-dot table-dot-occupied" />Occupied</span>
-          <span><i className="table-dot table-dot-reserved" />Reserved</span>
-        </div>
-        <p className="login-note">Assign active dine-in orders to a table. Tables with active orders cannot be released until those orders are completed or unassigned.</p>
-      </section>
+      <form className="manager-form table-create-form" onSubmit={submit}><div className="panel-heading"><h2>Add a table</h2><span>Floor setup</span></div><label>Table name<input required maxLength={40} value={form.label} onChange={event => setForm({ ...form, label: event.target.value })} placeholder="e.g. Window 1" /></label><label>Seats<input required type="number" min="1" max="20" value={form.seats} onChange={event => setForm({ ...form, seats: event.target.value })} /></label><button className="action-button" disabled={busyId === 'create' || !form.label.trim() || Number(form.seats) < 1 || Number(form.seats) > 20}>{busyId === 'create' ? 'Adding table…' : 'Add table'}</button></form>
+      <section className="data-panel table-legend-panel"><div className="panel-heading"><h2>Service key</h2><span>Live status</span></div><div className="table-legend"><span><i className="table-dot table-dot-available" />Available</span><span><i className="table-dot table-dot-occupied" />Occupied</span><span><i className="table-dot table-dot-reserved" />Reserved</span></div><p className="login-note">Assign active dine-in orders to a table. Tables with active orders cannot be released until those orders are completed or unassigned.</p></section>
     </div>
-    <section className="data-panel floor-plan-panel">
-      <div className="panel-heading"><div><h2>Floor plan</h2><p className="table-panel-subtitle">A live view of seating and service activity. Updates every 15 seconds while this screen is open.</p></div><span>{tables.length} tables · {tables.reduce((sum, table) => sum + Number(table.seats || 0), 0)} seats</span></div>
-      <div className="floor-plan-stage">
-        <div className="floor-plan-counter"><span>COUNTER</span><strong>ORDER & PICK-UP</strong></div>
-        <div className="floor-plan-tables">
-          {tables.map(table => {
-            const tableOrders = assignedTo(table.id);
-            return <article className={`floor-table floor-table-${String(table.status).toLowerCase()}`} key={table.id}>
-              <div className="floor-table-top"><span className="table-number-mark" aria-hidden="true">✳</span><span className="order-status">{table.status}</span></div>
-              <h3>{table.label}</h3>
-              <p>{table.seats} seats</p>
-              <div className="floor-table-orders">
-                {tableOrders.length ? tableOrders.map(order => <div className="floor-table-order" key={order.id}><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {statusLabel[order.status] || order.status}</span></div>)
-                  : <span className="floor-table-empty">{table.status === 'RESERVED' ? 'Reserved seating' : table.status === 'OCCUPIED' ? 'In service · no active order linked' : 'Ready for guests'}</span>}
-              </div>
-              <label className="floor-table-status">Table status<select aria-label={`Status for ${table.label}`} value={table.status} disabled={busyId === table.id} onChange={event => onStatus(table.id, event.target.value)}><option value="AVAILABLE">Available</option><option value="OCCUPIED">Occupied</option><option value="RESERVED">Reserved</option></select></label>
-            </article>;
-          })}
-          {!tables.length && <div className="floor-plan-empty"><span aria-hidden="true">⌑</span><h3>Your floor is ready to set up.</h3><p>Add your first table to see the floor plan here.</p></div>}
-        </div>
-        <div className="floor-plan-entrance"><span>ENTRANCE</span><i /></div>
-      </div>
+    <section className="data-panel floor-plan-panel mixed-floor-panel">
+      <div className="panel-heading"><div><h2>Mixed indoor & outdoor floor plan</h2><p className="table-panel-subtitle">A flexible café layout with an indoor lounge and an open-air garden terrace. Drag any table between zones to arrange your seating.</p></div><span>{tables.length} tables · {tables.reduce((sum, table) => sum + Number(table.seats || 0), 0)} seats</span></div>
+      <div className="mixed-layout-toolbar"><span><i /> Indoor seating</span><span><i /> Outdoor / garden seating</span><small>Live table status · refreshes every 15 seconds</small></div>
+      <div className="mixed-floor-zones">{renderZone('indoor', 'Indoor café', 'Sheltered seating · counter · windows', '⌂')}{renderZone('outdoor', 'Outdoor terrace', 'Garden seating · open air · shaded tables', '☀')}</div>
+      {!tables.length && <p className="panel-empty">Add your first table to begin arranging your café floor.</p>}
+      <p className="mixed-layout-preview-note">Layout placement is a local preview in this branch; table status and order assignments remain connected to the café API.</p>
     </section>
-    <section className="data-panel table-service-panel">
-      <div className="panel-heading"><div><h2>Dine-in service queue</h2><p className="table-panel-subtitle">Assign each incoming dine-in order to its seating.</p></div><span>{dineInOrders.length} active orders</span></div>
-      {unassignedOrders.length ? <div className="table-order-queue">{unassignedOrders.map(order => <article className="table-queue-order" key={order.id}>
-        <div><strong>#{String(order.id).slice(0, 8)} · {order.customerName || 'Guest'}</strong><small>{(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} items · {statusLabel[order.status] || order.status}</small></div>
-        <label>Assign table<select aria-label={`Assign order ${String(order.id).slice(0, 8)} to table`} value="" disabled={busyId === order.id || !tableChoices.length} onChange={event => onAssign(order.id, event.target.value)}><option value="">Choose a table…</option>{tableChoices.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats · {table.status.toLowerCase()}</option>)}</select></label>
-      </article>)}</div>
-        : <p className="panel-empty">{dineInOrders.length ? 'All active dine-in orders are assigned to a table.' : 'No active dine-in orders. New dine-in orders will appear here.'}</p>}
+    <section className="data-panel table-service-panel"><div className="panel-heading"><div><h2>Dine-in service queue</h2><p className="table-panel-subtitle">Assign each incoming dine-in order to its seating.</p></div><span>{dineInOrders.length} active orders</span></div>
+      {unassignedOrders.length ? <div className="table-order-queue">{unassignedOrders.map(order => <article className="table-queue-order" key={order.id}><div><strong>#{String(order.id).slice(0, 8)} · {order.customerName || 'Guest'}</strong><small>{(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} items · {statusLabel[order.status] || order.status}</small></div><label>Assign table<select aria-label={`Assign order ${String(order.id).slice(0, 8)} to table`} value="" disabled={busyId === order.id || !tableChoices.length} onChange={event => onAssign(order.id, event.target.value)}><option value="">Choose a table…</option>{tableChoices.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats · {table.status.toLowerCase()}</option>)}</select></label></article>)}</div> : <p className="panel-empty">{dineInOrders.length ? 'All active dine-in orders are assigned to a table.' : 'No active dine-in orders. New dine-in orders will appear here.'}</p>}
       <p className="login-note">Takeaway and delivery orders are not shown in the table-service queue. Completed and cancelled orders are excluded.</p>
     </section>
   </div>;
