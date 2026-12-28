@@ -10,7 +10,7 @@ const copy = {
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'Follow active tickets and update preparation status.'],
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
-  tables: ['FLOOR MANAGEMENT', 'Tables', 'Table management will be connected when its backend workflow is available.'],
+  tables: ['FLOOR MANAGEMENT', 'Tables', 'Manage seating, availability and table service in real time.'],
   team: ['PEOPLE', 'Team', 'Review staff accounts managed by the café service.'],
   settings: ['WORKSPACE', 'Settings', 'Check the live connection to your café service.'],
 };
@@ -298,6 +298,39 @@ function MenuManagement({ data, onRefresh }) {
 }
 
 
+function TableManagement({ tables, onCreate, onStatus, busyId }) {
+  const [form, setForm] = useState({ label: '', seats: '2' });
+  async function submit(event) {
+    event.preventDefault();
+    if (!form.label.trim()) return;
+    if (await onCreate({ label: form.label.trim(), seats: Number(form.seats) })) {
+      setForm({ label: '', seats: '2' });
+    }
+  }
+  return <div className="menu-management">
+    <form className="manager-form" onSubmit={submit}>
+      <div className="panel-heading"><h2>Add a table</h2><span>Floor plan</span></div>
+      <label>Table name<input required maxLength={40} value={form.label} onChange={event => setForm({ ...form, label: event.target.value })} placeholder="e.g. Window 1" /></label>
+      <label>Seats<input required type="number" min="1" max="20" value={form.seats} onChange={event => setForm({ ...form, seats: event.target.value })} /></label>
+      <button className="action-button" disabled={busyId === 'create' || !form.label.trim() || Number(form.seats) < 1 || Number(form.seats) > 20}>{busyId === 'create' ? 'Adding table…' : 'Add table'}</button>
+    </form>
+    <section className="data-panel">
+      <div className="panel-heading"><h2>Floor plan</h2><span>{tables.length} tables</span></div>
+      {tables.map(table => <article className="manager-record" key={table.id}>
+        <div><strong>{table.label}</strong><small>{table.seats} seats · Updated {table.updatedAt ? new Date(table.updatedAt).toLocaleString() : 'just now'}</small></div>
+        <div className="manager-record-actions">
+          <span className={'order-status status-' + String(table.status).toLowerCase()}>{table.status}</span>
+          <select aria-label={'Service status for ' + table.label} value={table.status} disabled={busyId === table.id} onChange={event => onStatus(table.id, event.target.value)}>
+            <option value="AVAILABLE">Available</option><option value="OCCUPIED">Occupied</option><option value="RESERVED">Reserved</option>
+          </select>
+        </div>
+      </article>)}
+      {!tables.length && <p className="panel-empty">No tables yet. Add the first table to start managing floor service.</p>}
+    </section>
+    <p className="login-note">Table availability is stored by the café service. Changes are shared with other signed-in staff.</p>
+  </div>;
+}
+
 function ManagerSetup({ onSetup, busy, error }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -414,7 +447,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         items: Array.isArray(items) ? items : [],
       }));
     else if (section === 'team') load = apiRequest('/staff/users', options);
-    else if (section === 'tables') load = apiRequest('/staff/orders', options).then(() => ({ authenticated: true }));
+    else if (section === 'tables') load = apiRequest('/staff/tables', options);
     else load = Promise.all([
       apiRequest('/staff/orders', options),
       apiRequest('/system/status', options),
@@ -509,6 +542,46 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }
   }
 
+  async function createTable(payload) {
+    setBusyId('create');
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/tables', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('Table added to the floor plan.');
+      setRefresh(value => value + 1);
+      return true;
+    } catch (error) {
+      setNotice(messageFor(error));
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function updateTableStatus(id, status) {
+    setBusyId(id);
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/tables/' + encodeURIComponent(id) + '/status', {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ status }),
+      });
+      setNotice('Table status updated to ' + status.toLowerCase() + '.');
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setNotice(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const orders = Array.isArray(state.data) ? state.data : [];
   const needsLogin = state.error?.status === 401;
   const online = !state.loading && !state.error && state.data !== null;
@@ -525,12 +598,12 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       <main className="staff-content" id="workspace-main" tabIndex={-1}>
         <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><ConnectionPill configured={configured} online={online} /></div>
         {!configured ? <section className="workspace-empty"><h2>Backend URL is not configured</h2><p>Set VITE_API_BASE_URL to your backend API base path and restart the frontend development server.</p></section>
-          : section === 'tables' && !state.loading && !needsLogin && !state.error ? <section className="workspace-empty"><div className="empty-mark">▦</div><p className="eyebrow">TABLE SERVICE</p><h2>Table workflow is not available yet</h2><p>The current backend contract does not include table endpoints. This screen will be connected when that workflow is implemented.</p></section>
           : state.loading ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <><section className="welcome-panel"><div><p className="eyebrow">BACKEND STATUS</p><h2>{state.data?.status === 'ok' ? 'Your café service is online.' : 'The café service responded.'}</h2><p>Service: {state.data?.service || 'AI Café API'} · Last checked: {state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : 'just now'}</p></div><span className="welcome-symbol">a.</span></section><div className="overview-grid">{sections.slice(1, 6).map(([id, label]) => <button className="workspace-card" key={id} onClick={() => navigate(id)}><span className="workspace-card-arrow">↗</span><strong>{label}</strong><span>{copy[id][2]}</span><small>Open workspace</small></button>)}</div></>
           : section === 'orders' || section === 'kitchen' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} kitchen={section === 'kitchen'} />
+          : section === 'tables' ? <TableManagement tables={Array.isArray(state.data) ? state.data : []} onCreate={createTable} onStatus={updateTableStatus} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
           : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} />
           : <div className="data-panel"><div className="panel-heading"><h2>Service status</h2><span>{state.data?.status || 'Unknown'}</span></div><div className="data-row"><div><strong>{state.data?.service || 'AI Café API'}</strong><small>Backend service</small></div><span>{state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : '—'}</span></div></div>}
