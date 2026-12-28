@@ -456,11 +456,11 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     ]).then(([, status]) => status);
     load.then(data => {
       if (!controller.signal.aborted) {
-        setState({ loading: false, data, error: null, refreshError: null });
+        setState({ loading: false, data, dataSection: section, error: null, refreshError: null });
         setLoginError('');
       }
     }).catch(error => {
-      if (!controller.signal.aborted) setState(current => current.data ? { ...current, loading: false, error: null, refreshError: error } : { loading: false, data: null, error });
+      if (!controller.signal.aborted) setState(current => current.dataSection === section ? { ...current, loading: false, error: null, refreshError: error } : { loading: false, data: null, dataSection: section, error });
     });
     return () => controller.abort();
   }, [configured, section, refresh]);
@@ -592,7 +592,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
 
   const orders = Array.isArray(state.data) ? state.data : [];
   const needsLogin = state.error?.status === 401;
-  const online = !state.error && state.data !== null;
+  const hasCurrentData = state.data !== null && state.dataSection === section;\n  const online = !state.error && hasCurrentData;
   return <div className="staff-app">
     <a className="skip-link" href="#workspace-main">Skip to workspace</a>
     <aside className="staff-sidebar">
@@ -606,7 +606,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       <main className="staff-content" id="workspace-main" tabIndex={-1}>
         <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><ConnectionPill configured={configured} online={online} /></div>
         {!configured ? <section className="workspace-empty"><h2>Backend URL is not configured</h2><p>Set VITE_API_BASE_URL to your backend API base path and restart the frontend development server.</p></section>
-          : state.loading && !state.data ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
+          : state.loading && !hasCurrentData ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
