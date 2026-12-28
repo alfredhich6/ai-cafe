@@ -4,13 +4,22 @@
 
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
-- Backend PRs #9–#10 are merged (CI passed): persistent table service APIs and the protected live operations dashboard are available.
-- Frontend PRs #16–#21, #23, #25–#29 are merged. PR #27 improved Manager setup validation feedback; PR #28 connected the Tables workspace to the live backend API.
-- Tables supports creating named tables (1–20 seats), viewing the floor plan, and changing AVAILABLE, OCCUPIED, and RESERVED state.
-- Overview is connected to a protected live dashboard API: UTC-day orders, completed order value, active queue, all-time orders, status breakdown, table/seat occupancy, and six recent orders; it refreshes every 30 seconds and preserves the last successful snapshot during transient refresh errors.
+- Backend PRs #1–#11 are merged; PR #11 adds persisted order update timestamps through Flyway V6 and exposes them in customer/staff order responses.
+- Frontend PRs #16–#30 are merged. PR #30 completes the Orders workspace with workload totals, search, filters, timestamps, refresh, and resilient stale-data handling.
+- Overview is connected to the protected live dashboard API: UTC-day orders, completed order value, active queue, all-time status counts, table/seat occupancy, and recent orders; it refreshes every 30 seconds.
+- Tables are connected to persistent table APIs and support creating tables and changing AVAILABLE, OCCUPIED, and RESERVED state.
+- Team supports Manager staff account creation, role changes, and activation/deactivation.
+- Kitchen currently shares the general Orders list. A dedicated four-stage kitchen ticket board is being implemented on branch `feature/kitchen-display`; it is not merged yet.
 - API base URL is configured with `VITE_API_BASE_URL`; local frontend uses `http://localhost:8080/api/v1` when the backend runs on port 8080.
-- Spring Security login/logout are root-level routes, separate from the versioned `/api/v1` endpoints.
-- No fake orders, menu items, staff, tables, or sales values are generated.
+- Spring Security login/logout are root-level routes, separate from versioned `/api/v1` endpoints.
+
+## Six-part product roadmap
+1. **Overview** — live operations dashboard implemented (frontend PR #29; backend PR #10).
+2. **Orders** — customer submission through staff completion implemented (frontend PR #30; backend PR #11); production end-to-end verification remains.
+3. **Kitchen** — dedicated live ticket board in progress on `feature/kitchen-display`.
+4. **Tables** — persistent table state and staff controls implemented; visual floor plan and table-service workflow remain.
+5. **Team** — core Manager staff administration implemented; complete workflow review remains.
+6. **Settings** — real café configuration remains; current screen is a service-status view.
 
 ## Scope constraints
 - Use only verified backend endpoints and response fields.
@@ -18,25 +27,14 @@
 - Do not expose secrets or commit credentials.
 - Merge routine frontend/backend work after required CI checks pass, as authorized by the owner.
 - Do not make destructive production changes or weaken security controls.
-
-## Completed
-- React + Vite foundation, GitHub Pages workflow, responsive public café landing page, and staff/manager workspace.
-- Shared API client, structured errors, and automated tests.
-- Backend public menu, customer order submission/receipt, first-run Manager setup, session authentication, CSRF, Manager staff/menu administration, staff order/kitchen lifecycle APIs, credentialed CORS, and persistent table service APIs.
-- Frontend live integration for public menu, customer checkout/receipt, staff orders/kitchen, Manager menu and team administration, backend status, first-run setup/sign-in, protected staff route gating, defensive menu data handling, setup validation feedback, and Tables floor management and the live Overview dashboard (PRs #16–#21, #23, #25–#29 merged; CI passed).
-
-## Next priorities
-1. Verify first-run Manager setup/sign-in and customer, staff, kitchen, menu, team, and table workflows end-to-end in a real browser.
-2. Add audit events for security-sensitive Manager actions.
-3. Add order history and operational reporting only where backed by verified APIs.
-4. Continue responsive, accessibility, API contract, and end-to-end regression verification.
+- No fake orders, menu items, staff, tables, or sales values are generated.
 
 ## Verification
-- Frontend PR #29: live Overview metrics, order flow, recent orders, seat occupancy, 30-second refresh, responsive UI, regression tests, and production build (merged; CI passed).
-- Frontend PR #28: Tables API integration, regression tests, and production build (merged; CI passed).
-- Frontend PRs #16–#21, #23, and #25–#27: live customer and staff workflows, Manager administration, authentication gates, defensive menu handling, and setup feedback (merged; CI passed).
-- Backend PR #10: staff dashboard aggregation, active STAFF/MANAGER authorization, recent-order limit, and PostgreSQL integration tests (merged; CI passed).\n- Backend PR #9: Flyway V5 table migration, active staff authorization, table service endpoints, and PostgreSQL integration tests (merged; CI passed).
-- Backend PRs #1–#8: setup/security, Manager staff/menu APIs, order/kitchen workflow, and credentialed CORS (merged; CI passed).
+- Frontend PR #30: Orders search, filters, workload totals, timestamps, refresh/error handling, tests, and production build (merged; CI passed).
+- Backend PR #11: Flyway V6 persisted `updated_at`, customer/staff response fields, and integration tests (merged; CI passed).
+- Frontend PR #29 / Backend PR #10: live Overview metrics and dashboard API (merged; CI passed).
+- Frontend PR #28 / Backend PR #9: Tables API integration and persistent table service workflow (merged; CI passed).
+- Frontend PRs #16–#27 and Backend PRs #1–#8: customer order flow, authentication/setup, menu/team administration, staff order lifecycle, and security foundations (merged; CI passed).
 
 ## Session handoff
-Read this file first. Continue implementing the real café product, not landing-page polish. Keep customer, staff, kitchen, table, and manager workflows backed by verified API data. Work occurs during active sessions; no background coding is claimed between sessions.
+Read this file first. Continue in the six-part roadmap order. Keep customer, staff, kitchen, table, and manager workflows backed by verified API data. Work occurs during active sessions; no background coding is claimed between sessions.
