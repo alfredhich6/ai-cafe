@@ -38,7 +38,7 @@ export function createApiClient(baseUrl = '') {
 
     let response;
     try {
-      response = await fetch(\`\${requestBase}\${path}\`, {
+      response = await fetch(requestBase + path, {
         ...options,
         signal,
         headers,
@@ -74,7 +74,7 @@ export function createApiClient(baseUrl = '') {
     }
 
     if (!response.ok) {
-      throw new ApiError(\`The café service returned an error (\${response.status}).\`, {
+      throw new ApiError('The café service returned an error (' + response.status + ').', {
         status: response.status,
         body,
       });
