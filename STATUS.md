@@ -3,44 +3,36 @@
 **Last updated:** 2026-12-28
 
 ## Current state
-- React 19 + Vite frontend foundation and public café landing/menu are on `main`.
-- PRs #4–#10 are merged; PR #10 refreshed this handoff after API client hardening.
-- PR #7 added semantic page landmarks; PR #8 improved API error parsing and public-page metadata; PR #9 hardened response-body read and cancellation handling.
-- The shared API client is configurable through `VITE_API_BASE_URL`; eleven dependency-free tests cover success, empty responses, network/abort behavior, HTTP errors, structured JSON and text errors, and response-stream failures.
-- Frontend CI runs tests and a production build.
-- Published URL: https://alfredhich6.github.io/ai-cafe/
-- Deployment after PR #9 succeeded: https://github.com/alfredhich6/ai-cafe/actions/runs/52289949478
-- Deployment after PR #10 is queued: https://github.com/alfredhich6/ai-cafe/actions/runs/52290203722
-- The public menu intentionally shows no fabricated dishes or prices.
-- Backend repository/API contract has not been supplied for frontend integration; backend work remains paused.
-- Current work: PR #11 adds dependency-free source-structure smoke tests for skip navigation, landmarks, section labels, menu placeholder integrity, keyboard focus, reduced motion, and narrow-screen breakpoints.
+- React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
+- PRs #2–#11 are merged. PR #11 added six dependency-free accessibility/responsive structure smoke tests; CI passed before merge.
+- The shared API client is configurable through `VITE_API_BASE_URL`; eleven API client tests cover success, empty responses, network/abort behavior, HTTP errors, structured JSON and text errors, and response-stream failures.
+- Frontend CI runs automated tests and a production build.
+- The public menu deliberately shows no fabricated dishes or prices.
+- **The published site is still only a customer-facing landing/menu placeholder, not the café-management application.** This is the main product gap; further landing-page polish is not the priority.
+- Backend work remains paused by the owner. No verified backend API contract or persistent café workflows are available to integrate yet.
 
 ## Scope constraints
 - Frontend only until the owner explicitly resumes backend work.
-- Do not invent API endpoints, response fields, roles, or café business data.
+- Do not invent API endpoints, response fields, roles, authentication behavior, or café business data.
 - Do not expose secrets.
 - Merge routine frontend work after required checks pass, as authorized by the owner.
 - Do not remove existing functionality or make destructive/security-sensitive changes without explicit approval.
 
 ## Completed
 - React + Vite foundation and GitHub Pages deployment workflow.
-- Responsive customer-facing café landing/menu foundation.
-- Shared API client with configurable base URL, request cancellation, JSON handling, and structured HTTP/network errors.
-- Eleven API client tests using Node's built-in test runner.
-- Frontend CI runs automated tests and production build.
-- API readiness copy distinguishes missing configuration from a configured API awaiting a verified menu contract.
-- Skip-to-content link, focus-visible styling, and a focusable main-content destination.
-- Narrow-screen header refinements and reduced-motion handling.
-- Semantic page landmarks and a named About section.
-- Structured JSON error media-type parsing, plain-text error preservation, descriptive page metadata, and font preconnect hints.
-- Response-body read failures are normalized while abort errors remain distinguishable.
+- Responsive customer-facing landing/menu placeholder.
+- Shared API client with configurable base URL, JSON/text handling, cancellation, and structured errors.
+- Eleven API client tests and six page-structure/accessibility smoke tests.
+- Frontend CI for automated tests and production build.
+- Skip navigation, semantic landmarks, visible keyboard focus, reduced-motion support, and narrow-screen layout rules.
+- API response-body read failures are normalized while abort errors remain distinguishable.
 
 ## Next priorities
-1. Verify PR #10's Pages deployment and PR #11's automated checks.
-2. Complete real-device/browser keyboard and narrow-viewport QA; source checks do not replace manual testing.
-3. Inspect the actual backend API contract when the owner resumes backend work/provides access.
-4. Connect the public menu using verified routes and response fields.
-5. Build staff workflows only where verified backend endpoints support them.
+1. **Shift from the landing page to the café-management product:** establish staff/manager application areas for orders, kitchen, menu, tables, and team/settings, with clear disconnected states and no invented live data.
+2. Keep the public customer menu separate from the staff/manager application.
+3. Resume backend work only when the owner explicitly authorizes it; persistent orders, menu changes, authentication, and role permissions require a real backend/API contract.
+4. Once backend work is authorized, inspect its actual routes and contracts before wiring workflows.
+5. Run browser-based keyboard, responsive, and end-to-end checks as real screens become available.
 
 ## Verification
 - PR #2: https://github.com/alfredhich6/ai-cafe/pull/2
@@ -52,12 +44,8 @@
 - PR #8: https://github.com/alfredhich6/ai-cafe/pull/8
 - PR #9: https://github.com/alfredhich6/ai-cafe/pull/9
 - PR #10: https://github.com/alfredhich6/ai-cafe/pull/10
-- PR #8 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52289614599 (success).
-- PR #9 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52289884465 (success).
-- PR #10 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52290020180 (success).
-- Pages deployment after PR #8: https://github.com/alfredhich6/ai-cafe/actions/runs/52289743971 (success).
-- Pages deployment after PR #9: https://github.com/alfredhich6/ai-cafe/actions/runs/52289949478 (success).
-- Pages deployment after PR #10: https://github.com/alfredhich6/ai-cafe/actions/runs/52290203722 (queued at handoff).
+- PR #11: https://github.com/alfredhich6/ai-cafe/pull/11 (merged; accessibility/responsive smoke-test CI passed).
+- PR #11 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52290335214 (success).
 
 ## Session handoff
-Read this file first next session. Continue from the newest frontend branch/PR and inspect GitHub Actions before merging. Do not invent API behavior while the backend contract is unavailable. Work occurs during active sessions; no background coding is claimed between sessions.
+Read this file first. The next engineering work should visibly move the product beyond the public landing page. Do not claim real order/menu persistence until the backend is authorized, implemented, and connected. Work occurs during active sessions; no background coding is claimed between sessions.
