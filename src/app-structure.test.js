@@ -58,7 +58,7 @@ test('uses session credentials and server-issued CSRF tokens for staff writes', 
 
 test('requires a protected staff endpoint before showing overview, settings, or tables', () => {
   assert.match(app, /apiRequest\('\/staff\/orders', options\),\s*apiRequest\('\/system\/status', options\)/);
-  assert.match(app, /section === 'tables'\) load = apiRequest\('\/staff\/orders', options\)/);
+  assert.match(app, /section === 'tables'\) load = apiRequest\('\/staff\/tables', options\)/);
   assert.match(app, /if \(!configured\) \{/);
 });
 
