@@ -62,9 +62,15 @@ test('requires a protected staff endpoint before showing overview, settings, or 
   assert.match(app, /if \(!configured\) \{/);
 });
 
-test('does not invent a table API before the backend supports it', () => {
-  assert.match(app, /Table workflow is not available yet/);
-  assert.match(app, /current backend contract does not include table endpoints/);
+test('connects floor management to the protected table service API', () => {
+  assert.match(app, /apiRequest\('\/staff\/tables', options\)/);
+  assert.match(app, /apiRequest\('\/staff\/tables', \{/);
+  assert.match(app, /'\/staff\/tables\/' \+ encodeURIComponent\(id\) \+ '\/status'/);
+  assert.match(app, /function TableManagement\(\{ tables, onCreate, onStatus, busyId \}\)/);
+  assert.match(app, /AVAILABLE/);
+  assert.match(app, /OCCUPIED/);
+  assert.match(app, /RESERVED/);
+  assert.doesNotMatch(app, /Table workflow is not available yet/);
 });
 
 test('retains visible keyboard focus and reduced-motion support', () => {
