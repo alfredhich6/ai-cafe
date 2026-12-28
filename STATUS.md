@@ -4,15 +4,16 @@
 
 ## Current state
 - React 19 + Vite frontend foundation and public café landing/menu are on `main`.
-- PRs #4–#9 are merged.
+- PRs #4–#10 are merged; PR #10 refreshed this handoff after API client hardening.
 - PR #7 added semantic page landmarks; PR #8 improved API error parsing and public-page metadata; PR #9 hardened response-body read and cancellation handling.
 - The shared API client is configurable through `VITE_API_BASE_URL`; eleven dependency-free tests cover success, empty responses, network/abort behavior, HTTP errors, structured JSON and text errors, and response-stream failures.
 - Frontend CI runs tests and a production build.
 - Published URL: https://alfredhich6.github.io/ai-cafe/
-- Deployment after PR #9: https://github.com/alfredhich6/ai-cafe/actions/runs/52289949478 (pending verification).
+- Deployment after PR #9 succeeded: https://github.com/alfredhich6/ai-cafe/actions/runs/52289949478
+- Deployment after PR #10 is queued: https://github.com/alfredhich6/ai-cafe/actions/runs/52290203722
 - The public menu intentionally shows no fabricated dishes or prices.
 - Backend repository/API contract has not been supplied for frontend integration; backend work remains paused.
-- Current work: documentation handoff refresh; next engineering priority is keyboard and narrow-viewport QA.
+- Current work: PR #11 adds dependency-free source-structure smoke tests for skip navigation, landmarks, section labels, menu placeholder integrity, keyboard focus, reduced motion, and narrow-screen breakpoints.
 
 ## Scope constraints
 - Frontend only until the owner explicitly resumes backend work.
@@ -35,8 +36,8 @@
 - Response-body read failures are normalized while abort errors remain distinguishable.
 
 ## Next priorities
-1. Complete keyboard and narrow-viewport QA, adding automated checks where practical.
-2. Verify the PR #9 Pages deployment.
+1. Verify PR #10's Pages deployment and PR #11's automated checks.
+2. Complete real-device/browser keyboard and narrow-viewport QA; source checks do not replace manual testing.
 3. Inspect the actual backend API contract when the owner resumes backend work/provides access.
 4. Connect the public menu using verified routes and response fields.
 5. Build staff workflows only where verified backend endpoints support them.
@@ -50,10 +51,13 @@
 - PR #7: https://github.com/alfredhich6/ai-cafe/pull/7
 - PR #8: https://github.com/alfredhich6/ai-cafe/pull/8
 - PR #9: https://github.com/alfredhich6/ai-cafe/pull/9
+- PR #10: https://github.com/alfredhich6/ai-cafe/pull/10
 - PR #8 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52289614599 (success).
 - PR #9 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52289884465 (success).
+- PR #10 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52290020180 (success).
 - Pages deployment after PR #8: https://github.com/alfredhich6/ai-cafe/actions/runs/52289743971 (success).
-- Pages deployment after PR #9: https://github.com/alfredhich6/ai-cafe/actions/runs/52289949478 (pending verification).
+- Pages deployment after PR #9: https://github.com/alfredhich6/ai-cafe/actions/runs/52289949478 (success).
+- Pages deployment after PR #10: https://github.com/alfredhich6/ai-cafe/actions/runs/52290203722 (queued at handoff).
 
 ## Session handoff
 Read this file first next session. Continue from the newest frontend branch/PR and inspect GitHub Actions before merging. Do not invent API behavior while the backend contract is unavailable. Work occurs during active sessions; no background coding is claimed between sessions.
