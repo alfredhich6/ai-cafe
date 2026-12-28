@@ -109,3 +109,12 @@ test('supports the one-time Manager setup flow using the documented backend cont
   assert.match(app, /loopback connection/);
   assert.match(app, /setupRequired/);
 });
+
+
+test('Manager Team screen creates accounts and updates role and active state', () => {
+  assert.match(app, /save\('\/staff\/users', 'POST'/);
+  assert.match(app, /'\/staff\/users\/' \+ encodeURIComponent\(user\.id\) \+ '\/active'/);
+  assert.match(app, /'\/staff\/users\/' \+ encodeURIComponent\(user\.id\) \+ '\/role'/);
+  assert.match(app, /\[csrf\.headerName\]: csrf\.token/);
+  assert.match(app, /self-deactivation, self-demotion/);
+});
