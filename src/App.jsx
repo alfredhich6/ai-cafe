@@ -32,11 +32,11 @@ export default function App() {
           <span className="brand-symbol" aria-hidden="true">a</span><span>ai café</span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="#menu" aria-current="page">Menu</a><a href="#about">Our café</a>
+          <a href="#menu">Menu</a><a href="#about">Our café</a>
         </nav>
         <a className="header-action" href="#menu">Explore menu <span aria-hidden="true">↗</span></a>
       </header>
-      <div id="main-content">
+      <div id="main-content" tabIndex={-1}>
         <section className="hero" id="home" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p>
@@ -66,7 +66,7 @@ export default function App() {
       </div>
       <footer className="site-footer">
         <a className="brand footer-brand" href="#home"><span className="brand-symbol" aria-hidden="true">a</span><span>ai café</span></a>
-        <span>Good things happen around the table.</span><a href="#home">Back to top ↑</a>
+        <span>Good things happen around the table.</span><a href="#home" aria-label="Back to top">Back to top ↑</a>
       </footer>
     </main>
   );
