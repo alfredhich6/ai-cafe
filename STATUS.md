@@ -6,7 +6,7 @@
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
 - Backend PR #9 is merged (CI passed): persistent café tables and authenticated staff table list/create/status endpoints are available.
 - Frontend PRs #16–#21, #23, #25–#28 are merged. PR #27 improved Manager setup validation feedback; PR #28 connected the Tables workspace to the live backend API.
-- Tables supports creating named tables (1–20 seats), viewing the floor plan, and changing AVAILABLE, OCCUPIED, and RESERVED state.
+- Tables supports creating named tables (1–20 seats), viewing the floor plan, and changing AVAILABLE, OCCUPIED, and RESERVED state.\n- Overview is connected to a protected live dashboard API: UTC-day orders, completed sales, active queue, all-time orders, status breakdown, table/seat occupancy, and six recent orders; it refreshes every 30 seconds and preserves the last successful snapshot during transient refresh errors.
 - API base URL is configured with `VITE_API_BASE_URL`; local frontend uses `http://localhost:8080/api/v1` when the backend runs on port 8080.
 - Spring Security login/logout are root-level routes, separate from the versioned `/api/v1` endpoints.
 - No fake orders, menu items, staff, tables, or sales values are generated.
@@ -31,7 +31,7 @@
 4. Continue responsive, accessibility, API contract, and end-to-end regression verification.
 
 ## Verification
-- Frontend PR #28: Tables API integration, regression tests, and production build (merged; CI passed).
+- Frontend Overview dashboard implementation is in progress on `feature/overview-dashboard`; automated UI structure tests and production build are required before merge.\n- Frontend PR #28: Tables API integration, regression tests, and production build (merged; CI passed).
 - Frontend PRs #16–#21, #23, and #25–#27: live customer and staff workflows, Manager administration, authentication gates, defensive menu handling, and setup feedback (merged; CI passed).
 - Backend PR #9: Flyway V5 table migration, active staff authorization, table service endpoints, and PostgreSQL integration tests (merged; CI passed).
 - Backend PRs #1–#8: setup/security, Manager staff/menu APIs, order/kitchen workflow, and credentialed CORS (merged; CI passed).
