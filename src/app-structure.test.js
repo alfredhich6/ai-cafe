@@ -56,6 +56,12 @@ test('uses session credentials and server-issued CSRF tokens for staff writes', 
   assert.match(app, /JSON\.stringify\(\{ status \}\)/);
 });
 
+test('requires a protected staff endpoint before showing overview, settings, or tables', () => {
+  assert.match(app, /apiRequest\('\/staff\/orders', options\),\s*apiRequest\('\/system\/status', options\)/);
+  assert.match(app, /section === 'tables'\) load = apiRequest\('\/staff\/orders', options\)/);
+  assert.match(app, /if \(!configured\) \{/);
+});
+
 test('does not invent a table API before the backend supports it', () => {
   assert.match(app, /Table workflow is not available yet/);
   assert.match(app, /current backend contract does not include table endpoints/);
