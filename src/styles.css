@@ -158,3 +158,44 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .orders-toolbar .quiet-button{flex:0 0 auto;min-height:36px}
 .orders-refresh-error{margin:0;padding:11px 14px;border:1px solid #ead8c7;background:#fbf5ed;color:#8b6538;font-size:11px}
 @media(max-width:620px){.orders-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.orders-toolbar{align-items:stretch;flex-direction:column}.orders-toolbar .quiet-button{width:100%}}
+
+
+/* Dedicated kitchen ticket display */
+.kitchen-workspace{display:grid;gap:15px;min-width:0}
+.kitchen-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kitchen-summary>div{display:grid;gap:5px;padding:15px 17px;border:1px solid #e4e9e1;background:#fff}
+.kitchen-summary strong{font:500 26px 'Playfair Display',serif;color:#2d4e37}
+.kitchen-summary span{color:#7a8178;font-size:10px}
+.kitchen-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px;border:1px solid #e4e9e1;background:#fff}
+.kitchen-toolbar .eyebrow{margin:0 0 4px;color:#526b55}
+.kitchen-toolbar p:last-child{margin:0;color:#7a8178;font-size:10px;line-height:1.5}
+.kitchen-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+.kitchen-lane{min-width:0;padding:10px;border:1px solid #e4e9e1;background:#f5f6f2}
+.kitchen-lane-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 3px 12px;border-bottom:1px solid #e1e6de}
+.kitchen-lane-heading h2{margin:0;font:500 18px 'Playfair Display',serif;color:#29352b}
+.kitchen-lane-heading p{margin:3px 0 0;color:#7a8178;font-size:9px}
+.kitchen-lane-heading>strong{display:grid;place-items:center;min-width:25px;height:25px;padding:0 6px;border-radius:20px;background:#e6ebe2;color:#38583e;font-size:11px}
+.kitchen-lane-received .kitchen-lane-heading>strong{background:#f2e7d8;color:#8b6538}
+.kitchen-lane-preparing .kitchen-lane-heading>strong{background:#e5edf3;color:#466786}
+.kitchen-lane-ready .kitchen-lane-heading>strong{background:#e4eee2;color:#3f7446}
+.kitchen-ticket-list{display:grid;gap:9px;padding-top:10px}
+.kitchen-ticket{min-width:0;padding:13px;border:1px solid #e2e7df;background:#fff;box-shadow:0 2px 7px rgba(34,48,36,.035)}
+.kitchen-ticket-waiting{border-color:#d9b98e;box-shadow:inset 3px 0 #c18b4e,0 2px 7px rgba(34,48,36,.035)}
+.kitchen-ticket-top,.kitchen-ticket-meta,.kitchen-ticket-time{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kitchen-ticket-top>strong{font-size:11px;color:#354b38}
+.kitchen-ticket-type{overflow:hidden;color:#7a8178;font-size:8px;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
+.kitchen-ticket-meta{align-items:flex-start;margin-top:10px}
+.kitchen-ticket-meta>strong{overflow:hidden;font-size:11px;text-overflow:ellipsis}
+.kitchen-ticket-meta>span{flex:0 0 auto;color:#7a8178;font-size:9px}
+.kitchen-ticket-items{display:grid;gap:7px;margin:12px 0;padding:11px 0;border-top:1px solid #edf0ea;border-bottom:1px solid #edf0ea;list-style:none}
+.kitchen-ticket-items li{display:flex;align-items:flex-start;gap:8px;color:#3e493f;font-size:11px;line-height:1.4}
+.kitchen-ticket-items li>strong{flex:0 0 22px;color:#355b45;font-size:11px}
+.kitchen-ticket-items li>span{overflow-wrap:anywhere}
+.kitchen-ticket-time{align-items:flex-start;flex-wrap:wrap;color:#92988e;font-size:9px}
+.kitchen-ticket-time strong{color:#667263;font-size:9px}
+.kitchen-ticket-waiting .kitchen-ticket-time strong{color:#986b35}
+.kitchen-ticket-action{width:100%;margin-top:11px;padding:9px 10px;font-size:10px}
+.kitchen-lane-empty{padding:17px 7px;color:#9aa095;text-align:center;font-size:10px}
+.kitchen-completed-note{margin:0;padding:14px 16px;border:1px solid #dfe7dc;background:#f5f8f2;color:#60705d;font-size:11px;text-align:center}
+@media(max-width:1100px){.kitchen-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.kitchen-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.kitchen-toolbar{align-items:stretch;flex-direction:column}.kitchen-toolbar .quiet-button{width:100%}.kitchen-board{grid-template-columns:1fr}.kitchen-lane{padding:12px}.kitchen-ticket{padding:15px}}
