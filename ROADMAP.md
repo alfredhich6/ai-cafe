@@ -1,57 +1,40 @@
-# AI Café Frontend Roadmap
+# AI Café Product Roadmap
 
-## Scope and guardrails
-- Frontend: React + Vite.
-- Backend: Java Spring Boot with PostgreSQL and Flyway.
-- Keep API access centralized through `VITE_API_BASE_URL`.
-- Use only documented backend endpoints and actual response fields.
-- Frontend role/route gating is usability only; backend authorization is authoritative.
-- Merge routine changes after required checks pass, as authorized.
-- Do not commit secrets or weaken security controls.
+Build the café application in this product order. Each area should be backed by real API data, secure server-side permissions, and a usable responsive workflow.
 
-## Product direction
-Build a working café-management application with separate customer, staff, kitchen, and manager experiences. The public website is the customer menu and order entry point; the staff workspace handles live orders and kitchen status; managers administer the menu and team.
+## Six-part operations roadmap
 
-### Months 1–2 — Foundation and product shell
-- [x] Establish React + Vite foundation and GitHub Pages deployment.
-- [x] Build responsive public café landing/menu foundation.
-- [x] Add shared API client, structured errors, and dependency-free tests.
-- [x] Add accessibility foundations and narrow-screen layout rules.
-- [x] Build staff/manager shell with operational navigation.
+1. **Overview** — a genuinely useful live dashboard.
+   - Live order and sales metrics, status breakdown, recent orders, and table/seat occupancy.
+   - Implemented in frontend PR #29 with the protected backend dashboard API.
 
-### Months 3–4 — Core workflows
-- [x] Resume backend/API work and verify the actual contracts.
-- [x] Backend public menu, customer order submission/receipt, Manager setup/authentication, menu/staff administration, and staff order/kitchen APIs.
-- [x] Connect public menu to live category and item data.
-- [x] Connect Orders and Kitchen screens to live order data and status transitions.
-- [x] Add customer order basket, server-calculated order submission, and public receipt tracking.
-- [x] Add credentialed CORS, session cookies, and CSRF request-header support for the configured frontend origin.
-- [x] Add Manager menu category/item create, edit, activation, and availability controls.
-- [x] Add first-run Manager setup and session sign-in flow.
-- [x] Add Manager staff account creation, activation/deactivation, and role controls.
+2. **Orders** — complete order management from customer submission through completion.
+   - Customer checkout and receipt tracking.
+   - Staff order search, filters, lifecycle actions, workload totals, and timestamps.
+   - Implemented across frontend PR #30 and backend PR #11. Live production workflow verification remains.
 
-### Months 5–6 — Operations
-- [ ] Implement backend table/service state and connect the Tables screen.
-- [ ] Add order history and reporting only where supported by actual backend data.
+3. **Kitchen** — a proper kitchen display.
+   - Dedicated live ticket board grouped into New, Accepted, Preparing, and Ready.
+   - Clear item quantities, waiting time, quick stage actions, and automatic refresh.
+   - Current implementation: feature/kitchen-display (not yet merged).
 
-### Months 7–8 — Quality and safety
-- [ ] Verify login, first-run setup, checkout, and staff operations end-to-end in a real browser.
-- [ ] Validation, loading/error/empty states, accessibility, and performance.
-- [ ] Verify authorization and session revocation on the backend; never rely on frontend role checks.
-- [ ] Add API contract and browser end-to-end tests.
+4. **Tables** — visual floor plan and table-service workflow.
+   - Persisted tables, seating capacity, and AVAILABLE/OCCUPIED/RESERVED state are implemented.
+   - Visual floor-plan layout and connected table-service workflow remain to be completed.
 
-### Months 9–10 — Responsive refinement
-- [ ] Optimize customer, staff, kitchen, and manager experiences for desktop, tablet, and phone.
-- [ ] Visual consistency, usability, and operational edge cases.
+5. **Team** — complete staff administration.
+   - Staff account creation, role changes, activation/deactivation, and backend-enforced safeguards are implemented.
+   - Review remaining operational needs and finish the full team-management experience in this roadmap stage.
 
-### Months 11–12 — Verification and handoff
-- [ ] Regression, accessibility, and end-to-end tests.
-- [ ] Production build and deployment verification.
-- [ ] User and operator documentation.
+6. **Settings** — real café configuration.
+   - Replace the current service-status placeholder with persisted café settings and validated configuration workflows.
+   - Keep sensitive operational/security settings protected and server-authoritative.
 
-## Immediate vertical slice
-1. Live public menu from PostgreSQL-backed API.
-2. Customer order submission and public receipt lookup.
-3. Staff order queue and kitchen status transitions with session authentication and CSRF.
-4. Manager menu maintenance and staff administration.
-5. Table/service workflow once backend endpoints are implemented.
+## Product-wide quality requirements
+
+- Use only verified backend endpoints and actual response fields; do not fabricate orders, menu items, staff, tables, or sales.
+- Keep session authentication, CSRF, active-account checks, and role authorization enforced by the backend.
+- Preserve accessible keyboard navigation, loading/error/empty states, and responsive layouts.
+- Add API contract and browser end-to-end coverage for the real customer and staff workflows.
+- Verify database backup/restore, migrations, session secret rotation, and production deployment before production readiness.
+- Routine changes may be merged after required CI checks pass. Never merge failing or unverified checks.
