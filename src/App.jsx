@@ -175,8 +175,8 @@ function OrderList({ orders, onStatus, busyId, kitchen = false }) {
 
 
 function MenuManagement({ data, onRefresh }) {
-  const categories = Array.isArray(data?.categories) ? categories : [];
-  const items = Array.isArray(data?.items) ? items : [];
+  const categories = Array.isArray(data?.categories) ? data.categories : [];
+  const items = Array.isArray(data?.items) ? data.items : [];
   const [categoryForm, setCategoryForm] = useState({ name: '', sortOrder: '0' });
   const [itemForm, setItemForm] = useState({ categoryId: categories?.find(category => category.active)?.id || '', name: '', description: '', price: '', available: true });
   const [editingCategory, setEditingCategory] = useState(null);
