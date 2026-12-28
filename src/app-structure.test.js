@@ -118,3 +118,10 @@ test('Manager Team screen creates accounts and updates role and active state', (
   assert.match(app, /\[csrf\.headerName\]: csrf\.token/);
   assert.match(app, /self-deactivation, self-demotion/);
 });
+
+test('normalizes invalid staff deep links to the overview route', () => {
+  assert.match(app, /const sectionIds = new Set\\(sections\\.map\\(\\(\\[id\\]\\) => id\\)\\)/);
+  assert.match(app, /return sectionIds\\.has\\(requested\\) \\? requested : 'overview'/);
+  assert.match(app, /useState\\(sectionFromHash\\)/);
+  assert.match(app, /setSection\\(sectionFromHash\\(\\)\\)/);
+});
