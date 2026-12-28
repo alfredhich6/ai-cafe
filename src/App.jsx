@@ -492,12 +492,26 @@ function ManagerSetup({ onSetup, busy, error }) {
 }
 
 
-function TeamManagement({ users, onRefresh }) {
+function TeamManagement({ users, onRefresh, loading = false, refreshError = null }) {
   const [form, setForm] = useState({ username: '', password: '', role: 'STAFF' });
   const [roleDrafts, setRoleDrafts] = useState({});
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('ALL');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  const counts = useMemo(() => ({
+    ALL: users.length,
+    ACTIVE: users.filter(user => user.active).length,
+    INACTIVE: users.filter(user => !user.active).length,
+    MANAGER: users.filter(user => user.role === 'MANAGER').length,
+    STAFF: users.filter(user => user.role === 'STAFF').length,
+  }), [users]);
+  const visibleUsers = useMemo(() => users
+    .filter(user => filter === 'ALL' || (filter === 'ACTIVE' ? user.active : filter === 'INACTIVE' ? !user.active : user.role === filter))
+    .filter(user => user.username.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => a.username.localeCompare(b.username)), [users, filter, query]);
 
   async function save(path, method, payload) {
     setBusy(true);
@@ -523,6 +537,7 @@ function TeamManagement({ users, onRefresh }) {
 
   async function createUser(event) {
     event.preventDefault();
+    if (form.username.length < 3 || form.password.length < 12 || form.password.length > 72) return;
     if (await save('/staff/users', 'POST', form)) setForm({ username: '', password: '', role: 'STAFF' });
   }
   async function toggleActive(user) {
@@ -540,19 +555,33 @@ function TeamManagement({ users, onRefresh }) {
       <div className="panel-heading"><h2>Create staff account</h2><span>Manager only</span></div>
       <label>Username<input required minLength={3} maxLength={32} pattern="[A-Za-z0-9._-]{3,32}" autoComplete="off" value={form.username} onChange={event => setForm({ ...form, username: event.target.value })} /></label>
       <label>Temporary password<input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} /></label>
+      <p className="login-note">Use 12–72 characters. Share the temporary password securely and ask the team member to change it through your normal account process.</p>
       <label>Role<select value={form.role} onChange={event => setForm({ ...form, role: event.target.value })}><option value="STAFF">Staff</option><option value="MANAGER">Manager</option></select></label>
-      <button className="action-button" disabled={busy || !form.username || form.password.length < 12}>Create account</button>
+      <button className="action-button" disabled={busy || !/^[A-Za-z0-9._-]{3,32}$/.test(form.username) || form.password.length < 12 || form.password.length > 72}>{busy ? 'Creating account…' : 'Create account'}</button>
     </form>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
-    <section className="data-panel">
-      <div className="panel-heading"><h2>Team accounts</h2><span>{users.length} accounts</span></div>
-      {users.map(user => <article className="team-record" key={user.id}>
+    <section className="data-panel team-directory">
+      <div className="panel-heading"><div><h2>Team accounts</h2><p className="table-panel-subtitle">Manage access and responsibilities for café staff.</p></div><span>{counts.ALL} accounts</span></div>
+      <section className="team-account-summary" aria-label="Team account summary">
+        <div><strong>{counts.ACTIVE}</strong><span>Active</span></div>
+        <div><strong>{counts.INACTIVE}</strong><span>Inactive</span></div>
+        <div><strong>{counts.MANAGER}</strong><span>Managers</span></div>
+        <div><strong>{counts.STAFF}</strong><span>Staff</span></div>
+      </section>
+      <div className="team-toolbar">
+        <label>Search team<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a username…" /></label>
+        <label>Show<select value={filter} onChange={event => setFilter(event.target.value)}><option value="ALL">Everyone ({counts.ALL})</option><option value="ACTIVE">Active ({counts.ACTIVE})</option><option value="INACTIVE">Inactive ({counts.INACTIVE})</option><option value="MANAGER">Managers ({counts.MANAGER})</option><option value="STAFF">Staff ({counts.STAFF})</option></select></label>
+        <button className="quiet-button" onClick={onRefresh} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
+      </div>
+      {refreshError && <p className="orders-refresh-error" role="status">Could not refresh the team list. Showing the last successfully loaded accounts.</p>}
+      {visibleUsers.map(user => <article className="team-record" key={user.id}>
         <div className="team-record-identity"><strong>{user.username}</strong><small>{user.createdAt ? 'Created ' + new Date(user.createdAt).toLocaleDateString() : 'Creation date unavailable'}</small></div>
-        <div className="team-record-role"><label>Role<select aria-label={'Role for ' + user.username} value={roleDrafts[user.id] || user.role} onChange={event => setRoleDrafts(current => ({ ...current, [user.id]: event.target.value }))}><option value="STAFF">Staff</option><option value="MANAGER">Manager</option></select></label><button className="quiet-button" disabled={busy || (roleDrafts[user.id] || user.role) === user.role} onClick={() => changeRole(user)}>Save role</button></div>
+        <div className="team-record-role"><label>Role<select aria-label={'Role for ' + user.username} value={roleDrafts[user.id] || user.role} disabled={busy} onChange={event => setRoleDrafts(current => ({ ...current, [user.id]: event.target.value }))}><option value="STAFF">Staff</option><option value="MANAGER">Manager</option></select></label><button className="quiet-button" disabled={busy || (roleDrafts[user.id] || user.role) === user.role} onClick={() => changeRole(user)}>Save role</button></div>
         <div className="team-record-status"><span className={user.active ? 'account-active' : 'account-inactive'}>{user.active ? 'Active' : 'Inactive'}</span><button className="quiet-button" disabled={busy} onClick={() => toggleActive(user)}>{user.active ? 'Deactivate' : 'Activate'}</button></div>
       </article>)}
-      {!users.length && <p className="panel-empty">No staff accounts were returned.</p>}
+      {!users.length ? <p className="panel-empty">No staff accounts were returned.</p>
+        : !visibleUsers.length ? <div className="workspace-empty team-no-results"><h2>No matching accounts</h2><p>Try a different username or account filter.</p><button className="quiet-button" onClick={() => { setQuery(''); setFilter('ALL'); }}>Clear filters</button></div> : null}
     </section>
     <p className="login-note">The backend prevents self-deactivation, self-demotion, and removal or demotion of the last active Manager. Deactivated accounts lose staff access on subsequent requests.</p>
   </div>;
@@ -789,7 +818,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
-          : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} />
+          : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : <div className="data-panel"><div className="panel-heading"><h2>Service status</h2><span>{state.data?.status || 'Unknown'}</span></div><div className="data-row"><div><strong>{state.data?.service || 'AI Café API'}</strong><small>Backend service</small></div><span>{state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : '—'}</span></div></div>}
         {notice && <p className="notice-message" role="status">{notice}</p>}
         <footer className="staff-footer"><span>AI CAFÉ OPERATIONS</span><span>Permissions are enforced by the café backend.</span></footer>
