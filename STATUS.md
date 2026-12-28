@@ -3,31 +3,29 @@
 **Last updated:** 2026-12-28
 
 ## Current state
-- GitHub repository access confirmed for `alfredhich6/ai-cafe`.
-- Repository was empty on the default `main` branch.
-- Initial README committed to establish the repository root.
-- Working branch: `chore/frontend-bootstrap`.
-- React + Vite starter application and responsive placeholder interface added.
-- Roadmap and status tracking added.
-- GitHub Pages deployment workflow added; Vite is configured for the repository Pages path.
-- Draft pull request: https://github.com/alfredhich6/ai-cafe/pull/1
+- React 19 + Vite frontend foundation is merged into `main`.
+- GitHub Pages starter deployment is available at https://alfredhich6.github.io/ai-cafe/.
+- The published site was a project placeholder, not a working café-management application.
+- Backend repository/API contract has not yet been supplied for frontend integration.
+- Public menu foundation is being developed on `feat/public-menu-foundation`.
+- The new customer-facing layout shows an honest API-not-configured state; no fabricated menu products, prices, categories, or endpoint paths are used.
 
 ## Scope constraints
-Frontend only. Spring Boot, database, installer, licensing server, and backend security are out of scope. Do not invent API endpoints or response fields.
+Frontend only until the owner explicitly starts backend work. Do not invent API endpoints or response fields. Do not expose secrets. Keep main protected and use feature branches/PRs; owner approval is required before merge or deployment.
 
 ## Next priorities
-1. Owner reviews and merges the draft PR into `main`; Pages deployment runs on pushes to `main`.
-2. Verify the GitHub Actions build and first Pages deployment; expected preview URL: https://alfredhich6.github.io/ai-cafe/
-3. Inspect the existing backend API contract and integration configuration supplied by the owner; no backend repository/source has been inspected in this frontend repository.
-4. Confirm API base URL/proxy and authentication behavior from real configuration.
-5. Implement the public menu vertical slice using verified endpoints and response fields.
-6. Add baseline tests and verify the production build.
+1. Complete and review the public menu page foundation and shared API client.
+2. Inspect the actual backend API contract when the owner provides access/details.
+3. Connect the public menu using verified routes and response fields.
+4. Add loading, empty, unavailable, and error states based on real API behavior.
+5. Add automated tests and verify `npm run build` in CI.
+6. Continue with staff workflows only where verified backend endpoints support them.
 
 ## Verification
-- GitHub repository metadata and empty contents listing checked.
-- GitHub Pages workflow is committed on the feature branch but has not run yet.
-- Local dependency installation, automated tests, and production build have **not** been run from this GitHub-only environment.
-- No backend code or database files changed.
+- Read this file first and inspected the existing React app, styles, entry point, package configuration, Vite configuration, and roadmap.
+- API base URL is designed to come from `VITE_API_BASE_URL`.
+- No backend routes, response fields, or business menu data have been assumed.
+- Build/tests have not yet been run in this session; CI verification is pending.
 
 ## Session handoff
-Read this file first next session and continue with the next priority above. No background work is performed between sessions.
+Read this file first next session. Continue on `feat/public-menu-foundation`, inspect CI results, and proceed with public menu integration when the backend contract is available. No background work is performed between sessions.
