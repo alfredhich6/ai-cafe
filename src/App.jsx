@@ -450,7 +450,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     else if (section === 'team') load = apiRequest('/staff/users', options);
     else if (section === 'tables') load = apiRequest('/staff/tables', options);
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
-    else load = Promise.all([
+    else if (section === 'settings') load = Promise.all([
       apiRequest('/staff/orders', options),
       apiRequest('/system/status', options),
     ]).then(([, status]) => status);
