@@ -176,11 +176,18 @@ function OrderList({ orders, onStatus, busyId, kitchen = false }) {
 
 function MenuManagement({ data, onRefresh }) {
   const [categoryForm, setCategoryForm] = useState({ name: '', sortOrder: '0' });
-  const [itemForm, setItemForm] = useState({ categoryId: data.categories?.[0]?.id || '', name: '', description: '', price: '', available: true });
+  const [itemForm, setItemForm] = useState({ categoryId: data.categories?.find(category => category.active)?.id || '', name: '', description: '', price: '', available: true });
   const [editingCategory, setEditingCategory] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!itemForm.categoryId) {
+      const firstActive = data.categories?.find(category => category.active);
+      if (firstActive) setItemForm(current => ({ ...current, categoryId: firstActive.id }));
+    }
+  }, [data.categories, itemForm.categoryId]);
 
   async function save(path, method, payload) {
     setBusy(true);
@@ -213,7 +220,7 @@ function MenuManagement({ data, onRefresh }) {
     if (await save('/staff/menu/items', 'POST', {
       categoryId: itemForm.categoryId, name: itemForm.name.trim(),
       description: itemForm.description.trim(), price: Number(itemForm.price), available: true,
-    })) setItemForm({ categoryId: data.categories?.[0]?.id || '', name: '', description: '', price: '', available: true });
+    })) setItemForm({ categoryId: data.categories?.find(category => category.active)?.id || '', name: '', description: '', price: '', available: true });
   }
   async function updateCategory(event) {
     event.preventDefault();
