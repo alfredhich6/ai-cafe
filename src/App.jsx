@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ApiError, apiRequest, isApiConfigured } from './lib/api.js';
+import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 
 const sections = [
   ['overview', 'Overview', '⌂'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
@@ -459,7 +459,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
       const body = new URLSearchParams({ username, password });
       try {
-        await apiRequest('/login', {
+        await apiRootRequest('/login', {
           method: 'POST', credentials: 'include', redirect: 'manual',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrf.headerName]: csrf.token },
           body,

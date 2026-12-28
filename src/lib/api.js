@@ -14,13 +14,14 @@ export class ApiError extends Error {
  * a same-origin path such as "/api" when the host provides a reverse proxy.
  */
 export function createApiClient(baseUrl = '') {
-  const normalizedBaseUrl = String(baseUrl).trim().replace(/\/+$/, '');
+  let normalizedBaseUrl = String(baseUrl).trim();
+  while (normalizedBaseUrl.endsWith('/')) normalizedBaseUrl = normalizedBaseUrl.slice(0, -1);
 
   function isConfigured() {
     return normalizedBaseUrl.length > 0;
   }
 
-  async function request(path, { signal, ...options } = {}) {
+  async function request(path, { signal, baseUrl: requestBaseUrl, ...options } = {}) {
     if (!isConfigured()) {
       throw new ApiError('The café API base URL has not been configured.');
     }
@@ -28,12 +29,16 @@ export function createApiClient(baseUrl = '') {
       throw new TypeError('API paths must start with one slash.');
     }
 
+    // Spring Security's /login and /logout are root-level, outside /api/v1.
+    let requestBase = requestBaseUrl === undefined ? normalizedBaseUrl : String(requestBaseUrl).trim();
+    while (requestBase.endsWith('/')) requestBase = requestBase.slice(0, -1);
+
     const headers = new Headers(options.headers ?? {});
     if (!headers.has('Accept')) headers.set('Accept', 'application/json');
 
     let response;
     try {
-      response = await fetch(`${normalizedBaseUrl}${path}`, {
+      response = await fetch(requestBase + path, {
         ...options,
         signal,
         headers,
@@ -69,7 +74,7 @@ export function createApiClient(baseUrl = '') {
     }
 
     if (!response.ok) {
-      throw new ApiError(`The café service returned an error (${response.status}).`, {
+      throw new ApiError('The café service returned an error (' + response.status + ').', {
         status: response.status,
         body,
       });
@@ -81,7 +86,19 @@ export function createApiClient(baseUrl = '') {
   return { isConfigured, request };
 }
 
-const apiClient = createApiClient(import.meta.env?.VITE_API_BASE_URL ?? '');
+let configuredApiBaseUrl = String(import.meta.env?.VITE_API_BASE_URL ?? '').trim();
+while (configuredApiBaseUrl.endsWith('/')) configuredApiBaseUrl = configuredApiBaseUrl.slice(0, -1);
+const apiClient = createApiClient(configuredApiBaseUrl);
+const apiSuffix = '/api/v1';
+const apiRootBaseUrl = configuredApiBaseUrl.toLowerCase().endsWith(apiSuffix)
+  ? configuredApiBaseUrl.slice(0, -apiSuffix.length)
+  : configuredApiBaseUrl;
 
 export const isApiConfigured = apiClient.isConfigured;
 export const apiRequest = apiClient.request;
+
+// Keep this derived from VITE_API_BASE_URL for absolute URLs and same-origin proxies.
+export const apiRootRequest = (path, options = {}) => apiClient.request(path, {
+  ...options,
+  baseUrl: apiRootBaseUrl,
+});
