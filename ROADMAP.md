@@ -20,7 +20,7 @@ Build the café application in this product order. Each area should be backed by
 
 4. **Tables** — visual floor plan and table-service workflow.
    - Persisted tables, seating capacity, and AVAILABLE/OCCUPIED/RESERVED state are implemented.
-   - Visual floor-plan layout and connected table-service workflow remain to be completed.
+   - Implemented in frontend PR #32 and backend PR #12: visual floor-plan board, active dine-in order assignment, automatic OCCUPIED state, and safe table release.
 
 5. **Team** — complete staff administration.
    - Staff account creation, role changes, activation/deactivation, and backend-enforced safeguards are implemented.
