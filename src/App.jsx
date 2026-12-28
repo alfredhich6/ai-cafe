@@ -254,7 +254,8 @@ function KitchenDisplay({ orders, onStatus, busyId, onRefresh, loading = false, 
             {tickets.map(order => {
               const itemCount = (order.items || []).reduce((total, item) => total + Number(item.quantity || 0), 0);
               const elapsed = formatElapsed(order.createdAt);
-              const waiting = elapsed.includes('waiting') && (elapsed.startsWith('15 ') || elapsed.startsWith('16 ') || elapsed.startsWith('17 ') || elapsed.startsWith('18 ') || elapsed.startsWith('19 ') || /^[2-9]\d+ min/.test(elapsed) || /^\d+h/.test(elapsed));
+              const placedAt = new Date(order.createdAt).getTime();
+              const waiting = Number.isFinite(placedAt) && Date.now() - placedAt >= 15 * 60000;
               return <article className={`kitchen-ticket ${waiting ? 'kitchen-ticket-waiting' : ''}`} key={order.id}>
                 <div className="kitchen-ticket-top"><strong>#{String(order.id).slice(0, 8)}</strong><span className="kitchen-ticket-type">{order.orderType?.replace('_', ' ') || 'Order'}</span></div>
                 <div className="kitchen-ticket-meta"><strong>{order.customerName || 'Guest order'}</strong><span>{itemCount} item{itemCount === 1 ? '' : 's'}</span></div>
