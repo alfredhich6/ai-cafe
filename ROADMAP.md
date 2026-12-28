@@ -2,42 +2,41 @@
 
 ## Scope and guardrails
 - Frontend: React + Vite.
-- Backend work remains paused until the owner explicitly resumes it.
-- Do not invent API endpoints, response fields, roles, authentication behavior, or café business data.
+- Backend: Java Spring Boot with PostgreSQL and Flyway.
 - Keep API access centralized through `VITE_API_BASE_URL`.
-- Frontend role/route gating is usability only, never backend authorization.
-- Use feature branches and pull requests; merge routine frontend work after required checks pass, as authorized.
-- Do not commit secrets or remove existing functionality without approval.
+- Use only documented backend endpoints and actual response fields.
+- Frontend role/route gating is usability only; backend authorization is authoritative.
+- Merge routine changes after required checks pass, as authorized.
+- Do not commit secrets or weaken security controls.
 
 ## Product direction
-The deliverable is a café-management application with separate customer, staff, kitchen, and manager experiences. The public website remains the customer-facing landing/menu placeholder. Staff/manager workspace shell is now implemented; live operational workflows depend on the backend/API.
+Build a working café-management application with separate customer, staff, kitchen, and manager experiences. The public website is the customer menu and order entry point; the staff workspace handles live orders and kitchen status; managers administer the menu and team.
 
 ### Months 1–2 — Foundation and product shell
 - [x] Establish React + Vite foundation and GitHub Pages deployment.
 - [x] Build responsive public café landing/menu foundation.
 - [x] Add shared API client, structured errors, and dependency-free tests.
-- [x] Add skip navigation, semantic landmarks, keyboard focus, reduced-motion support, and narrow-screen layout rules.
-- [x] Add page-structure/accessibility smoke tests and verify them in CI.
-- [x] Build a separate staff/manager application shell.
-- [x] Add navigation and screen areas for overview, orders, kitchen, menu, tables, team, and settings.
-- [x] Provide honest disconnected/empty states without fabricated operational data.
-- [ ] Complete real-browser keyboard and narrow-viewport QA.
+- [x] Add accessibility foundations and narrow-screen layout rules.
+- [x] Build staff/manager shell with operational navigation.
 
 ### Months 3–4 — Core workflows
-- [ ] Resume backend/API work when explicitly authorized by the owner.
-- [ ] Inspect and document real authentication and API contracts.
-- [ ] Connect public menu to verified API data.
-- [ ] Implement staff order entry and kitchen order updates against verified endpoints.
-- [ ] Implement menu management against verified endpoints.
+- [x] Resume backend/API work and verify the actual contracts.
+- [x] Backend public menu, customer order submission/receipt, Manager setup/authentication, menu/staff administration, and staff order/kitchen APIs.
+- [ ] Connect public menu to live category and item data (implementation in progress).
+- [ ] Connect Orders and Kitchen screens to live order data and status transitions (implementation in progress).
+- [ ] Complete session login, CSRF, and credentialed CORS verification in a real browser.
+- [ ] Implement customer order submission and receipt tracking.
+- [ ] Add Manager menu create/update/availability controls.
 
 ### Months 5–6 — Operations
-- [ ] Order history and table workflows.
-- [ ] Manager/staff experiences and permissions enforced by backend.
-- [ ] Reporting only where supported by actual backend data.
+- [ ] Implement backend table/service state and connect the Tables screen.
+- [ ] Complete Manager/staff experiences and verify server-enforced permissions.
+- [ ] Add order history and reporting only where supported by actual backend data.
 
 ### Months 7–8 — Quality and safety
-- [ ] Validation, loading/error handling, accessibility, and performance.
-- [ ] Verify authorization on the backend; never rely on frontend role checks.
+- [ ] Validation, loading/error/empty states, accessibility, and performance.
+- [ ] Verify authorization and session revocation on the backend; never rely on frontend role checks.
+- [ ] Add API contract and browser end-to-end tests.
 
 ### Months 9–10 — Responsive refinement
 - [ ] Optimize customer, staff, kitchen, and manager experiences for desktop, tablet, and phone.
@@ -49,6 +48,8 @@ The deliverable is a café-management application with separate customer, staff,
 - [ ] User and operator documentation.
 
 ## Immediate vertical slice
-1. Finish browser QA for the new staff workspace.
-2. With backend authorization, connect a real menu -> staff order -> kitchen status -> order history workflow.
-3. Add authentication and server-enforced roles before exposing operational actions.
+1. Live public menu from PostgreSQL-backed API.
+2. Staff order queue and kitchen status transitions with session authentication and CSRF.
+3. Customer order submission and public receipt lookup.
+4. Manager menu maintenance and staff administration.
+5. Table/service workflow once backend endpoints are implemented.

@@ -34,11 +34,31 @@ test('provides staff navigation for the café operational areas', () => {
   assert.match(app, /aria-current=\{section === id \? 'page' : undefined\}/);
 });
 
-test('does not fabricate menu, order, table, or staff records while disconnected', () => {
-  assert.match(app, /No sample dishes or prices are shown\./);
-  assert.match(app, /No live orders yet/);
-  assert.match(app, /No demo data · Nothing has been saved/);
-  assert.match(app, /Team directory is unavailable/);
+test('loads public menu data from the documented API endpoints', () => {
+  assert.match(app, /apiRequest\('\/menu\/categories'/);
+  assert.match(app, /apiRequest\('\/menu\/items'/);
+  assert.match(app, /categoryId === category\.id/);
+  assert.match(app, /There are no published menu items yet/);
+});
+
+test('connects staff order, kitchen, menu, team, and service views to documented endpoints', () => {
+  assert.match(app, /apiRequest\('\/staff\/orders'/);
+  assert.match(app, /apiRequest\('\/staff\/menu\/categories'/);
+  assert.match(app, /apiRequest\('\/staff\/menu\/items'/);
+  assert.match(app, /apiRequest\('\/staff\/users'/);
+  assert.match(app, /apiRequest\('\/system\/status'/);
+});
+
+test('uses session credentials and server-issued CSRF tokens for staff writes', () => {
+  assert.match(app, /apiRequest\('\/security\/csrf', \{ credentials: 'include' \}\)/);
+  assert.match(app, /\[csrf\.headerName\]: csrf\.token/);
+  assert.match(app, /credentials: 'include'/);
+  assert.match(app, /JSON\.stringify\(\{ status \}\)/);
+});
+
+test('does not invent a table API before the backend supports it', () => {
+  assert.match(app, /Table workflow is not available yet/);
+  assert.match(app, /current backend contract does not include table endpoints/);
 });
 
 test('retains visible keyboard focus and reduced-motion support', () => {

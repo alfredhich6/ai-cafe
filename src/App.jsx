@@ -1,31 +1,62 @@
-import { useEffect, useState } from 'react';
-import { isApiConfigured } from './lib/api.js';
+import { useEffect, useMemo, useState } from 'react';
+import { ApiError, apiRequest, isApiConfigured } from './lib/api.js';
 
 const sections = [
   ['overview', 'Overview', '⌂'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
   ['menu', 'Menu', '☷'], ['tables', 'Tables', '▦'], ['team', 'Team', '♙'], ['settings', 'Settings', '⚙'],
 ];
 const copy = {
-  overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'Your operations workspace. Connect the café service to start managing live activity.'],
-  orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders, track preparation, and keep service moving.'],
-  kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A focused view for the kitchen team to follow active tickets and preparation status.'],
-  menu: ['CATALOGUE', 'Menu management', 'Manage the dishes, drinks, categories, availability, and prices shown to customers.'],
-  tables: ['FLOOR MANAGEMENT', 'Tables', 'Keep track of table availability and service across your café.'],
-  team: ['PEOPLE', 'Team', 'Manage staff access and the roles used across the café workspace.'],
-  settings: ['WORKSPACE', 'Settings', 'Configure the connection between this application and your café service.'],
+  overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
+  orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
+  kitchen: ['BACK OF HOUSE', 'Kitchen display', 'Follow active tickets and update preparation status.'],
+  menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
+  tables: ['FLOOR MANAGEMENT', 'Tables', 'Table management will be connected when its backend workflow is available.'],
+  team: ['PEOPLE', 'Team', 'Review staff accounts managed by the café service.'],
+  settings: ['WORKSPACE', 'Settings', 'Check the live connection to your café service.'],
 };
-const empty = {
-  orders: ['No live orders yet', 'Orders will appear here when the café API is connected and order data is available.'],
-  kitchen: ['Kitchen queue is unavailable', 'Live kitchen tickets and preparation updates require a connected order service.'],
-  menu: ['Your menu is not connected', 'Menu items, prices, and availability will load from the café service. No sample products are displayed.'],
-  tables: ['Table data is unavailable', 'Your floor plan and table statuses will appear when the café service provides them.'],
-  team: ['Team directory is unavailable', 'Staff accounts and permissions must come from the secured café service.'],
-};
+const nextStatus = { RECEIVED: 'ACCEPTED', ACCEPTED: 'PREPARING', PREPARING: 'READY', READY: 'COMPLETED' };
+const statusLabel = { RECEIVED: 'New', ACCEPTED: 'Accepted', PREPARING: 'Preparing', READY: 'Ready', COMPLETED: 'Completed', CANCELLED: 'Cancelled' };
 
-function ConnectionPill({ configured }) {
-  return <span className={`status-pill ${configured ? 'status-configured' : 'status-offline'}`}><i aria-hidden="true" />{configured ? 'API address set' : 'Service not connected'}</span>;
+function money(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount.toFixed(2) : String(value ?? '—');
+}
+function messageFor(error) {
+  if (error instanceof ApiError && error.status === 0) return 'The café API could not be reached. Check that the backend is running and the API URL is correct.';
+  if (error?.status === 401) return 'Please sign in with your café staff account to access this area.';
+  if (error?.status === 403) return 'Your account does not have permission to access this area.';
+  return error?.body?.detail || error?.message || 'The café service returned an unexpected response.';
+}
+function ConnectionPill({ configured, online = false }) {
+  const label = !configured ? 'Service not connected' : online ? 'API online' : 'API address set';
+  return <span className={`status-pill ${online ? 'status-configured' : 'status-offline'}`}><i aria-hidden="true" />{label}</span>;
 }
 function PublicSite({ onStaff }) {
+  const [menu, setMenu] = useState({ loading: true, categories: [], items: [], error: null });
+  useEffect(() => {
+    const controller = new AbortController();
+    if (!isApiConfigured()) {
+      setMenu({ loading: false, categories: [], items: [], error: new Error('The café API address has not been configured.') });
+      return () => controller.abort();
+    }
+    Promise.all([
+      apiRequest('/menu/categories', { signal: controller.signal }),
+      apiRequest('/menu/items', { signal: controller.signal }),
+    ]).then(([categories, items]) => setMenu({
+      loading: false,
+      categories: Array.isArray(categories) ? categories : [],
+      items: Array.isArray(items) ? items : [],
+      error: null,
+    })).catch(error => {
+      if (error?.name !== 'AbortError') setMenu({ loading: false, categories: [], items: [], error });
+    });
+    return () => controller.abort();
+  }, []);
+  const grouped = useMemo(() => menu.categories.map(category => ({
+    ...category,
+    items: menu.items.filter(item => item.categoryId === category.id),
+  })).filter(category => category.items.length), [menu.categories, menu.items]);
+
   return <div className="site-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="site-header">
@@ -39,41 +70,158 @@ function PublicSite({ onStaff }) {
         <div className="hero-art" role="img" aria-label="Abstract warm-toned illustration of a coffee cup"><div className="sun-disc" /><div className="cup-shadow" /><div className="coffee-cup"><div className="coffee" /></div><div className="cup-handle" /><div className="steam steam-one" /><div className="steam steam-two" /><span className="art-caption">TAKE A MOMENT</span></div>
         <span className="hero-index">01 / A PLACE TO PAUSE</span>
       </section>
-      <section className="menu-section" id="menu" aria-labelledby="menu-title"><div className="section-intro"><div><p className="eyebrow">FRESH FROM THE COUNTER</p><h2 id="menu-title">Today’s menu<span>.</span></h2></div><p className="section-aside">Made with care. Served with a smile.</p></div><div className="menu-state"><div className="menu-state-icon" aria-hidden="true">✳</div><p className="eyebrow">THE MENU</p><h2>A little something is brewing.</h2><p className="menu-state-copy">The live menu will appear here as soon as the café API is connected. No sample dishes or prices are shown.</p><span className="connection-note">Waiting for API connection</span></div></section>
+      <section className="menu-section" id="menu" aria-labelledby="menu-title">
+        <div className="section-intro"><div><p className="eyebrow">FRESH FROM THE COUNTER</p><h2 id="menu-title">Today’s menu<span>.</span></h2></div><p className="section-aside">Made with care. Served with a smile.</p></div>
+        {menu.loading ? <div className="menu-state" role="status"><p className="eyebrow">THE MENU</p><h2>Loading today’s menu…</h2></div>
+          : menu.error ? <div className="menu-state" role="alert"><p className="eyebrow">MENU UNAVAILABLE</p><h2>We can’t reach the live menu right now.</h2><p className="menu-state-copy">{messageFor(menu.error)}</p></div>
+          : menu.items.length === 0 ? <div className="menu-state"><div className="menu-state-icon" aria-hidden="true">✳</div><p className="eyebrow">THE MENU</p><h2>Our menu is being prepared.</h2><p className="menu-state-copy">There are no published menu items yet. Please check back soon.</p></div>
+          : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><strong>{money(item.price)}</strong></article>)}</section>)}</div>}
+      </section>
       <section className="about-section" id="about" aria-labelledby="about-title"><p className="eyebrow" id="about-title">A LITTLE ABOUT US</p><p className="about-line">The best part of the day<br />is the part we <em>share.</em></p></section>
     </main>
     <footer className="site-footer"><a className="brand footer-brand" href="#home"><span className="brand-symbol">a</span><span>ai café</span></a><span>Good things happen around the table.</span><button className="footer-workspace-link" onClick={onStaff}>Staff workspace ↗</button></footer>
   </div>;
 }
+
+function StaffLogin({ onLogin, busy, error }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  return <form className="login-panel" onSubmit={event => { event.preventDefault(); onLogin(username, password); }}>
+    <p className="eyebrow">STAFF SIGN IN</p><h2>Sign in to continue</h2>
+    <label>Username<input autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} required /></label>
+    <label>Password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required /></label>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    <button className="action-button" type="submit" disabled={busy || !username || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
+    <p className="login-note">Access is checked by the café server. Your role is never assigned by this page.</p>
+  </form>;
+}
+
+function OrderList({ orders, onStatus, busyId, kitchen = false }) {
+  if (!orders.length) return <div className="workspace-empty"><div className="empty-mark">✳</div><p className="eyebrow">LIVE ORDER QUEUE</p><h2>No orders in the queue</h2><p>New customer orders will appear here when they are submitted to the café service.</p></div>;
+  return <div className="order-list">{orders.map(order => <article className="order-card" key={order.id}>
+    <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || order.orderType}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
+    <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}</span><span>{money(Number(item.unitPrice) * item.quantity)}</span></li>)}</ul>
+    <div className="order-card-footer"><span>{order.orderType?.replace('_', ' ') || 'Order'} · {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'Time unavailable'}</span><strong>Total {money(order.total)}</strong></div>
+    <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel</button> : null}
+      {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
+    </div>
+  </article>)}</div>;
+}
+
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
+  const [state, setState] = useState({ loading: false, data: null, error: null });
+  const [refresh, setRefresh] = useState(0);
+  const [busyId, setBusyId] = useState(null);
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [notice, setNotice] = useState('');
   const [eyebrow, title, description] = copy[section] || copy.overview;
+
+  useEffect(() => {
+    if (!configured || section === 'tables') {
+      setState({ loading: false, data: null, error: null });
+      return undefined;
+    }
+    const controller = new AbortController();
+    setState(current => ({ ...current, loading: true, error: null }));
+    const options = { signal: controller.signal, credentials: 'include' };
+    let load;
+    if (section === 'orders' || section === 'kitchen') load = apiRequest('/staff/orders', options);
+    else if (section === 'menu') load = Promise.all([
+      apiRequest('/staff/menu/categories', options), apiRequest('/staff/menu/items', options),
+    ]).then(([categories, items]) => ({ categories, items }));
+    else if (section === 'team') load = apiRequest('/staff/users', options);
+    else load = apiRequest('/system/status', options);
+    load.then(data => {
+      if (!controller.signal.aborted) {
+        setState({ loading: false, data, error: null });
+        setLoginError('');
+      }
+    }).catch(error => {
+      if (!controller.signal.aborted) setState({ loading: false, data: null, error });
+    });
+    return () => controller.abort();
+  }, [configured, section, refresh]);
+
+  async function signIn(username, password) {
+    setLoginBusy(true);
+    setLoginError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      const body = new URLSearchParams({ username, password });
+      try {
+        await apiRequest('/login', {
+          method: 'POST', credentials: 'include', redirect: 'manual',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrf.headerName]: csrf.token },
+          body,
+        });
+      } catch {
+        // Spring form login normally responds with a redirect. A manual cross-origin
+        // redirect is opaque in browsers; the protected read below verifies the session.
+      }
+      const verifyPath = section === 'team' || section === 'menu' ? '/staff/users' : '/staff/orders';
+      await apiRequest(verifyPath, { credentials: 'include' });
+      setNotice('Signed in. Your access has been verified by the café service.');
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setLoginError(error?.status === 401 || error?.status === 403 ? 'The username or password was not accepted, or this account lacks the required role.' : messageFor(error));
+    } finally {
+      setLoginBusy(false);
+    }
+  }
+
+  async function updateOrder(id, status) {
+    setBusyId(id);
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest(`/staff/orders/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ status }),
+      });
+      setNotice(`Order updated to ${statusLabel[status] || status}.`);
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setNotice(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const orders = Array.isArray(state.data) ? state.data : [];
+  const needsLogin = state.error?.status === 401 || state.error?.status === 403;
+  const online = !state.loading && !state.error && state.data !== null;
   return <div className="staff-app">
     <a className="skip-link" href="#workspace-main">Skip to workspace</a>
     <aside className="staff-sidebar">
       <button className="staff-brand" onClick={() => navigate('overview')}><span className="brand-symbol">a</span><span>ai café<small>OPERATIONS</small></span></button>
       <p className="sidebar-label">WORKSPACE</p>
       <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
-      <div className="sidebar-bottom"><ConnectionPill configured={configured} /><button className="back-public" onClick={onPublic}>← Public café site</button></div>
+      <div className="sidebar-bottom"><ConnectionPill configured={configured} online={online} /><button className="back-public" onClick={onPublic}>← Public café site</button></div>
     </aside>
     <div className="staff-main-column">
-      <header className="staff-topbar"><div><span>AI CAFÉ / OPERATIONS</span><b>·</b>{title}</div><span>Workspace preview</span></header>
+      <header className="staff-topbar"><div>AI CAFÉ / OPERATIONS <b>·</b> {title}</div><span>{state.loading ? 'Loading live data…' : online ? 'Connected to café API' : 'Live workspace'}</span></header>
       <main className="staff-content" id="workspace-main" tabIndex={-1}>
-        <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><ConnectionPill configured={configured} /></div>
-        {section === 'overview' ? <>
-          <section className="welcome-panel"><div><p className="eyebrow">WORKSPACE STATUS</p><h2>Your café workspace is ready for setup.</h2><p>Connect the backend service to bring orders, menu information, and team activity into one place.</p></div><span className="welcome-symbol" aria-hidden="true">a.</span></section>
-          <div className="overview-grid">{sections.slice(1, 6).map(([id, label]) => <button className="workspace-card" key={id} onClick={() => navigate(id)}><span className="workspace-card-arrow">↗</span><strong>{label}</strong><span>{copy[id][2]}</span><small>Open workspace</small></button>)}</div>
-          <div className="setup-note"><b aria-hidden="true">i</b><div><strong>Live operations are not connected yet</strong><p>This workspace contains no sample orders, sales figures, menu items, or staff accounts. Connect a verified API before enabling operational actions.</p></div></div>
-        </> : section === 'settings' ? <section className="settings-panel">
-          <div className="settings-row"><div><strong>Backend API address</strong><p>Configured at build time using the VITE_API_BASE_URL environment variable.</p></div><ConnectionPill configured={configured} /></div>
-          <div className="settings-row"><div><strong>Operational data</strong><p>Orders, menu, tables, and staff data require a connected backend API.</p></div><span>Not connected</span></div>
-          <p className="settings-help">For security, credentials and secrets must be configured in the deployment environment, not entered into this public page.</p>
-        </section> : <section className="workspace-empty"><div className="empty-mark" aria-hidden="true">{section === 'kitchen' ? '♨' : section === 'tables' ? '▦' : '✳'}</div><p className="eyebrow">WAITING FOR LIVE DATA</p><h2>{empty[section][0]}</h2><p>{empty[section][1]}</p><span>No demo data · Nothing has been saved</span></section>}
-        <footer className="staff-footer"><span>AI CAFÉ OPERATIONS</span><span>Customer and staff experiences are kept separate.</span></footer>
+        <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><ConnectionPill configured={configured} online={online} /></div>
+        {!configured ? <section className="workspace-empty"><h2>Backend URL is not configured</h2><p>Set VITE_API_BASE_URL to your backend API base path and restart the frontend development server.</p></section>
+          : section === 'tables' ? <section className="workspace-empty"><div className="empty-mark">▦</div><p className="eyebrow">TABLE SERVICE</p><h2>Table workflow is not available yet</h2><p>The current backend contract does not include table endpoints. This screen will be connected when that workflow is implemented.</p></section>
+          : state.loading ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
+          : needsLogin ? <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
+          : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
+          : section === 'overview' ? <><section className="welcome-panel"><div><p className="eyebrow">BACKEND STATUS</p><h2>{state.data?.status === 'ok' ? 'Your café service is online.' : 'The café service responded.'}</h2><p>Service: {state.data?.service || 'AI Café API'} · Last checked: {state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : 'just now'}</p></div><span className="welcome-symbol">a.</span></section><div className="overview-grid">{sections.slice(1, 6).map(([id, label]) => <button className="workspace-card" key={id} onClick={() => navigate(id)}><span className="workspace-card-arrow">↗</span><strong>{label}</strong><span>{copy[id][2]}</span><small>Open workspace</small></button>)}</div></>
+          : section === 'orders' || section === 'kitchen' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} kitchen={section === 'kitchen'} />
+          : section === 'menu' ? <div className="data-panel"><div className="panel-heading"><h2>Menu catalogue</h2><span>{state.data?.items?.length || 0} items</span></div>{(state.data?.categories || []).map(category => <div className="data-row" key={category.id}><div><strong>{category.name}</strong><small>Sort order {category.sortOrder} · {category.active ? 'Active' : 'Inactive'}</small></div><span>{(state.data?.items || []).filter(item => item.categoryId === category.id).length} items</span></div>)}{(state.data?.items || []).map(item => <div className="data-row" key={item.id}><div><strong>{item.name}</strong><small>{item.categoryName} · {item.available ? 'Available' : 'Unavailable'}</small></div><span>{money(item.price)}</span></div>)}{!state.data?.categories?.length && !state.data?.items?.length && <p className="panel-empty">No menu categories or items have been created yet.</p>}</div>
+          : section === 'team' ? <div className="data-panel"><div className="panel-heading"><h2>Staff accounts</h2><span>{state.data?.length || 0} accounts</span></div>{(Array.isArray(state.data) ? state.data : []).map(user => <div className="data-row" key={user.id}><div><strong>{user.username}</strong><small>{user.role} · {user.active ? 'Active' : 'Inactive'}</small></div><span>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : ''}</span></div>)}{Array.isArray(state.data) && state.data.length === 0 && <p className="panel-empty">No staff accounts were returned.</p>}</div>
+          : <div className="data-panel"><div className="panel-heading"><h2>Service status</h2><span>{state.data?.status || 'Unknown'}</span></div><div className="data-row"><div><strong>{state.data?.service || 'AI Café API'}</strong><small>Backend service</small></div><span>{state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : '—'}</span></div></div>}
+        {notice && <p className="notice-message" role="status">{notice}</p>}
+        <footer className="staff-footer"><span>AI CAFÉ OPERATIONS</span><span>Permissions are enforced by the café backend.</span></footer>
       </main>
     </div>
   </div>;
 }
+
 export default function App() {
   const [section, setSection] = useState(() => window.location.hash.startsWith('#staff') ? (window.location.hash.split('/')[1] || 'overview') : 'public');
   useEffect(() => {
@@ -81,6 +229,6 @@ export default function App() {
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
-  const navigate = (next) => { setSection(next); window.location.hash = next === 'public' ? 'home' : `staff/${next}`; };
+  const navigate = next => { setSection(next); window.location.hash = next === 'public' ? 'home' : `staff/${next}`; };
   return section === 'public' ? <PublicSite onStaff={() => navigate('overview')} /> : <StaffWorkspace section={section} navigate={navigate} onPublic={() => navigate('public')} />;
 }
