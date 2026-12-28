@@ -56,6 +56,30 @@ test('supports a same-origin API base path', async (t) => {
   assert.equal(requestedUrl, '/gateway/api/v1/status');
 });
 
+test('allows root-level Spring Security routes outside the versioned API path', async (t) => {
+  let requestedUrl;
+  replaceFetch(t, async (url) => {
+    requestedUrl = url;
+    return new Response(null, { status: 204 });
+  });
+
+  const client = createApiClient('https://cafe.example.test/api/v1');
+  await client.request('/login', { method: 'POST', baseUrl: 'https://cafe.example.test' });
+  assert.equal(requestedUrl, 'https://cafe.example.test/login');
+});
+
+test('supports root-level routes with a same-origin API proxy', async (t) => {
+  let requestedUrl;
+  replaceFetch(t, async (url) => {
+    requestedUrl = url;
+    return new Response(null, { status: 204 });
+  });
+
+  const client = createApiClient('/api/v1');
+  await client.request('/login', { method: 'POST', baseUrl: '' });
+  assert.equal(requestedUrl, '/login');
+});
+
 test('rejects malformed endpoint paths before making a request', async () => {
   const client = createApiClient('https://cafe.example.test');
   await assert.rejects(client.request('v1/menu'), TypeError);
