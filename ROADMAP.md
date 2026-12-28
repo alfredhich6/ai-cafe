@@ -27,7 +27,7 @@ Build a working café-management application with separate customer, staff, kitc
 - [x] Add customer order basket, server-calculated order submission, and public receipt tracking.
 - [x] Add credentialed CORS, session cookies, and CSRF request-header support for the configured frontend origin.
 - [ ] Verify login and checkout end-to-end in a real browser.
-- [ ] Add Manager menu create/update/availability controls (implementation in progress).
+- [x] Add Manager menu category/item create, edit, activation, and availability controls.
 
 ### Months 5–6 — Operations
 - [ ] Implement backend table/service state and connect the Tables screen.
