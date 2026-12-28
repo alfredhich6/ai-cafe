@@ -68,17 +68,38 @@ test('returns null for an empty successful response', async (t) => {
   assert.equal(await client.request('/v1/menu'), null);
 });
 
-test('preserves HTTP status and parsed error body', async (t) => {
-  replaceFetch(t, async () => new Response(JSON.stringify({ message: 'Unavailable' }), {
+test('parses structured JSON error media types', async (t) => {
+  replaceFetch(t, async () => new Response(JSON.stringify({
+    title: 'Service Unavailable',
+    detail: 'Please retry later.',
+  }), {
     status: 503,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/problem+json; charset=utf-8' },
   }));
 
   const client = createApiClient('https://cafe.example.test');
   await assert.rejects(client.request('/v1/menu'), (error) => {
     assert.ok(error instanceof ApiError);
     assert.equal(error.status, 503);
-    assert.deepEqual(error.body, { message: 'Unavailable' });
+    assert.deepEqual(error.body, {
+      title: 'Service Unavailable',
+      detail: 'Please retry later.',
+    });
+    return true;
+  });
+});
+
+test('preserves non-JSON response bodies as text', async (t) => {
+  replaceFetch(t, async () => new Response('temporarily unavailable', {
+    status: 502,
+    headers: { 'content-type': 'text/plain; charset=utf-8' },
+  }));
+
+  const client = createApiClient('https://cafe.example.test');
+  await assert.rejects(client.request('/v1/menu'), (error) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 502);
+    assert.equal(error.body, 'temporarily unavailable');
     return true;
   });
 });

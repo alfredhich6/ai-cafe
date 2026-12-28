@@ -45,11 +45,13 @@ export function createApiClient(baseUrl = '') {
 
     const responseText = response.status === 204 || response.status === 205
       ? ''
-      : await response.text().catch(() => '');
+      : await response.text();
     const contentType = response.headers.get('content-type') ?? '';
     let body = responseText;
 
-    if (responseText && contentType.includes('application/json')) {
+    // Include vendor/problem JSON media types (for example application/problem+json).
+    const isJson = /application\/(?:[a-z0-9.+-]+\+)?json(?:\s*;|$)/i.test(contentType);
+    if (responseText && isJson) {
       try {
         body = JSON.parse(responseText);
       } catch {
