@@ -437,7 +437,7 @@ function TableManagement({ tables, orders, onCreate, onStatus, onAssign, busyId 
       </section>
     </div>
     <section className="data-panel floor-plan-panel">
-      <div className="panel-heading"><div><h2>Floor plan</h2><p className="table-panel-subtitle">A live view of seating and service activity.</p></div><span>{tables.length} tables · {tables.reduce((sum, table) => sum + Number(table.seats || 0), 0)} seats</span></div>
+      <div className="panel-heading"><div><h2>Floor plan</h2><p className="table-panel-subtitle">A live view of seating and service activity. Updates every 15 seconds while this screen is open.</p></div><span>{tables.length} tables · {tables.reduce((sum, table) => sum + Number(table.seats || 0), 0)} seats</span></div>
       <div className="floor-plan-stage">
         <div className="floor-plan-counter"><span>COUNTER</span><strong>ORDER & PICK-UP</strong></div>
         <div className="floor-plan-tables">
@@ -606,6 +606,14 @@ function StaffWorkspace({ section, navigate, onPublic }) {
 
   useEffect(() => {
     if (section !== 'kitchen') return undefined;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setRefresh(value => value + 1);
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [section]);
+
+  useEffect(() => {
+    if (section !== 'tables') return undefined;
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') setRefresh(value => value + 1);
     }, 15000);
