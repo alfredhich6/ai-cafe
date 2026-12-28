@@ -19,6 +19,7 @@
 - [x] Add skip navigation, visible keyboard focus, reduced-motion support, and semantic page landmarks.
 - [x] Parse structured JSON error media types and preserve plain-text error bodies in the API client.
 - [x] Add descriptive document metadata and font preconnect hints.
+- [x] Normalize response-body read failures and preserve abort behavior.
 - [ ] Complete keyboard and narrow-viewport manual QA.
 - [ ] Inspect the backend API contract when available.
 

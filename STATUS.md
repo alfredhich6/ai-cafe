@@ -4,14 +4,15 @@
 
 ## Current state
 - React 19 + Vite frontend foundation and public café landing/menu are on `main`.
-- PRs #4, #5, #6, and #7 are merged.
-- PR #7 adds explicit semantic page landmarks and a named About section.
-- The shared API client is configurable through `VITE_API_BASE_URL`; nine dependency-free tests now cover success, empty responses, network/abort behavior, HTTP errors, structured JSON errors, and plain-text errors.
+- PRs #4–#8 are merged.
+- PR #7 added semantic page landmarks; PR #8 improved API error parsing and public-page metadata.
+- The shared API client is configurable through `VITE_API_BASE_URL`; eleven dependency-free tests cover success, empty responses, network/abort behavior, HTTP errors, structured JSON and text errors, and response-stream failures.
 - Frontend CI runs tests and a production build.
-- Latest published site: https://alfredhich6.github.io/ai-cafe/
+- Published URL: https://alfredhich6.github.io/ai-cafe/
+- Deployment after PR #8 is running: https://github.com/alfredhich6/ai-cafe/actions/runs/52289743971
 - The public menu intentionally shows no fabricated dishes or prices.
 - Backend repository/API contract has not been supplied for frontend integration; backend work remains paused.
-- Current work: PR #8 improves structured API error parsing and public-page sharing/search metadata; CI is pending.
+- Current work: PR #9 hardens response-body read failure handling and verifies cancellation behavior; CI pending.
 
 ## Scope constraints
 - Frontend only until the owner explicitly resumes backend work.
@@ -24,16 +25,16 @@
 - React + Vite foundation and GitHub Pages deployment workflow.
 - Responsive customer-facing café landing/menu foundation.
 - Shared API client with configurable base URL, request cancellation, JSON handling, and structured HTTP/network errors.
-- Nine API client tests using Node's built-in test runner.
+- Eleven API client tests using Node's built-in test runner.
 - Frontend CI runs automated tests and production build.
 - API readiness copy distinguishes missing configuration from a configured API awaiting a verified menu contract.
 - Skip-to-content link, focus-visible styling, and a focusable main-content destination.
 - Narrow-screen header refinements and reduced-motion handling.
 - Semantic page landmarks and a named About section.
-- PR #8 parses `application/problem+json` and other JSON-suffix media types, retains plain-text error bodies, improves page metadata, and adds font preconnect hints; checks pending.
+- Structured JSON error media-type parsing, plain-text error preservation, descriptive page metadata, and font preconnect hints.
 
 ## Next priorities
-1. Verify PR #8 tests/build and its Pages deployment after merge.
+1. Verify PR #9 tests/build and its Pages deployment after merge.
 2. Continue keyboard and narrow-viewport QA.
 3. Inspect the actual backend API contract when the owner resumes backend work/provides access.
 4. Connect the public menu using verified routes and response fields.
@@ -46,8 +47,9 @@
 - PR #5: https://github.com/alfredhich6/ai-cafe/pull/5
 - PR #6: https://github.com/alfredhich6/ai-cafe/pull/6
 - PR #7: https://github.com/alfredhich6/ai-cafe/pull/7
-- PR #7 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52289193387 (success).
-- Pages deployment after PR #6: https://github.com/alfredhich6/ai-cafe/actions/runs/52289092309 (verify final result in Actions).
+- PR #8: https://github.com/alfredhich6/ai-cafe/pull/8
+- PR #8 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52289614599 (success).
+- Pages deployment after PR #8: https://github.com/alfredhich6/ai-cafe/actions/runs/52289743971 (running at handoff).
 
 ## Session handoff
 Read this file first next session. Continue from the newest frontend branch/PR and inspect GitHub Actions before merging. Do not invent API behavior while the backend contract is unavailable. Work occurs during active sessions; no background coding is claimed between sessions.
