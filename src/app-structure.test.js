@@ -71,8 +71,8 @@ test('connects floor management to the protected table service API', () => {
   assert.match(app, /'\/staff\/tables\/' \+ encodeURIComponent\(id\) \+ '\/status'/);
   assert.match(app, /function TableManagement\(\{ tables, orders, onCreate, onStatus, onAssign, busyId \}\)/);
   assert.match(app, /mixed-floor-zones/);
-  assert.match(app, /mixed-zone-indoor/);
-  assert.match(app, /mixed-zone-outdoor/);
+  assert.match(app, /renderZone\('indoor'/);
+  assert.match(app, /renderZone\('outdoor'/);
   assert.match(app, /onDragStart/);
   assert.match(app, /onDrop/);
   assert.match(app, /mixed-layout-preview-note/);
