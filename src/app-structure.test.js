@@ -87,3 +87,15 @@ test('customer receipt can refresh status from the public receipt endpoint', () 
   assert.match(app, /Refresh order status/);
   assert.match(app, /Order reference/);
 });
+
+
+test('Manager menu controls use documented create, update, and availability endpoints', () => {
+  assert.match(app, /apiRequest\('\/staff\/menu\/categories'/);
+  assert.match(app, /apiRequest\('\/staff\/menu\/items'/);
+  assert.match(app, /save\('\/staff\/menu\/categories', 'POST'/);
+  assert.match(app, /save\('\/staff\/menu\/categories\/' \+ encodeURIComponent\(editingCategory\.id\), 'PUT'/);
+  assert.match(app, /save\('\/staff\/menu\/items', 'POST'/);
+  assert.match(app, /save\('\/staff\/menu\/items\/' \+ encodeURIComponent\(editingItem\.id\), 'PUT'/);
+  assert.match(app, /'\/staff\/menu\/items\/' \+ encodeURIComponent\(item\.id\) \+ '\/availability'/);
+  assert.match(app, /\[csrf\.headerName\]: csrf\.token/);
+});
