@@ -314,6 +314,73 @@ function ManagerSetup({ onSetup, busy, error }) {
   </form>;
 }
 
+
+function TeamManagement({ users, onRefresh }) {
+  const [form, setForm] = useState({ username: '', password: '', role: 'STAFF' });
+  const [roleDrafts, setRoleDrafts] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function save(path, method, payload) {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest(path, {
+        method, credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('Staff account changes were saved.');
+      onRefresh();
+      return true;
+    } catch (requestError) {
+      setError(messageFor(requestError));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createUser(event) {
+    event.preventDefault();
+    if (await save('/staff/users', 'POST', form)) setForm({ username: '', password: '', role: 'STAFF' });
+  }
+  async function toggleActive(user) {
+    await save('/staff/users/' + encodeURIComponent(user.id) + '/active', 'PATCH', { active: !user.active });
+  }
+  async function changeRole(user) {
+    const role = roleDrafts[user.id] || user.role;
+    if (role !== user.role && await save('/staff/users/' + encodeURIComponent(user.id) + '/role', 'PATCH', { role })) {
+      setRoleDrafts(current => ({ ...current, [user.id]: role }));
+    }
+  }
+
+  return <div className="team-management">
+    <form className="manager-form team-create-form" onSubmit={createUser}>
+      <div className="panel-heading"><h2>Create staff account</h2><span>Manager only</span></div>
+      <label>Username<input required minLength={3} maxLength={32} pattern="[A-Za-z0-9._-]{3,32}" autoComplete="off" value={form.username} onChange={event => setForm({ ...form, username: event.target.value })} /></label>
+      <label>Temporary password<input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} /></label>
+      <label>Role<select value={form.role} onChange={event => setForm({ ...form, role: event.target.value })}><option value="STAFF">Staff</option><option value="MANAGER">Manager</option></select></label>
+      <button className="action-button" disabled={busy || !form.username || form.password.length < 12}>Create account</button>
+    </form>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {notice && <p className="notice-message" role="status">{notice}</p>}
+    <section className="data-panel">
+      <div className="panel-heading"><h2>Team accounts</h2><span>{users.length} accounts</span></div>
+      {users.map(user => <article className="team-record" key={user.id}>
+        <div className="team-record-identity"><strong>{user.username}</strong><small>{user.createdAt ? 'Created ' + new Date(user.createdAt).toLocaleDateString() : 'Creation date unavailable'}</small></div>
+        <div className="team-record-role"><label>Role<select aria-label={'Role for ' + user.username} value={roleDrafts[user.id] || user.role} onChange={event => setRoleDrafts(current => ({ ...current, [user.id]: event.target.value }))}><option value="STAFF">Staff</option><option value="MANAGER">Manager</option></select></label><button className="quiet-button" disabled={busy || (roleDrafts[user.id] || user.role) === user.role} onClick={() => changeRole(user)}>Save role</button></div>
+        <div className="team-record-status"><span className={user.active ? 'account-active' : 'account-inactive'}>{user.active ? 'Active' : 'Inactive'}</span><button className="quiet-button" disabled={busy} onClick={() => toggleActive(user)}>{user.active ? 'Deactivate' : 'Activate'}</button></div>
+      </article>)}
+      {!users.length && <p className="panel-empty">No staff accounts were returned.</p>}
+    </section>
+    <p className="login-note">The backend prevents self-deactivation, self-demotion, and removal or demotion of the last active Manager. Deactivated accounts lose staff access on subsequent requests.</p>
+  </div>;
+}
+
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
   const [state, setState] = useState({ loading: false, data: null, error: null });
@@ -454,7 +521,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'overview' ? <><section className="welcome-panel"><div><p className="eyebrow">BACKEND STATUS</p><h2>{state.data?.status === 'ok' ? 'Your café service is online.' : 'The café service responded.'}</h2><p>Service: {state.data?.service || 'AI Café API'} · Last checked: {state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : 'just now'}</p></div><span className="welcome-symbol">a.</span></section><div className="overview-grid">{sections.slice(1, 6).map(([id, label]) => <button className="workspace-card" key={id} onClick={() => navigate(id)}><span className="workspace-card-arrow">↗</span><strong>{label}</strong><span>{copy[id][2]}</span><small>Open workspace</small></button>)}</div></>
           : section === 'orders' || section === 'kitchen' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} kitchen={section === 'kitchen'} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
-          : section === 'team' ? <div className="data-panel"><div className="panel-heading"><h2>Staff accounts</h2><span>{state.data?.length || 0} accounts</span></div>{(Array.isArray(state.data) ? state.data : []).map(user => <div className="data-row" key={user.id}><div><strong>{user.username}</strong><small>{user.role} · {user.active ? 'Active' : 'Inactive'}</small></div><span>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : ''}</span></div>)}{Array.isArray(state.data) && state.data.length === 0 && <p className="panel-empty">No staff accounts were returned.</p>}</div>
+          : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} />
           : <div className="data-panel"><div className="panel-heading"><h2>Service status</h2><span>{state.data?.status || 'Unknown'}</span></div><div className="data-row"><div><strong>{state.data?.service || 'AI Café API'}</strong><small>Backend service</small></div><span>{state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : '—'}</span></div></div>}
         {notice && <p className="notice-message" role="status">{notice}</p>}
         <footer className="staff-footer"><span>AI CAFÉ OPERATIONS</span><span>Permissions are enforced by the café backend.</span></footer>
