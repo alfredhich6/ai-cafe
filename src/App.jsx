@@ -14,6 +14,13 @@ const copy = {
   team: ['PEOPLE', 'Team', 'Manage staff access and the roles used across the café workspace.'],
   settings: ['WORKSPACE', 'Settings', 'Configure the connection between this application and your café service.'],
 };
+const sectionIds = new Set(sections.map(([id]) => id));
+function sectionFromHash() {
+  if (!window.location.hash.startsWith('#staff')) return 'public';
+  const requested = window.location.hash.split('/')[1] || 'overview';
+  return sectionIds.has(requested) ? requested : 'overview';
+}
+
 const empty = {
   orders: ['No live orders yet', 'Orders will appear here when the café API is connected and order data is available.'],
   kitchen: ['Kitchen queue is unavailable', 'Live kitchen tickets and preparation updates require a connected order service.'],
@@ -75,9 +82,9 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   </div>;
 }
 export default function App() {
-  const [section, setSection] = useState(() => window.location.hash.startsWith('#staff') ? (window.location.hash.split('/')[1] || 'overview') : 'public');
+  const [section, setSection] = useState(sectionFromHash);
   useEffect(() => {
-    const sync = () => setSection(window.location.hash.startsWith('#staff') ? (window.location.hash.split('/')[1] || 'overview') : 'public');
+    const sync = () => setSection(sectionFromHash());
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
