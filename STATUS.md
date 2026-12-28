@@ -5,8 +5,7 @@
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
 - Backend PRs #1–#6 are merged. The Spring Boot API provides public menu/order endpoints, session authentication, CSRF, Manager menu/staff administration, staff order/kitchen workflow, and credentialed CORS for versioned API and session login/logout paths.
-- Frontend PRs #16–#19 are merged: live public menu, customer checkout/receipt, staff order/kitchen queue and status changes, Manager menu create/edit/availability, Team read view, backend status view, and first-run Manager setup/sign-in.
-- Current Team administration branch adds Manager-only staff account creation, role changes, and activation/deactivation using the documented endpoints.
+- Frontend PRs #16–#20 are merged: live public menu, customer checkout/receipt, staff order/kitchen queue and status changes, Manager menu create/edit/availability, Manager Team account creation/role/activation, backend status view, and first-run Manager setup/sign-in.
 - API base URL is configured with `VITE_API_BASE_URL`; local frontend uses `http://localhost:8080/api/v1` when the backend runs on port 8080.
 - Tables remain unavailable because the backend does not yet expose table endpoints.
 - No fake orders, menu items, staff, or sales values are generated.
@@ -22,20 +21,20 @@
 - React + Vite foundation, GitHub Pages workflow, responsive public café landing page, and staff/manager workspace.
 - Shared API client, structured errors, and automated tests.
 - Backend public menu, customer order submission/receipt, first-run Manager setup, session authentication, CSRF, Manager staff/menu administration, staff order/kitchen lifecycle APIs, and credentialed CORS for API and session endpoints.
-- Frontend live integration for public menu, customer order checkout/receipt, staff orders/kitchen, Manager menu controls, backend status, and first-run Manager setup/sign-in (PRs #16–#19 merged; CI passed).
+- Frontend live integration for public menu, customer order checkout/receipt, staff orders/kitchen, Manager menu controls, Manager staff account controls, backend status, and first-run Manager setup/sign-in (PRs #16–#20 merged; CI passed).
 
 ## Next priorities
-1. Complete Manager Team account creation, role, and activation controls.
-2. Verify login, first-run setup, checkout, and staff operations end-to-end in a real browser.
-3. Implement tables/service state in backend before connecting the Tables screen.
-4. Add order history and operational reporting only where supported by backend APIs.
-5. Continue responsive, accessibility, and regression verification.
+1. Verify login, first-run setup, checkout, staff orders, kitchen updates, menu administration, and Team administration end-to-end in a real browser.
+2. Implement tables/service state in backend before connecting the Tables screen.
+3. Add order history and operational reporting only where supported by backend APIs.
+4. Continue responsive, accessibility, and regression verification.
 
 ## Verification
 - Frontend PR #16: live API integration (merged; CI passed).
 - Frontend PR #17: customer checkout and receipt tracking (merged; CI passed).
 - Frontend PR #18: Manager menu administration UI (merged; CI passed).
 - Frontend PR #19: first-run Manager setup/sign-in (merged; CI passed).
+- Frontend PR #20: Manager staff account administration UI (merged; CI passed).
 - Backend PRs #1–#6: setup/security, Manager staff/menu APIs, order/kitchen workflow, and CORS support (merged; CI passed).
 
 ## Session handoff
