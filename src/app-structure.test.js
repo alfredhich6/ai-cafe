@@ -116,6 +116,12 @@ test('supports the one-time Manager setup flow using the documented backend cont
   assert.match(app, /setupRequired/);
 });
 
+test('explains Manager password requirements and uses a non-loading disabled cursor', () => {
+  assert.match(app, /Use a password between 12 and 72 characters/);
+  assert.match(app, /Password needs/);
+  assert.match(styles, /\.action-button:disabled,.quiet-button:disabled\{opacity:\.55;cursor:not-allowed\}/);
+});
+
 
 test('Manager Team screen creates accounts and updates role and active state', () => {
   assert.match(app, /save\('\/staff\/users', 'POST'/);
