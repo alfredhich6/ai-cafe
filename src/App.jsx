@@ -33,6 +33,12 @@ function ConnectionPill({ configured, online = false }) {
 }
 function PublicSite({ onStaff }) {
   const [menu, setMenu] = useState({ loading: true, categories: [], items: [], error: null });
+  const [cart, setCart] = useState([]);
+  const [customerName, setCustomerName] = useState('');
+  const [orderType, setOrderType] = useState('TAKEAWAY');
+  const [checkout, setCheckout] = useState({ busy: false, error: '' });
+  const [receipt, setReceipt] = useState(null);
+  const [receiptBusy, setReceiptBusy] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     if (!isApiConfigured()) {
@@ -57,6 +63,56 @@ function PublicSite({ onStaff }) {
     items: menu.items.filter(item => item.categoryId === category.id),
   })).filter(category => category.items.length), [menu.categories, menu.items]);
 
+  function addToCart(item) {
+    setCart(current => {
+      const existing = current.find(line => line.menuItemId === item.id);
+      return existing
+        ? current.map(line => line.menuItemId === item.id ? { ...line, quantity: line.quantity + 1 } : line)
+        : [...current, { menuItemId: item.id, name: item.name, price: item.price, quantity: 1 }];
+    });
+    setCheckout({ busy: false, error: '' });
+  }
+  function changeQuantity(menuItemId, quantity) {
+    setCart(current => quantity < 1
+      ? current.filter(line => line.menuItemId !== menuItemId)
+      : current.map(line => line.menuItemId === menuItemId ? { ...line, quantity: Math.min(quantity, 50) } : line));
+  }
+  async function placeOrder(event) {
+    event.preventDefault();
+    if (!cart.length || checkout.busy) return;
+    setCheckout({ busy: true, error: '' });
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      const order = await apiRequest('/orders', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({
+          orderType,
+          customerName: customerName.trim() || null,
+          items: cart.map(line => ({ menuItemId: line.menuItemId, quantity: line.quantity })),
+        }),
+      });
+      setReceipt(order);
+      setCart([]);
+      setCustomerName('');
+      setCheckout({ busy: false, error: '' });
+    } catch (error) {
+      setCheckout({ busy: false, error: messageFor(error) });
+    }
+  }
+  async function refreshReceipt() {
+    if (!receipt?.id || receiptBusy) return;
+    setReceiptBusy(true);
+    try {
+      const updated = await apiRequest('/orders/' + encodeURIComponent(receipt.id));
+      setReceipt(updated);
+    } catch (error) {
+      setCheckout(current => ({ ...current, error: messageFor(error) }));
+    } finally {
+      setReceiptBusy(false);
+    }
+  }
+
   return <div className="site-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="site-header">
@@ -75,7 +131,16 @@ function PublicSite({ onStaff }) {
         {menu.loading ? <div className="menu-state" role="status"><p className="eyebrow">THE MENU</p><h2>Loading today’s menu…</h2></div>
           : menu.error ? <div className="menu-state" role="alert"><p className="eyebrow">MENU UNAVAILABLE</p><h2>We can’t reach the live menu right now.</h2><p className="menu-state-copy">{messageFor(menu.error)}</p></div>
           : menu.items.length === 0 ? <div className="menu-state"><div className="menu-state-icon" aria-hidden="true">✳</div><p className="eyebrow">THE MENU</p><h2>Our menu is being prepared.</h2><p className="menu-state-copy">There are no published menu items yet. Please check back soon.</p></div>
-          : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><strong>{money(item.price)}</strong></article>)}</section>)}</div>}
+          : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><div className="menu-item-purchase"><strong>{money(item.price)}</strong><button className="add-to-order" onClick={() => addToCart(item)}>Add</button></div></article>)}</section>)}</div>}
+        {(cart.length > 0 || receipt) && <section className="customer-order-panel" aria-label="Your order">
+          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || receipt.status}</p><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => setReceipt(null)}>Start another order</button></div>
+            : <form className="checkout-form" onSubmit={placeOrder}><div className="checkout-heading"><div><p className="eyebrow">YOUR ORDER</p><h2>Ready when you are.</h2></div><span>{cart.reduce((sum, line) => sum + line.quantity, 0)} items</span></div>
+              {cart.map(line => <div className="cart-line" key={line.menuItemId}><div><strong>{line.name}</strong><small>{money(line.price)} each</small></div><div className="quantity-control"><button type="button" aria-label={'Remove one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={'Add one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity + 1)}>+</button></div><strong>{money(Number(line.price) * line.quantity)}</strong></div>)}
+              <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => setOrderType(event.target.value)}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label></div>
+              <div className="checkout-total"><span>Order total</span><strong>{money(cart.reduce((sum, line) => sum + Number(line.price) * line.quantity, 0))}</strong></div>
+              {checkout.error && <p className="inline-error" role="alert">{checkout.error}</p>}<button className="action-button" type="submit" disabled={checkout.busy || !cart.length}>{checkout.busy ? 'Placing order…' : 'Place order'}</button>
+            </form>}
+        </section>}
       </section>
       <section className="about-section" id="about" aria-labelledby="about-title"><p className="eyebrow" id="about-title">A LITTLE ABOUT US</p><p className="about-line">The best part of the day<br />is the part we <em>share.</em></p></section>
     </main>

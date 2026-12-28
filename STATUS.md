@@ -4,14 +4,12 @@
 
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
-- The staff/manager workspace has separate navigation for Overview, Orders, Kitchen, Menu, Tables, Team, and Settings.
-- The Spring Boot backend is active again. Backend PRs #1–#4 are merged; the order lifecycle and kitchen queue API is now available.
-- The frontend API client is configured through `VITE_API_BASE_URL`.
-- Current integration branch connects the public menu to `GET /menu/categories` and `GET /menu/items`.
-- Current integration branch connects Orders and Kitchen to `GET /staff/orders`, including status updates with server-issued CSRF tokens.
-- Manager Menu and Team screens read from their documented manager-only endpoints; service status reads `GET /system/status`.
-- Session credentials are sent for staff endpoints. Backend CORS must allow the exact frontend origin, credentials, and the CSRF request header.
-- Tables remain an explicit unavailable state because the backend does not yet expose table endpoints.
+- Backend PRs #1–#4 are merged; the Spring Boot API provides public menu/order endpoints, session authentication, CSRF, Manager menu/staff administration, and staff order/kitchen workflow.
+- Frontend PR #16 is merged: public menu reads live category/item data; Orders and Kitchen read the staff order queue and submit CSRF-protected status changes; Manager Menu and Team read their protected data; Overview/Settings read backend status.
+- Backend PR #5 is in progress to enable credentialed CORS, the CSRF request header, and Spring Security CORS processing for the local frontend origin.
+- Current customer checkout branch adds a real order basket, customer order submission, and public receipt status refresh using the documented API.
+- API base URL is configured with `VITE_API_BASE_URL`; local frontend uses `http://localhost:8080/api/v1` when the backend runs on port 8080.
+- Tables remain unavailable because the backend does not yet expose table endpoints.
 - No fake orders, menu items, staff, or sales values are generated.
 
 ## Scope constraints
@@ -22,27 +20,26 @@
 - Do not make destructive production changes or weaken security controls.
 
 ## Completed
-- React + Vite foundation and GitHub Pages deployment workflow.
-- Responsive customer-facing café landing page.
-- Shared API client with configurable base URL, structured errors, cancellation, and dependency-free tests.
-- Responsive staff/manager workspace shell and operational navigation.
-- Backend public menu, customer order, first-run Manager setup, session authentication, CSRF, Manager staff/menu administration, and staff order/kitchen lifecycle APIs.
-- Initial live frontend integration for customer menu, staff orders, kitchen queue, manager menu read, team read, and backend status (pending CI and merge).
+- React + Vite foundation, GitHub Pages workflow, responsive public café landing page, and staff/manager workspace.
+- Shared API client, structured errors, and automated tests.
+- Backend public menu, customer order submission/receipt, first-run Manager setup, session authentication, CSRF, Manager staff/menu administration, and staff order/kitchen lifecycle APIs.
+- Frontend live integration for public menu, staff orders/kitchen, Manager menu/team read views, and backend service status (PR #16 merged; CI passed).
 
 ## Next priorities
-1. Verify frontend integration build/tests and backend credentialed CORS/CSRF changes in CI.
-2. Connect Manager menu create/update/availability controls using the existing API contract.
-3. Build customer order submission and receipt tracking using the existing public endpoints.
-4. Add a complete sign-in/setup experience and verify session behavior in a real browser.
+1. Complete backend credentialed CORS/CSRF integration and verify browser session behavior.
+2. Merge and verify customer checkout and public receipt tracking after frontend CI passes.
+3. Add Manager menu create/update/availability controls using the existing API contract.
+4. Implement a complete first-run setup and staff authentication experience.
 5. Implement tables/service state in backend before connecting the Tables screen.
 6. Continue responsive, accessibility, and end-to-end verification.
 
 ## Verification
-- Frontend PRs #11–#13 merged; CI passed for the staff/manager workspace.
+- Frontend PR #16: https://github.com/alfredhich6/ai-cafe/pull/16 (merged; CI tests and production build passed).
 - Backend PR #1: first-run setup and session security (merged).
 - Backend PR #2: Manager staff administration (merged).
 - Backend PR #3: Manager menu administration (merged).
 - Backend PR #4: staff order lifecycle and kitchen queue (merged).
+- Backend PR #5: credentialed CORS and CSRF header support (CI in progress).
 
 ## Session handoff
 Read this file first. Continue implementing the real café product, not landing-page polish. Keep customer, staff, kitchen, and manager workflows backed by verified API data. Work occurs during active sessions; no background coding is claimed between sessions.

@@ -73,3 +73,17 @@ test('defines narrow-screen layouts for public and staff interfaces', () => {
   assert.match(styles, /@media\s*\(max-width:\s*620px\)/);
   assert.match(styles, /@media\s*\(max-width:\s*380px\)/);
 });
+
+
+test('customer checkout submits only menu item identifiers and quantities', () => {
+  assert.match(app, /apiRequest\('\/security\/csrf', \{ credentials: 'include' \}\)/);
+  assert.match(app, /apiRequest\('\/orders'/);
+  assert.match(app, /items: cart\.map\(line => \(\{ menuItemId: line\.menuItemId, quantity: line\.quantity \}\)\)/);
+  assert.match(app, /orderType,/);
+});
+
+test('customer receipt can refresh status from the public receipt endpoint', () => {
+  assert.match(app, /apiRequest\('\/orders\/' \+ encodeURIComponent\(receipt\.id\)\)/);
+  assert.match(app, /Refresh order status/);
+  assert.match(app, /Order reference/);
+});
