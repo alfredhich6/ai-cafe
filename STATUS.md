@@ -4,9 +4,9 @@
 
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
-- Backend PRs #1–#8 are merged. Backend PR #9 is merged (CI passed): the API now persists tables and exposes staff table list/create/status endpoints.
-- Frontend PRs #16–#21, #23, #25, #26, and #27 are merged. PR #27 clarifies first-run Manager password requirements and corrects the disabled-button cursor.
-- Coordinated Tables implementation is in progress: backend PR #9 exposes authenticated table list/create/status endpoints; this frontend branch connects the Tables workspace to those endpoints.
+- Backend PR #9 is merged (CI passed): persistent café tables and authenticated staff table list/create/status endpoints are available.
+- Frontend PRs #16–#21, #23, #25–#28 are merged. PR #27 improved Manager setup validation feedback; PR #28 connected the Tables workspace to the live backend API.
+- Tables supports creating named tables (1–20 seats), viewing the floor plan, and changing AVAILABLE, OCCUPIED, and RESERVED state.
 - API base URL is configured with `VITE_API_BASE_URL`; local frontend uses `http://localhost:8080/api/v1` when the backend runs on port 8080.
 - Spring Security login/logout are root-level routes, separate from the versioned `/api/v1` endpoints.
 - No fake orders, menu items, staff, tables, or sales values are generated.
@@ -21,22 +21,20 @@
 ## Completed
 - React + Vite foundation, GitHub Pages workflow, responsive public café landing page, and staff/manager workspace.
 - Shared API client, structured errors, and automated tests.
-- Backend public menu, customer order submission/receipt, first-run Manager setup, session authentication, CSRF, Manager staff/menu administration, staff order/kitchen lifecycle APIs, and credentialed CORS for API and session endpoints.
-- Frontend live integration for public menu, customer checkout/receipt, staff orders/kitchen, Manager menu and team administration, backend status, first-run setup/sign-in, protected staff route gating, defensive menu data handling, and setup validation feedback (PRs #16–#21, #23, #25–#27 merged; CI passed).
-
-## In progress
-1. Frontend PR #28: complete live Tables integration and pass the frontend CI suite.
+- Backend public menu, customer order submission/receipt, first-run Manager setup, session authentication, CSRF, Manager staff/menu administration, staff order/kitchen lifecycle APIs, credentialed CORS, and persistent table service APIs.
+- Frontend live integration for public menu, customer checkout/receipt, staff orders/kitchen, Manager menu and team administration, backend status, first-run setup/sign-in, protected staff route gating, defensive menu data handling, setup validation feedback, and Tables floor management (PRs #16–#21, #23, #25–#28 merged; CI passed).
 
 ## Next priorities
-1. Merge frontend PR #28 after its required CI checks pass.
-2. Verify first-run setup/sign-in and customer, staff, kitchen, menu, team, and table workflows end-to-end in a real browser.
-3. Add audit events for security-sensitive Manager actions.
-4. Add order history/operational reporting only where backed by verified APIs; continue accessibility and responsive verification.
+1. Verify first-run Manager setup/sign-in and customer, staff, kitchen, menu, team, and table workflows end-to-end in a real browser.
+2. Add audit events for security-sensitive Manager actions.
+3. Add order history and operational reporting only where backed by verified APIs.
+4. Continue responsive, accessibility, API contract, and end-to-end regression verification.
 
 ## Verification
+- Frontend PR #28: Tables API integration, regression tests, and production build (merged; CI passed).
 - Frontend PRs #16–#21, #23, and #25–#27: live customer and staff workflows, Manager administration, authentication gates, defensive menu handling, and setup feedback (merged; CI passed).
+- Backend PR #9: Flyway V5 table migration, active staff authorization, table service endpoints, and PostgreSQL integration tests (merged; CI passed).
 - Backend PRs #1–#8: setup/security, Manager staff/menu APIs, order/kitchen workflow, and credentialed CORS (merged; CI passed).
-- Backend PR #9 merged after CI passed. Frontend PR #28 is awaiting a clean CI run.
 
 ## Session handoff
-Read this file first. Continue implementing the real café product, not landing-page polish. Keep customer, staff, kitchen, and manager workflows backed by verified API data. Work occurs during active sessions; no background coding is claimed between sessions.
+Read this file first. Continue implementing the real café product, not landing-page polish. Keep customer, staff, kitchen, table, and manager workflows backed by verified API data. Work occurs during active sessions; no background coding is claimed between sessions.
