@@ -396,7 +396,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [eyebrow, title, description] = copy[section] || copy.overview;
 
   useEffect(() => {
-    if (!configured || section === 'tables') {
+    if (!configured) {
       setState({ loading: false, data: null, error: null });
       return undefined;
     }
@@ -412,7 +412,11 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         items: Array.isArray(items) ? items : [],
       }));
     else if (section === 'team') load = apiRequest('/staff/users', options);
-    else load = apiRequest('/system/status', options);
+    else if (section === 'tables') load = apiRequest('/staff/orders', options).then(() => ({ authenticated: true }));
+    else load = Promise.all([
+      apiRequest('/staff/orders', options),
+      apiRequest('/system/status', options),
+    ]).then(([, status]) => status);
     load.then(data => {
       if (!controller.signal.aborted) {
         setState({ loading: false, data, error: null });
@@ -519,7 +523,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       <main className="staff-content" id="workspace-main" tabIndex={-1}>
         <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><ConnectionPill configured={configured} online={online} /></div>
         {!configured ? <section className="workspace-empty"><h2>Backend URL is not configured</h2><p>Set VITE_API_BASE_URL to your backend API base path and restart the frontend development server.</p></section>
-          : section === 'tables' ? <section className="workspace-empty"><div className="empty-mark">▦</div><p className="eyebrow">TABLE SERVICE</p><h2>Table workflow is not available yet</h2><p>The current backend contract does not include table endpoints. This screen will be connected when that workflow is implemented.</p></section>
+          : section === 'tables' && !state.loading && !needsLogin && !state.error ? <section className="workspace-empty"><div className="empty-mark">▦</div><p className="eyebrow">TABLE SERVICE</p><h2>Table workflow is not available yet</h2><p>The current backend contract does not include table endpoints. This screen will be connected when that workflow is implemented.</p></section>
           : state.loading ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
