@@ -53,3 +53,10 @@ test('defines narrow-screen layouts for public and staff interfaces', () => {
   assert.match(styles, /@media\s*\(max-width:\s*620px\)/);
   assert.match(styles, /@media\s*\(max-width:\s*380px\)/);
 });
+
+test('normalizes invalid staff deep links to the overview route', () => {
+  assert.match(app, /const sectionIds = new Set\(sections\.map\(\(\[id\]\) => id\)\)/);
+  assert.match(app, /return sectionIds\.has\(requested\) \? requested : 'overview'/);
+  assert.match(app, /useState\(sectionFromHash\)/);
+  assert.match(app, /setSection\(sectionFromHash\(\)\)/);
+});
