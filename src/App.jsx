@@ -175,8 +175,10 @@ function OrderList({ orders, onStatus, busyId, kitchen = false }) {
 
 
 function MenuManagement({ data, onRefresh }) {
+  const categories = Array.isArray(data?.categories) ? categories : [];
+  const items = Array.isArray(data?.items) ? items : [];
   const [categoryForm, setCategoryForm] = useState({ name: '', sortOrder: '0' });
-  const [itemForm, setItemForm] = useState({ categoryId: data.categories?.find(category => category.active)?.id || '', name: '', description: '', price: '', available: true });
+  const [itemForm, setItemForm] = useState({ categoryId: categories?.find(category => category.active)?.id || '', name: '', description: '', price: '', available: true });
   const [editingCategory, setEditingCategory] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -184,10 +186,10 @@ function MenuManagement({ data, onRefresh }) {
 
   useEffect(() => {
     if (!itemForm.categoryId) {
-      const firstActive = data.categories?.find(category => category.active);
+      const firstActive = categories?.find(category => category.active);
       if (firstActive) setItemForm(current => ({ ...current, categoryId: firstActive.id }));
     }
-  }, [data.categories, itemForm.categoryId]);
+  }, [categories, itemForm.categoryId]);
 
   async function save(path, method, payload) {
     setBusy(true);
@@ -213,14 +215,14 @@ function MenuManagement({ data, onRefresh }) {
     event.preventDefault();
     if (await save('/staff/menu/categories', 'POST', {
       name: categoryForm.name.trim(), sortOrder: Number(categoryForm.sortOrder), active: true,
-    })) setCategoryForm({ name: '', sortOrder: String((data.categories?.length || 0) * 10) });
+    })) setCategoryForm({ name: '', sortOrder: String((categories?.length || 0) * 10) });
   }
   async function createItem(event) {
     event.preventDefault();
     if (await save('/staff/menu/items', 'POST', {
       categoryId: itemForm.categoryId, name: itemForm.name.trim(),
       description: itemForm.description.trim(), price: Number(itemForm.price), available: true,
-    })) setItemForm({ categoryId: data.categories?.find(category => category.active)?.id || '', name: '', description: '', price: '', available: true });
+    })) setItemForm({ categoryId: categories?.find(category => category.active)?.id || '', name: '', description: '', price: '', available: true });
   }
   async function updateCategory(event) {
     event.preventDefault();
@@ -258,7 +260,7 @@ function MenuManagement({ data, onRefresh }) {
       </form>
       <form className="manager-form" onSubmit={createItem}>
         <div className="panel-heading"><h2>New menu item</h2></div>
-        <label>Category<select required value={itemForm.categoryId} onChange={event => setItemForm({ ...itemForm, categoryId: event.target.value })}><option value="">Choose category</option>{(data.categories || []).filter(category => category.active).map(category => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+        <label>Category<select required value={itemForm.categoryId} onChange={event => setItemForm({ ...itemForm, categoryId: event.target.value })}><option value="">Choose category</option>{(categories || []).filter(category => category.active).map(category => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
         <label>Item name<input required maxLength={120} value={itemForm.name} onChange={event => setItemForm({ ...itemForm, name: event.target.value })} /></label>
         <label>Description<input maxLength={1000} value={itemForm.description} onChange={event => setItemForm({ ...itemForm, description: event.target.value })} /></label>
         <label>Price<input required type="number" min="0" step="0.01" value={itemForm.price} onChange={event => setItemForm({ ...itemForm, price: event.target.value })} /></label>
@@ -267,8 +269,8 @@ function MenuManagement({ data, onRefresh }) {
     </div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     <section className="data-panel">
-      <div className="panel-heading"><h2>Categories</h2><span>{data.categories?.length || 0} categories</span></div>
-      {(data.categories || []).map(category => <div className="manager-record" key={category.id}>
+      <div className="panel-heading"><h2>Categories</h2><span>{categories?.length || 0} categories</span></div>
+      {(categories || []).map(category => <div className="manager-record" key={category.id}>
         {editingCategory?.id === category.id ? <form className="manager-edit-form" onSubmit={updateCategory}>
           <label>Name<input required maxLength={80} value={editingCategory.name} onChange={event => setEditingCategory({ ...editingCategory, name: event.target.value })} /></label>
           <label>Sort order<input type="number" min="0" max="100000" value={editingCategory.sortOrder} onChange={event => setEditingCategory({ ...editingCategory, sortOrder: event.target.value })} /></label>
@@ -276,13 +278,13 @@ function MenuManagement({ data, onRefresh }) {
           <button className="action-button" disabled={busy}>Save</button><button type="button" className="quiet-button" onClick={() => setEditingCategory(null)}>Cancel</button>
         </form> : <><div><strong>{category.name}</strong><small>Sort {category.sortOrder} · {category.active ? 'Active' : 'Inactive'}</small></div><div className="manager-record-actions"><button className="quiet-button" disabled={busy} onClick={() => setEditingCategory({ ...category, sortOrder: String(category.sortOrder) })}>Edit</button><button className="quiet-button" disabled={busy} onClick={() => toggleCategory(category)}>{category.active ? 'Deactivate' : 'Activate'}</button></div></>}
       </div>)}
-      {!data.categories?.length && <p className="panel-empty">Create a category before adding menu items.</p>}
+      {!categories?.length && <p className="panel-empty">Create a category before adding menu items.</p>}
     </section>
     <section className="data-panel">
-      <div className="panel-heading"><h2>Menu items</h2><span>{data.items?.length || 0} items</span></div>
-      {(data.items || []).map(item => <div className="manager-record manager-item-record" key={item.id}>
+      <div className="panel-heading"><h2>Menu items</h2><span>{items?.length || 0} items</span></div>
+      {(items || []).map(item => <div className="manager-record manager-item-record" key={item.id}>
         {editingItem?.id === item.id ? <form className="manager-edit-form" onSubmit={updateItem}>
-          <label>Category<select required value={editingItem.categoryId} onChange={event => setEditingItem({ ...editingItem, categoryId: event.target.value })}>{(data.categories || []).filter(category => category.active).map(category => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+          <label>Category<select required value={editingItem.categoryId} onChange={event => setEditingItem({ ...editingItem, categoryId: event.target.value })}>{(categories || []).filter(category => category.active).map(category => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
           <label>Name<input required maxLength={120} value={editingItem.name} onChange={event => setEditingItem({ ...editingItem, name: event.target.value })} /></label>
           <label>Description<input maxLength={1000} value={editingItem.description || ''} onChange={event => setEditingItem({ ...editingItem, description: event.target.value })} /></label>
           <label>Price<input required type="number" min="0" step="0.01" value={editingItem.price} onChange={event => setEditingItem({ ...editingItem, price: event.target.value })} /></label>
@@ -290,7 +292,7 @@ function MenuManagement({ data, onRefresh }) {
           <button className="action-button" disabled={busy}>Save</button><button type="button" className="quiet-button" onClick={() => setEditingItem(null)}>Cancel</button>
         </form> : <><div><strong>{item.name}</strong><small>{item.categoryName} · {item.available ? 'Available' : 'Unavailable'}</small></div><strong>{money(item.price)}</strong><div className="manager-record-actions"><button className="quiet-button" disabled={busy} onClick={() => setEditingItem({ ...item, price: String(item.price), description: item.description || '' })}>Edit</button><button className="quiet-button" disabled={busy} onClick={() => toggleAvailability(item)}>{item.available ? 'Mark unavailable' : 'Make available'}</button></div></>}
       </div>)}
-      {!data.items?.length && <p className="panel-empty">No menu items have been created yet.</p>}
+      {!items?.length && <p className="panel-empty">No menu items have been created yet.</p>}
     </section>
   </div>;
 }
@@ -383,7 +385,7 @@ function TeamManagement({ users, onRefresh }) {
 
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
-  const [state, setState] = useState({ loading: false, data: null, error: null });
+  const [state, setState] = useState({ loading: true, data: null, error: null });
   const [refresh, setRefresh] = useState(0);
   const [busyId, setBusyId] = useState(null);
   const [loginBusy, setLoginBusy] = useState(false);
@@ -405,7 +407,10 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     if (section === 'orders' || section === 'kitchen') load = apiRequest('/staff/orders', options);
     else if (section === 'menu') load = Promise.all([
       apiRequest('/staff/menu/categories', options), apiRequest('/staff/menu/items', options),
-    ]).then(([categories, items]) => ({ categories, items }));
+    ]).then(([categories, items]) => ({
+        categories: Array.isArray(categories) ? categories : [],
+        items: Array.isArray(items) ? items : [],
+      }));
     else if (section === 'team') load = apiRequest('/staff/users', options);
     else load = apiRequest('/system/status', options);
     load.then(data => {
