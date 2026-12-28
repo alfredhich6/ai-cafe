@@ -22,10 +22,10 @@ Build a working café-management application with separate customer, staff, kitc
 ### Months 3–4 — Core workflows
 - [x] Resume backend/API work and verify the actual contracts.
 - [x] Backend public menu, customer order submission/receipt, Manager setup/authentication, menu/staff administration, and staff order/kitchen APIs.
-- [ ] Connect public menu to live category and item data (implementation in progress).
-- [ ] Connect Orders and Kitchen screens to live order data and status transitions (implementation in progress).
+- [x] Connect public menu to live category and item data.
+- [x] Connect Orders and Kitchen screens to live order data and status transitions.
 - [ ] Complete session login, CSRF, and credentialed CORS verification in a real browser.
-- [ ] Implement customer order submission and receipt tracking.
+- [ ] Connect customer order basket, order submission, and public receipt tracking (implementation in progress).
 - [ ] Add Manager menu create/update/availability controls.
 
 ### Months 5–6 — Operations
