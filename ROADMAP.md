@@ -20,7 +20,7 @@
 - [x] Parse structured JSON error media types and preserve plain-text error bodies in the API client.
 - [x] Add descriptive document metadata and font preconnect hints.
 - [x] Normalize response-body read failures and preserve abort behavior.
-- [ ] Complete keyboard and narrow-viewport manual QA.
+- [ ] Complete keyboard and narrow-viewport QA.
 - [ ] Inspect the backend API contract when available.
 
 ### Months 3–4 — Core workflows
