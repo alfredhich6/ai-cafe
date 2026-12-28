@@ -157,7 +157,7 @@ test('keeps menu management safe before menu data is available', () => {
 
 test('renders a live operational overview with real order and table metrics', async () => {
   const dashboard = await readFile(new URL('./Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(dashboard, /Completed sales today/);
+  assert.match(dashboard, /Completed order value today/);
   assert.match(dashboard, /Seat occupancy/);
   assert.match(dashboard, /Recent orders/);
   assert.match(dashboard, /Auto-refreshes every 30 seconds/);
