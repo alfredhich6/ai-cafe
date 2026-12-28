@@ -52,7 +52,7 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .login-note{margin:0;color:#7a8178;font-size:10px;line-height:1.6}
 .inline-error{margin:0;color:#9a453b;font-size:11px;line-height:1.5}
 .action-button,.quiet-button{padding:10px 14px;border:1px solid #355b45;border-radius:3px;background:#355b45;color:#fff;font-size:11px;font-weight:700}
-.action-button:disabled,.quiet-button:disabled{opacity:.55;cursor:wait}
+.action-button:disabled,.quiet-button:disabled{opacity:.55;cursor:not-allowed}
 .quiet-button{background:#fff;color:#355b45}
 .danger-button{border-color:#e4c9c4;color:#9a453b}
 .order-list{display:grid;gap:14px}
