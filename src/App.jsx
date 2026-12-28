@@ -1,5 +1,4 @@
 import { isApiConfigured } from './lib/api.js';
-import './styles.css';
 
 function MenuConnectionState() {
   const configured = isApiConfigured();
@@ -25,7 +24,7 @@ function MenuConnectionState() {
 
 export default function App() {
   return (
-    <main className="site-shell">
+    <div className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <a className="brand" href="#home" aria-label="AI Café home">
@@ -36,7 +35,7 @@ export default function App() {
         </nav>
         <a className="header-action" href="#menu">Explore menu <span aria-hidden="true">↗</span></a>
       </header>
-      <div id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero" id="home" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p>
@@ -59,15 +58,15 @@ export default function App() {
           </div>
           <MenuConnectionState />
         </section>
-        <section className="about-section" id="about">
-          <p className="eyebrow">A LITTLE ABOUT US</p>
+        <section className="about-section" id="about" aria-labelledby="about-title">
+          <p className="eyebrow" id="about-title">A LITTLE ABOUT US</p>
           <p className="about-line">The best part of the day<br />is the part we <em>share.</em></p>
         </section>
-      </div>
+      </main>
       <footer className="site-footer">
         <a className="brand footer-brand" href="#home"><span className="brand-symbol" aria-hidden="true">a</span><span>ai café</span></a>
         <span>Good things happen around the table.</span><a href="#home" aria-label="Back to top">Back to top ↑</a>
       </footer>
-    </main>
+    </div>
   );
 }
