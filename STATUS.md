@@ -10,7 +10,15 @@
 - The workspace uses explicit disconnected/empty states; it does not invent orders, sales figures, menu items, tables, or staff accounts.
 - The shared API client is configurable through `VITE_API_BASE_URL`; eleven API client tests remain in place.
 - PR #13 CI run https://github.com/alfredhich6/ai-cafe/actions/runs/52291332993 passed the tests and production build.
-- Backend work remains paused by the owner. Persistent workflows, real data, authentication, and authorization are not implemented.
+- Backend work has resumed. The initial Manager bootstrap API and session-security implementation are under review in backend PR #1; frontend setup UI must wait for its verified API contract and passing CI.
+
+
+## First-run Manager setup (frontend)
+- The first-run screen calls `GET /api/v1/setup/status` and displays only the setup-required state; it must never request or display staff records.
+- When setup is required, obtain the session CSRF token from `GET /api/v1/security/csrf`, then submit the owner's chosen username and password to `POST /api/v1/setup/manager` with cookies and the CSRF token. Never send or accept a role field.
+- Show safe validation/conflict errors. On success, direct the owner to the ordinary sign-in flow and re-check setup status; when setup is complete, hide/disable the initial setup form and show the normal sign-in entry point.
+- Do not implement client-side IP checks as a security control. The backend enforces loopback-only setup; the owner uses the café PC locally or an SSH local port-forward for a remote backend. The public deployment must not expose setup routes.
+- Do not persist or log the submitted password. Keep session cookies and CSRF behavior intact; do not use wildcard credentialed CORS or disable CSRF to simplify integration.
 
 ## Scope constraints
 - Frontend only until the owner explicitly resumes backend work.
