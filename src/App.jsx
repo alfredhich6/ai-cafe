@@ -1,3 +1,4 @@
+import Dashboard from './Dashboard.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 
@@ -436,7 +437,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       return undefined;
     }
     const controller = new AbortController();
-    setState(current => ({ ...current, loading: true, error: null }));
+    setState(current => ({ ...current, loading: true, error: null, refreshError: null }));
     const options = { signal: controller.signal, credentials: 'include' };
     let load;
     if (section === 'orders' || section === 'kitchen') load = apiRequest('/staff/orders', options);
@@ -448,20 +449,27 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       }));
     else if (section === 'team') load = apiRequest('/staff/users', options);
     else if (section === 'tables') load = apiRequest('/staff/tables', options);
+    else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
     else load = Promise.all([
       apiRequest('/staff/orders', options),
       apiRequest('/system/status', options),
     ]).then(([, status]) => status);
     load.then(data => {
       if (!controller.signal.aborted) {
-        setState({ loading: false, data, error: null });
+        setState({ loading: false, data, error: null, refreshError: null });
         setLoginError('');
       }
     }).catch(error => {
-      if (!controller.signal.aborted) setState({ loading: false, data: null, error });
+      if (!controller.signal.aborted) setState(current => current.data ? { ...current, loading: false, error: null, refreshError: error } : { loading: false, data: null, error });
     });
     return () => controller.abort();
   }, [configured, section, refresh]);
+
+  useEffect(() => {
+    if (section !== 'overview') return undefined;
+    const timer = window.setInterval(() => setRefresh(value => value + 1), 30000);
+    return () => window.clearInterval(timer);
+  }, [section]);
 
   useEffect(() => {
     if (state.error?.status !== 401 || !configured) return undefined;
@@ -584,7 +592,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
 
   const orders = Array.isArray(state.data) ? state.data : [];
   const needsLogin = state.error?.status === 401;
-  const online = !state.loading && !state.error && state.data !== null;
+  const online = !state.error && state.data !== null;
   return <div className="staff-app">
     <a className="skip-link" href="#workspace-main">Skip to workspace</a>
     <aside className="staff-sidebar">
@@ -598,10 +606,10 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       <main className="staff-content" id="workspace-main" tabIndex={-1}>
         <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><ConnectionPill configured={configured} online={online} /></div>
         {!configured ? <section className="workspace-empty"><h2>Backend URL is not configured</h2><p>Set VITE_API_BASE_URL to your backend API base path and restart the frontend development server.</p></section>
-          : state.loading ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
+          : state.loading && !state.data ? <section className="workspace-empty" role="status"><h2>Loading live data…</h2><p>Contacting the café API.</p></section>
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
-          : section === 'overview' ? <><section className="welcome-panel"><div><p className="eyebrow">BACKEND STATUS</p><h2>{state.data?.status === 'ok' ? 'Your café service is online.' : 'The café service responded.'}</h2><p>Service: {state.data?.service || 'AI Café API'} · Last checked: {state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : 'just now'}</p></div><span className="welcome-symbol">a.</span></section><div className="overview-grid">{sections.slice(1, 6).map(([id, label]) => <button className="workspace-card" key={id} onClick={() => navigate(id)}><span className="workspace-card-arrow">↗</span><strong>{label}</strong><span>{copy[id][2]}</span><small>Open workspace</small></button>)}</div></>
+          : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'orders' || section === 'kitchen' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} kitchen={section === 'kitchen'} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data) ? state.data : []} onCreate={createTable} onStatus={updateTableStatus} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
