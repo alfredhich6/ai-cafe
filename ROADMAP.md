@@ -30,7 +30,7 @@ Build a working café-management application with separate customer, staff, kitc
 - [x] Add first-run Manager setup and session sign-in flow.
 
 ### Months 5–6 — Operations
-- [ ] Add staff account creation, activation, and role controls to Team.
+- [ ] Add staff account creation, activation, and role controls to Team (implementation in progress).
 - [ ] Implement backend table/service state and connect the Tables screen.
 - [ ] Add order history and reporting only where supported by actual backend data.
 

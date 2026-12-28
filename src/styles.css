@@ -120,3 +120,21 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .manager-item-record{align-items:flex-start}
 @media(max-width:720px){.manager-forms{grid-template-columns:1fr}}
 @media(max-width:520px){.manager-record{align-items:flex-start;flex-direction:column}.manager-record-actions{width:100%}.manager-edit-form{grid-template-columns:1fr}.manager-item-record{align-items:stretch}}
+
+
+/* Manager staff account administration */
+.team-management{display:grid;gap:16px}
+.team-create-form{max-width:620px}
+.team-create-form .panel-heading{align-items:center}
+.team-create-form .panel-heading span{color:#7a8178;font-size:10px}
+.team-record{display:grid;grid-template-columns:minmax(130px,1fr) minmax(180px,1fr) auto;align-items:center;gap:18px;padding:15px 0;border-bottom:1px solid #edf0ea}
+.team-record-identity{display:grid;gap:5px}.team-record-identity strong{font-size:12px}.team-record-identity small{color:#7a8178;font-size:10px}
+.team-record-role{display:flex;align-items:end;gap:8px}
+.team-record-role label{display:grid;gap:5px;color:#535d53;font-size:9px}
+.team-record-role select{min-width:100px;padding:8px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#252c26;font:inherit}
+.team-record-role .quiet-button,.team-record-status .quiet-button{padding:8px 10px;font-size:10px}
+.team-record-status{display:flex;align-items:center;gap:10px}
+.account-active,.account-inactive{font-size:10px;font-weight:700;color:#47714c}
+.account-inactive{color:#9a6658}
+@media(max-width:760px){.team-record{grid-template-columns:1fr 1fr}.team-record-identity{grid-column:1/-1}.team-record-status{justify-content:flex-end}}
+@media(max-width:520px){.team-record{grid-template-columns:1fr}.team-record-identity{grid-column:auto}.team-record-role{align-items:flex-start;flex-direction:column}.team-record-status{justify-content:flex-start}}
