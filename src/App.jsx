@@ -1,72 +1,64 @@
-const workstreams = [
-  {
-    number: '01',
-    title: 'Public café menu',
-    description: 'Connect the customer-facing menu to verified backend endpoints.',
-    status: 'Next priority',
-  },
-  {
-    number: '02',
-    title: 'Staff workspace',
-    description: 'Build responsive sign-in and order entry where supported by existing APIs.',
-    status: 'Planned',
-  },
-  {
-    number: '03',
-    title: 'Manager workspace',
-    description: 'Add management workflows after the API contract and roles are audited.',
-    status: 'Planned',
-  },
-];
+import './styles.css';
+
+function MenuConnectionState() {
+  return (
+    <section className="menu-state" aria-labelledby="menu-state-title" aria-live="polite">
+      <div className="menu-state-icon" aria-hidden="true">✳</div>
+      <p className="eyebrow">THE MENU</p>
+      <h2 id="menu-state-title">A little something is brewing.</h2>
+      <p className="menu-state-copy">
+        The live menu will appear here as soon as the café API is connected.
+        No sample dishes or prices are shown.
+      </p>
+      <span className="connection-note">
+        <span className="connection-dot" aria-hidden="true" />
+        Waiting for menu service configuration
+      </span>
+    </section>
+  );
+}
 
 export default function App() {
   return (
-    <main className="shell">
-      <header className="topbar">
-        <a className="wordmark" href="/" aria-label="AI Café home">
-          <span className="wordmark-mark" aria-hidden="true">a</span>
-          <span>ai café</span>
+    <main className="site-shell">
+      <header className="site-header">
+        <a className="brand" href="#home" aria-label="AI Café home">
+          <span className="brand-symbol" aria-hidden="true">a</span><span>ai café</span>
         </a>
-        <span className="topbar-note">Frontend workspace</span>
+        <nav className="main-nav" aria-label="Main navigation">
+          <a href="#menu" aria-current="page">Menu</a><a href="#about">Our café</a>
+        </nav>
+        <a className="header-action" href="#menu">Explore menu <span aria-hidden="true">↗</span></a>
       </header>
-
-      <section className="intro" aria-labelledby="page-title">
-        <p className="eyebrow">THE CAFÉ, CONNECTED</p>
-        <h1 id="page-title">A better day<br />starts <em>here.</em></h1>
-        <p className="intro-copy">
-          The frontend foundation is in place. We’ll connect real café workflows
-          after checking the existing backend API contract.
-        </p>
-        <span className="status-pill"><span aria-hidden="true" /> Foundation initialized</span>
-      </section>
-
-      <section className="work-section" aria-labelledby="work-title">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">BUILDING IN SEQUENCE</p>
-            <h2 id="work-title">What’s taking shape</h2>
-          </div>
-          <span className="section-count">01 — 03</span>
+      <section className="hero" id="home" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p>
+          <h1 id="hero-title">Make room<br />for <em>something</em><br />lovely.</h1>
+          <p className="hero-description">A welcoming corner for slow mornings, good coffee and the little moments worth staying for.</p>
+          <a className="primary-link" href="#menu">See what’s on the menu <span aria-hidden="true">↓</span></a>
         </div>
-        <div className="work-list">
-          {workstreams.map((item) => (
-            <article className="work-card" key={item.number}>
-              <span className="work-number">{item.number}</span>
-              <div className="work-copy">
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </div>
-              <span className={item.status === 'Next priority' ? 'work-status next' : 'work-status'}>
-                {item.status}
-              </span>
-            </article>
-          ))}
+        <div className="hero-art" role="img" aria-label="Abstract warm-toned illustration of a coffee cup">
+          <div className="sun-disc" /><div className="cup-shadow" />
+          <div className="coffee-cup"><div className="coffee" /></div><div className="cup-handle" />
+          <div className="steam steam-one" /><div className="steam steam-two" />
+          <span className="art-caption">TAKE A MOMENT</span>
         </div>
+        <span className="hero-index">01 / A PLACE TO PAUSE</span>
       </section>
-
-      <footer className="footer">
-        <span>AI CAFÉ · FRONTEND</span>
-        <span>Built for every seat at the table.</span>
+      <section className="menu-section" id="menu" aria-labelledby="menu-title">
+        <div className="section-intro">
+          <div><p className="eyebrow">FRESH FROM THE COUNTER</p><h2 id="menu-title">Today’s menu<span>.</span></h2></div>
+          <p className="section-aside">Made with care. Served with a smile.</p>
+        </div>
+        <MenuConnectionState />
+      </section>
+      <section className="about-section" id="about">
+        <p className="eyebrow">A LITTLE ABOUT US</p>
+        <p className="about-line">The best part of the day<br />is the part we <em>share.</em></p>
+      </section>
+      <footer className="site-footer">
+        <a className="brand footer-brand" href="#home"><span className="brand-symbol" aria-hidden="true">a</span><span>ai café</span></a>
+        <span>Good things happen around the table.</span><a href="#home">Back to top ↑</a>
       </footer>
     </main>
   );
