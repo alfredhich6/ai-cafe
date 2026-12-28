@@ -47,6 +47,7 @@ test('connects staff order, kitchen, menu, team, and service views to documented
   assert.match(app, /apiRequest\('\/staff\/menu\/items'/);
   assert.match(app, /apiRequest\('\/staff\/users'/);
   assert.match(app, /apiRequest\('\/system\/status'/);
+  assert.match(app, /apiRequest\('\/staff\/dashboard'/);
 });
 
 test('uses session credentials and server-issued CSRF tokens for staff writes', () => {
@@ -57,7 +58,8 @@ test('uses session credentials and server-issued CSRF tokens for staff writes', 
 });
 
 test('requires a protected staff endpoint before showing overview, settings, or tables', () => {
-  assert.match(app, /apiRequest\('\/staff\/orders', options\),\s*apiRequest\('\/system\/status', options\)/);
+  assert.match(app, /section === 'overview'\) load = apiRequest\('\/staff\/dashboard', options\)/);
+  assert.match(app, /section === 'settings'\) load = Promise\.all\(/);
   assert.match(app, /section === 'tables'\) load = apiRequest\('\/staff\/tables', options\)/);
   assert.match(app, /if \(!configured\) \{/);
 });
@@ -151,4 +153,13 @@ test('keeps menu management safe before menu data is available', () => {
   assert.match(app, /useState\(\{ loading: true, data: null, error: null \}\)/);
   assert.match(app, /categories: Array\.isArray\(categories\) \? categories : \[\]/);
   assert.match(app, /items: Array\.isArray\(items\) \? items : \[\]/);
+});
+
+test('renders a live operational overview with real order and table metrics', async () => {
+  const dashboard = await readFile(new URL('./Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /Completed order value today/);
+  assert.match(dashboard, /Seat occupancy/);
+  assert.match(dashboard, /Recent orders/);
+  assert.match(dashboard, /Auto-refreshes every 30 seconds/);
+  assert.match(app, /setInterval\(\(\) => setRefresh/);
 });
