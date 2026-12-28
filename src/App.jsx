@@ -592,7 +592,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
 
   const orders = Array.isArray(state.data) ? state.data : [];
   const needsLogin = state.error?.status === 401;
-  const hasCurrentData = state.data !== null && state.dataSection === section;\n  const online = !state.error && hasCurrentData;
+  const hasCurrentData = state.data !== null && state.dataSection === section;
+  const online = !state.error && hasCurrentData;
   return <div className="staff-app">
     <a className="skip-link" href="#workspace-main">Skip to workspace</a>
     <aside className="staff-sidebar">
