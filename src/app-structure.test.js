@@ -165,12 +165,25 @@ test('renders a live operational overview with real order and table metrics', as
 });
 
 
-test('Orders and Kitchen provide searchable, filterable live operations queues with refresh and workload totals', () => {
+test('Orders retain searchable live management while Kitchen has a dedicated ticket board', () => {
   assert.match(app, /function OrderList\(\{ orders, onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null \}\)/);
   assert.match(app, /Search orders/);
   assert.match(app, /Status<select value=\{filter\}/);
   assert.match(app, /orders-summary/);
   assert.match(app, /No orders match these filters/);
-  assert.match(app, /onRefresh=\{\(\) => setRefresh/);
   assert.match(app, /Updated \$\{/);
+  assert.match(app, /function KitchenDisplay\(\{ orders, onStatus, busyId, onRefresh, loading = false, refreshError = null \}\)/);
+  for (const stage of ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY']) assert.ok(app.includes(`status: '${stage}'`));
+  assert.match(app, /kitchen-ticket-items/);
+  assert.match(app, /kitchen-ticket-time/);
+  assert.match(app, /Complete handover/);
+  assert.match(app, /15 \* 60000/);
+  assert.match(app, /Could not refresh tickets/);
+});
+
+test('Kitchen polls the live queue every 15 seconds only while the screen is visible', () => {
+  assert.match(app, /if \(section !== 'kitchen'\) return undefined/);
+  assert.match(app, /document\.visibilityState === 'visible'/);
+  assert.match(app, /\}, 15000\)/);
+  assert.match(app, /section === 'kitchen' \? <KitchenDisplay/);
 });
