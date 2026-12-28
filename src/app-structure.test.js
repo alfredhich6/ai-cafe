@@ -60,19 +60,40 @@ test('uses session credentials and server-issued CSRF tokens for staff writes', 
 test('requires a protected staff endpoint before showing overview, settings, or tables', () => {
   assert.match(app, /section === 'overview'\) load = apiRequest\('\/staff\/dashboard', options\)/);
   assert.match(app, /section === 'settings'\) load = Promise\.all\(/);
-  assert.match(app, /section === 'tables'\) load = apiRequest\('\/staff\/tables', options\)/);
+  assert.match(app, /section === 'tables'\) load = Promise\.all\(\[apiRequest\('\/staff\/tables', options\), apiRequest\('\/staff\/orders', options\)\]\)/);
   assert.match(app, /if \(!configured\) \{/);
 });
 
 test('connects floor management to the protected table service API', () => {
   assert.match(app, /apiRequest\('\/staff\/tables', options\)/);
+  assert.match(app, /apiRequest\('\/staff\/orders', options\)/);
   assert.match(app, /apiRequest\('\/staff\/tables', \{/);
   assert.match(app, /'\/staff\/tables\/' \+ encodeURIComponent\(id\) \+ '\/status'/);
-  assert.match(app, /function TableManagement\(\{ tables, onCreate, onStatus, busyId \}\)/);
+  assert.match(app, /function TableManagement\(\{ tables, orders, onCreate, onStatus, onAssign, busyId \}\)/);
+  assert.match(app, /floor-plan-stage/);
+  assert.match(app, /floor-plan-tables/);
+  assert.match(app, /Dine-in service queue/);
+  assert.match(app, /unassignedOrders/);
+  assert.match(app, /onAssign\(order\.id, event\.target\.value\)/);
+  assert.match(app, /apiRequest\('\/staff\/orders\/' \+ encodeURIComponent\(orderId\) \+ '\/table'/);
+  assert.match(app, /JSON\.stringify\(\{ tableId \}\)/);
   assert.match(app, /AVAILABLE/);
   assert.match(app, /OCCUPIED/);
   assert.match(app, /RESERVED/);
   assert.doesNotMatch(app, /Table workflow is not available yet/);
+});
+
+test('table service refreshes its floor plan and assigned orders while visible', () => {
+  assert.match(app, /if \(section !== 'tables'\) return undefined/);
+  assert.match(app, /document\.visibilityState === 'visible'/);
+  assert.match(app, /Updates every 15 seconds while this screen is open/);
+});
+
+test('table floor plan is responsive and communicates table service states', () => {
+  assert.match(styles, /\.floor-plan-stage/);
+  assert.match(styles, /\.floor-table-occupied/);
+  assert.match(styles, /\.floor-table-reserved/);
+  assert.match(styles, /@media\(max-width:620px\)\{\.table-summary/);
 });
 
 test('retains visible keyboard focus and reduced-motion support', () => {
