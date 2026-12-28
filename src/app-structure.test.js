@@ -99,3 +99,13 @@ test('Manager menu controls use documented create, update, and availability endp
   assert.match(app, /'\/staff\/menu\/items\/' \+ encodeURIComponent\(item\.id\) \+ '\/availability'/);
   assert.match(app, /\[csrf\.headerName\]: csrf\.token/);
 });
+
+
+test('supports the one-time Manager setup flow using the documented backend contract', () => {
+  assert.match(app, /apiRequest\('\/setup\/status'/);
+  assert.match(app, /apiRequest\('\/setup\/manager'/);
+  assert.match(app, /JSON\.stringify\(\{ username, password \}\)/);
+  assert.match(app, /minLength=\{12\}/);
+  assert.match(app, /loopback connection/);
+  assert.match(app, /setupRequired/);
+});
