@@ -1,5 +1,4 @@
 /** Shared HTTP client. Endpoint paths and response contracts must come from the backend API. */
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(message, { status = 0, body = null } = {}) {
@@ -10,38 +9,68 @@ export class ApiError extends Error {
   }
 }
 
-export function isApiConfigured() {
-  return API_BASE_URL.length > 0;
+/**
+ * Create a small, testable API client. The base URL may be an absolute URL or
+ * a same-origin path such as "/api" when the host provides a reverse proxy.
+ */
+export function createApiClient(baseUrl = '') {
+  const normalizedBaseUrl = String(baseUrl).trim().replace(/\/+$/, '');
+
+  function isConfigured() {
+    return normalizedBaseUrl.length > 0;
+  }
+
+  async function request(path, { signal, ...options } = {}) {
+    if (!isConfigured()) {
+      throw new ApiError('The café API base URL has not been configured.');
+    }
+    if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) {
+      throw new TypeError('API paths must start with one slash.');
+    }
+
+    const headers = new Headers(options.headers ?? {});
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+
+    let response;
+    try {
+      response = await fetch(`${normalizedBaseUrl}${path}`, {
+        ...options,
+        signal,
+        headers,
+      });
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
+      throw new ApiError('The café service could not be reached.');
+    }
+
+    const responseText = response.status === 204 || response.status === 205
+      ? ''
+      : await response.text().catch(() => '');
+    const contentType = response.headers.get('content-type') ?? '';
+    let body = responseText;
+
+    if (responseText && contentType.includes('application/json')) {
+      try {
+        body = JSON.parse(responseText);
+      } catch {
+        // Preserve the raw response so error details are not silently lost.
+      }
+    }
+
+    if (!response.ok) {
+      throw new ApiError(`The café service returned an error (${response.status}).`, {
+        status: response.status,
+        body,
+      });
+    }
+
+    return body === '' ? null : body;
+  }
+
+  return { isConfigured, request };
 }
 
-export async function apiRequest(path, { signal, ...options } = {}) {
-  if (!isApiConfigured()) throw new ApiError('The café API base URL has not been configured.');
-  if (typeof path !== 'string' || !path.startsWith('/')) {
-    throw new TypeError('API paths must begin with "/".');
-  }
+const apiClient = createApiClient(import.meta.env?.VITE_API_BASE_URL ?? '');
 
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      signal,
-      headers: { Accept: 'application/json', ...options.headers },
-    });
-  } catch (error) {
-    if (error.name === 'AbortError') throw error;
-    throw new ApiError('The café service could not be reached.');
-  }
-
-  const contentType = response.headers.get('content-type') ?? '';
-  const body = contentType.includes('application/json')
-    ? await response.json().catch(() => null)
-    : await response.text().catch(() => '');
-
-  if (!response.ok) {
-    throw new ApiError(`The café service returned an error (${response.status}).`, {
-      status: response.status,
-      body,
-    });
-  }
-  return body;
-}
+export const isApiConfigured = apiClient.isConfigured;
+export const apiRequest = apiClient.request;

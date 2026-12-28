@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ApiError, createApiClient } from './api.js';
+
+function replaceFetch(t, implementation) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = implementation;
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+  });
+}
+
+test('reports an empty base URL as not configured', async () => {
+  const client = createApiClient('  ');
+  assert.equal(client.isConfigured(), false);
+  await assert.rejects(client.request('/v1/menu'), (error) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 0);
+    return true;
+  });
+});
+
+test('normalizes the base URL and parses a successful JSON response', async (t) => {
+  let requestedUrl;
+  let requestedInit;
+  replaceFetch(t, async (url, init) => {
+    requestedUrl = url;
+    requestedInit = init;
+    return new Response(JSON.stringify({ items: [] }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  });
+
+  const client = createApiClient('https://cafe.example.test///');
+  const result = await client.request('/v1/menu', {
+    method: 'GET',
+    headers: { 'X-Client': 'ai-cafe' },
+  });
+
+  assert.equal(requestedUrl, 'https://cafe.example.test/v1/menu');
+  assert.equal(requestedInit.headers.get('Accept'), 'application/json');
+  assert.equal(requestedInit.headers.get('X-Client'), 'ai-cafe');
+  assert.deepEqual(result, { items: [] });
+});
+
+test('supports a same-origin API base path', async (t) => {
+  let requestedUrl;
+  replaceFetch(t, async (url) => {
+    requestedUrl = url;
+    return new Response('ok', { status: 200 });
+  });
+
+  const client = createApiClient('/gateway/api/');
+  assert.equal(await client.request('/v1/status'), 'ok');
+  assert.equal(requestedUrl, '/gateway/api/v1/status');
+});
+
+test('rejects malformed endpoint paths before making a request', async () => {
+  const client = createApiClient('https://cafe.example.test');
+  await assert.rejects(client.request('v1/menu'), TypeError);
+  await assert.rejects(client.request('//other.example.test/menu'), TypeError);
+});
+
+test('returns null for an empty successful response', async (t) => {
+  replaceFetch(t, async () => new Response(null, { status: 204 }));
+  const client = createApiClient('https://cafe.example.test');
+  assert.equal(await client.request('/v1/menu'), null);
+});
+
+test('preserves HTTP status and parsed error body', async (t) => {
+  replaceFetch(t, async () => new Response(JSON.stringify({ message: 'Unavailable' }), {
+    status: 503,
+    headers: { 'content-type': 'application/json' },
+  }));
+
+  const client = createApiClient('https://cafe.example.test');
+  await assert.rejects(client.request('/v1/menu'), (error) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 503);
+    assert.deepEqual(error.body, { message: 'Unavailable' });
+    return true;
+  });
+});
+
+test('converts network failures into ApiError', async (t) => {
+  replaceFetch(t, async () => {
+    throw new TypeError('network failure');
+  });
+
+  const client = createApiClient('https://cafe.example.test');
+  await assert.rejects(client.request('/v1/menu'), (error) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 0);
+    return true;
+  });
+});
+
+test('preserves abort errors so callers can cancel requests', async (t) => {
+  const abortError = new DOMException('Request aborted', 'AbortError');
+  replaceFetch(t, async () => {
+    throw abortError;
+  });
+
+  const client = createApiClient('https://cafe.example.test');
+  await assert.rejects(client.request('/v1/menu'), (error) => error === abortError);
+});
