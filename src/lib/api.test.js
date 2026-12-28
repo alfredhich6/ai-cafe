@@ -126,3 +126,38 @@ test('preserves abort errors so callers can cancel requests', async (t) => {
   const client = createApiClient('https://cafe.example.test');
   await assert.rejects(client.request('/v1/menu'), (error) => error === abortError);
 });
+
+test('reports response body read failures with the HTTP status', async (t) => {
+  replaceFetch(t, async () => ({
+    status: 502,
+    ok: false,
+    headers: new Headers({ 'content-type': 'text/plain' }),
+    text: async () => {
+      throw new TypeError('stream interrupted');
+    },
+  }));
+
+  const client = createApiClient('https://cafe.example.test');
+  await assert.rejects(client.request('/v1/menu'), (error) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 502);
+    assert.equal(error.body, null);
+    assert.match(error.message, /response could not be read/i);
+    return true;
+  });
+});
+
+test('preserves abort errors raised while reading the response body', async (t) => {
+  const abortError = new DOMException('Request aborted', 'AbortError');
+  replaceFetch(t, async () => ({
+    status: 200,
+    ok: true,
+    headers: new Headers(),
+    text: async () => {
+      throw abortError;
+    },
+  }));
+
+  const client = createApiClient('https://cafe.example.test');
+  await assert.rejects(client.request('/v1/menu'), (error) => error === abortError);
+});
