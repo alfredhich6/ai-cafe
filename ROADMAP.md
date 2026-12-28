@@ -2,7 +2,7 @@
 
 ## Scope and guardrails
 - Frontend: React + Vite.
-- Backend work remains paused until the owner explicitly resumes it.
+- Backend work is active. The first-run Manager bootstrap API is being implemented in backend PR #1; integrate only after its contract and security tests are verified.
 - Do not invent API endpoints, response fields, roles, authentication behavior, or café business data.
 - Keep API access centralized through `VITE_API_BASE_URL`.
 - Frontend role/route gating is usability only, never backend authorization.
@@ -24,7 +24,8 @@ The deliverable is a café-management application with separate customer, staff,
 - [ ] Complete real-browser keyboard and narrow-viewport QA.
 
 ### Months 3–4 — Core workflows
-- [ ] Resume backend/API work when explicitly authorized by the owner.
+- [ ] Build first-run Manager setup screen using the backend setup-status, CSRF, and create-Manager contracts.
+- [ ] Implement normal session sign-in and sign-out using the verified backend security contract.
 - [ ] Inspect and document real authentication and API contracts.
 - [ ] Connect public menu to verified API data.
 - [ ] Implement staff order entry and kitchen order updates against verified endpoints.
