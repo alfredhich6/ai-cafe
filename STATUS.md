@@ -4,9 +4,10 @@
 
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
-- Backend PRs #1–#6 are merged. The Spring Boot API provides public menu/order endpoints, session authentication, CSRF, Manager menu/staff administration, staff order/kitchen workflow, and credentialed CORS for versioned API and session login/logout paths.
+- Backend PRs #1–#7 are merged. The Spring Boot API provides public menu/order endpoints, session authentication, CSRF, Manager menu/staff administration, staff order/kitchen workflow, and credentialed CORS for versioned API and session login/logout paths.
 - Frontend PRs #16–#20 are merged: live public menu, customer checkout/receipt, staff order/kitchen queue and status changes, Manager menu create/edit/availability, Manager Team account creation/role/activation, backend status view, and first-run Manager setup/sign-in.
-- API base URL is configured with `VITE_API_BASE_URL`; local frontend uses `http://localhost:8080/api/v1` when the backend runs on port 8080.
+- API base URL is configured with \`VITE_API_BASE_URL\`; local frontend uses \`http://localhost:8080/api/v1\` when the backend runs on port 8080.
+- Spring Security login/logout are root-level routes, separate from the versioned \`/api/v1\` endpoints. The active fix branch routes staff login to the server root and adds regression tests.
 - Tables remain unavailable because the backend does not yet expose table endpoints.
 - No fake orders, menu items, staff, or sales values are generated.
 
@@ -35,7 +36,8 @@
 - Frontend PR #18: Manager menu administration UI (merged; CI passed).
 - Frontend PR #19: first-run Manager setup/sign-in (merged; CI passed).
 - Frontend PR #20: Manager staff account administration UI (merged; CI passed).
-- Backend PRs #1–#6: setup/security, Manager staff/menu APIs, order/kitchen workflow, and CORS support (merged; CI passed).
+- Backend PRs #1–#7: setup/security, Manager staff/menu APIs, order/kitchen workflow, and credentialed CORS (merged; CI passed).
+- Frontend root-login fix: regression tests added; pending CI and merge.
 
 ## Session handoff
 Read this file first. Continue implementing the real café product, not landing-page polish. Keep customer, staff, kitchen, and manager workflows backed by verified API data. Work occurs during active sessions; no background coding is claimed between sessions.
