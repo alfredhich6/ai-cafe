@@ -16,7 +16,7 @@ Build the café application in this product order. Each area should be backed by
 3. **Kitchen** — a proper kitchen display.
    - Dedicated live ticket board grouped into New, Accepted, Preparing, and Ready.
    - Clear item quantities, waiting time, quick stage actions, and automatic refresh.
-   - Current implementation: feature/kitchen-display (not yet merged).
+   - Implemented in frontend PR #31: four-stage live ticket board, item quantities, elapsed waiting indicators, secure stage actions, and 15-second visible-screen refresh.
 
 4. **Tables** — visual floor plan and table-service workflow.
    - Persisted tables, seating capacity, and AVAILABLE/OCCUPIED/RESERVED state are implemented.
