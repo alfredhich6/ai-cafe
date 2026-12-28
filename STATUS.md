@@ -30,7 +30,8 @@
 - No fake orders, menu items, staff, tables, or sales values are generated.
 
 ## Verification
-- Frontend PR #31: dedicated Kitchen board, responsive layout, status actions, visible-screen auto-refresh, regression tests, and production build (merged; CI passed).\n- Frontend PR #30: Orders search, filters, workload totals, timestamps, refresh/error handling, tests, and production build (merged; CI passed).
+- Frontend PR #31: dedicated Kitchen board, responsive layout, status actions, visible-screen auto-refresh, regression tests, and production build (merged; CI passed).
+- Frontend PR #30: Orders search, filters, workload totals, timestamps, refresh/error handling, tests, and production build (merged; CI passed).
 - Backend PR #11: Flyway V6 persisted `updated_at`, customer/staff response fields, and integration tests (merged; CI passed).
 - Frontend PR #29 / Backend PR #10: live Overview metrics and dashboard API (merged; CI passed).
 - Frontend PR #28 / Backend PR #9: Tables API integration and persistent table service workflow (merged; CI passed).
