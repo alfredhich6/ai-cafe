@@ -173,6 +173,121 @@ function OrderList({ orders, onStatus, busyId, kitchen = false }) {
   </article>)}</div>;
 }
 
+
+function MenuManagement({ data, onRefresh }) {
+  const [categoryForm, setCategoryForm] = useState({ name: '', sortOrder: '0' });
+  const [itemForm, setItemForm] = useState({ categoryId: data.categories?.[0]?.id || '', name: '', description: '', price: '', available: true });
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [editingItem, setEditingItem] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save(path, method, payload) {
+    setBusy(true);
+    setError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest(path, {
+        method, credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      onRefresh();
+      return true;
+    } catch (requestError) {
+      setError(messageFor(requestError));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createCategory(event) {
+    event.preventDefault();
+    if (await save('/staff/menu/categories', 'POST', {
+      name: categoryForm.name.trim(), sortOrder: Number(categoryForm.sortOrder), active: true,
+    })) setCategoryForm({ name: '', sortOrder: String((data.categories?.length || 0) * 10) });
+  }
+  async function createItem(event) {
+    event.preventDefault();
+    if (await save('/staff/menu/items', 'POST', {
+      categoryId: itemForm.categoryId, name: itemForm.name.trim(),
+      description: itemForm.description.trim(), price: Number(itemForm.price), available: true,
+    })) setItemForm({ categoryId: data.categories?.[0]?.id || '', name: '', description: '', price: '', available: true });
+  }
+  async function updateCategory(event) {
+    event.preventDefault();
+    if (!editingCategory) return;
+    if (await save('/staff/menu/categories/' + encodeURIComponent(editingCategory.id), 'PUT', {
+      name: editingCategory.name.trim(), sortOrder: Number(editingCategory.sortOrder), active: editingCategory.active,
+    })) setEditingCategory(null);
+  }
+  async function updateItem(event) {
+    event.preventDefault();
+    if (!editingItem) return;
+    if (await save('/staff/menu/items/' + encodeURIComponent(editingItem.id), 'PUT', {
+      categoryId: editingItem.categoryId, name: editingItem.name.trim(),
+      description: editingItem.description.trim(), price: Number(editingItem.price), available: editingItem.available,
+    })) setEditingItem(null);
+  }
+  async function toggleCategory(category) {
+    await save('/staff/menu/categories/' + encodeURIComponent(category.id), 'PUT', {
+      name: category.name, sortOrder: category.sortOrder, active: !category.active,
+    });
+  }
+  async function toggleAvailability(item) {
+    await save('/staff/menu/items/' + encodeURIComponent(item.id) + '/availability', 'PATCH', {
+      available: !item.available,
+    });
+  }
+
+  return <div className="menu-management">
+    <div className="manager-forms">
+      <form className="manager-form" onSubmit={createCategory}>
+        <div className="panel-heading"><h2>New category</h2></div>
+        <label>Category name<input required maxLength={80} value={categoryForm.name} onChange={event => setCategoryForm({ ...categoryForm, name: event.target.value })} /></label>
+        <label>Sort order<input type="number" min="0" max="100000" value={categoryForm.sortOrder} onChange={event => setCategoryForm({ ...categoryForm, sortOrder: event.target.value })} /></label>
+        <button className="action-button" disabled={busy || !categoryForm.name.trim()}>Create category</button>
+      </form>
+      <form className="manager-form" onSubmit={createItem}>
+        <div className="panel-heading"><h2>New menu item</h2></div>
+        <label>Category<select required value={itemForm.categoryId} onChange={event => setItemForm({ ...itemForm, categoryId: event.target.value })}><option value="">Choose category</option>{(data.categories || []).filter(category => category.active).map(category => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+        <label>Item name<input required maxLength={120} value={itemForm.name} onChange={event => setItemForm({ ...itemForm, name: event.target.value })} /></label>
+        <label>Description<input maxLength={1000} value={itemForm.description} onChange={event => setItemForm({ ...itemForm, description: event.target.value })} /></label>
+        <label>Price<input required type="number" min="0" step="0.01" value={itemForm.price} onChange={event => setItemForm({ ...itemForm, price: event.target.value })} /></label>
+        <button className="action-button" disabled={busy || !itemForm.categoryId || !itemForm.name.trim() || itemForm.price === ''}>Create menu item</button>
+      </form>
+    </div>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    <section className="data-panel">
+      <div className="panel-heading"><h2>Categories</h2><span>{data.categories?.length || 0} categories</span></div>
+      {(data.categories || []).map(category => <div className="manager-record" key={category.id}>
+        {editingCategory?.id === category.id ? <form className="manager-edit-form" onSubmit={updateCategory}>
+          <label>Name<input required maxLength={80} value={editingCategory.name} onChange={event => setEditingCategory({ ...editingCategory, name: event.target.value })} /></label>
+          <label>Sort order<input type="number" min="0" max="100000" value={editingCategory.sortOrder} onChange={event => setEditingCategory({ ...editingCategory, sortOrder: event.target.value })} /></label>
+          <label className="inline-check"><input type="checkbox" checked={editingCategory.active} onChange={event => setEditingCategory({ ...editingCategory, active: event.target.checked })} /> Active</label>
+          <button className="action-button" disabled={busy}>Save</button><button type="button" className="quiet-button" onClick={() => setEditingCategory(null)}>Cancel</button>
+        </form> : <><div><strong>{category.name}</strong><small>Sort {category.sortOrder} · {category.active ? 'Active' : 'Inactive'}</small></div><div className="manager-record-actions"><button className="quiet-button" disabled={busy} onClick={() => setEditingCategory({ ...category, sortOrder: String(category.sortOrder) })}>Edit</button><button className="quiet-button" disabled={busy} onClick={() => toggleCategory(category)}>{category.active ? 'Deactivate' : 'Activate'}</button></div></>}
+      </div>)}
+      {!data.categories?.length && <p className="panel-empty">Create a category before adding menu items.</p>}
+    </section>
+    <section className="data-panel">
+      <div className="panel-heading"><h2>Menu items</h2><span>{data.items?.length || 0} items</span></div>
+      {(data.items || []).map(item => <div className="manager-record manager-item-record" key={item.id}>
+        {editingItem?.id === item.id ? <form className="manager-edit-form" onSubmit={updateItem}>
+          <label>Category<select required value={editingItem.categoryId} onChange={event => setEditingItem({ ...editingItem, categoryId: event.target.value })}>{(data.categories || []).filter(category => category.active).map(category => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+          <label>Name<input required maxLength={120} value={editingItem.name} onChange={event => setEditingItem({ ...editingItem, name: event.target.value })} /></label>
+          <label>Description<input maxLength={1000} value={editingItem.description || ''} onChange={event => setEditingItem({ ...editingItem, description: event.target.value })} /></label>
+          <label>Price<input required type="number" min="0" step="0.01" value={editingItem.price} onChange={event => setEditingItem({ ...editingItem, price: editingItem.price === '' ? '' : String(editingItem.price) })} onBlur={event => setEditingItem({ ...editingItem, price: event.target.value })} /></label>
+          <label className="inline-check"><input type="checkbox" checked={editingItem.available} onChange={event => setEditingItem({ ...editingItem, available: event.target.checked })} /> Available</label>
+          <button className="action-button" disabled={busy}>Save</button><button type="button" className="quiet-button" onClick={() => setEditingItem(null)}>Cancel</button>
+        </form> : <><div><strong>{item.name}</strong><small>{item.categoryName} · {item.available ? 'Available' : 'Unavailable'}</small></div><strong>{money(item.price)}</strong><div className="manager-record-actions"><button className="quiet-button" disabled={busy} onClick={() => setEditingItem({ ...item, price: String(item.price), description: item.description || '' })}>Edit</button><button className="quiet-button" disabled={busy} onClick={() => toggleAvailability(item)}>{item.available ? 'Mark unavailable' : 'Make available'}</button></div></>}
+      </div>)}
+      {!data.items?.length && <p className="panel-empty">No menu items have been created yet.</p>}
+    </section>
+  </div>;
+}
+
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
   const [state, setState] = useState({ loading: false, data: null, error: null });
@@ -277,7 +392,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <><section className="welcome-panel"><div><p className="eyebrow">BACKEND STATUS</p><h2>{state.data?.status === 'ok' ? 'Your café service is online.' : 'The café service responded.'}</h2><p>Service: {state.data?.service || 'AI Café API'} · Last checked: {state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : 'just now'}</p></div><span className="welcome-symbol">a.</span></section><div className="overview-grid">{sections.slice(1, 6).map(([id, label]) => <button className="workspace-card" key={id} onClick={() => navigate(id)}><span className="workspace-card-arrow">↗</span><strong>{label}</strong><span>{copy[id][2]}</span><small>Open workspace</small></button>)}</div></>
           : section === 'orders' || section === 'kitchen' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} kitchen={section === 'kitchen'} />
-          : section === 'menu' ? <div className="data-panel"><div className="panel-heading"><h2>Menu catalogue</h2><span>{state.data?.items?.length || 0} items</span></div>{(state.data?.categories || []).map(category => <div className="data-row" key={category.id}><div><strong>{category.name}</strong><small>Sort order {category.sortOrder} · {category.active ? 'Active' : 'Inactive'}</small></div><span>{(state.data?.items || []).filter(item => item.categoryId === category.id).length} items</span></div>)}{(state.data?.items || []).map(item => <div className="data-row" key={item.id}><div><strong>{item.name}</strong><small>{item.categoryName} · {item.available ? 'Available' : 'Unavailable'}</small></div><span>{money(item.price)}</span></div>)}{!state.data?.categories?.length && !state.data?.items?.length && <p className="panel-empty">No menu categories or items have been created yet.</p>}</div>
+          : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
           : section === 'team' ? <div className="data-panel"><div className="panel-heading"><h2>Staff accounts</h2><span>{state.data?.length || 0} accounts</span></div>{(Array.isArray(state.data) ? state.data : []).map(user => <div className="data-row" key={user.id}><div><strong>{user.username}</strong><small>{user.role} · {user.active ? 'Active' : 'Inactive'}</small></div><span>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : ''}</span></div>)}{Array.isArray(state.data) && state.data.length === 0 && <p className="panel-empty">No staff accounts were returned.</p>}</div>
           : <div className="data-panel"><div className="panel-heading"><h2>Service status</h2><span>{state.data?.status || 'Unknown'}</span></div><div className="data-row"><div><strong>{state.data?.service || 'AI Café API'}</strong><small>Backend service</small></div><span>{state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : '—'}</span></div></div>}
         {notice && <p className="notice-message" role="status">{notice}</p>}
