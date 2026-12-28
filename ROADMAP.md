@@ -6,7 +6,7 @@
 - Do not modify backend, database, installer, licensing, or backend security while working on the frontend.
 - Do not invent endpoints, response fields, roles, or café business data.
 - Keep API access centralized and use the configured `VITE_API_BASE_URL`.
-- Use feature branches and pull requests. Owner approval is required before frontend merge or deployment.
+- Use feature branches and pull requests for frontend changes; merge routine frontend work after required checks pass, without repeated approval prompts.
 - Do not commit secrets or remove existing functionality without approval.
 
 ## 12-month plan
@@ -15,7 +15,7 @@
 - [x] Establish React + Vite foundation and GitHub Pages deployment.
 - [x] Build responsive public café landing/menu foundation.
 - [x] Add a shared API client with configurable base URL and structured errors.
-- [ ] Add baseline automated tests and verify them in CI.
+- [x] Add dependency-free API client tests and run them in CI.
 - [ ] Inspect the backend API contract when available.
 
 ### Months 3–4 — Core workflows
