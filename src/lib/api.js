@@ -43,9 +43,18 @@ export function createApiClient(baseUrl = '') {
       throw new ApiError('The café service could not be reached.');
     }
 
-    const responseText = response.status === 204 || response.status === 205
-      ? ''
-      : await response.text();
+    let responseText = '';
+    try {
+      if (response.status !== 204 && response.status !== 205) {
+        responseText = await response.text();
+      }
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
+      throw new ApiError('The café service response could not be read.', {
+        status: response.status,
+      });
+    }
+
     const contentType = response.headers.get('content-type') ?? '';
     let body = responseText;
 
