@@ -308,7 +308,9 @@ function ManagerSetup({ onSetup, busy, error }) {
     <p className="login-note">This one-time setup creates the first Manager account. Choose a username and a strong password; no default credentials are provided.</p>
     <label>Manager username<input autoComplete="username" minLength={3} maxLength={32} pattern="[A-Za-z0-9._-]{3,32}" value={username} onChange={event => setUsername(event.target.value)} required /></label>
     <label>Password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} value={password} onChange={event => setPassword(event.target.value)} required /></label>
+    <p className="login-note">Use a password between 12 and 72 characters. “admin” is valid as a username, but too short as a password.</p>
     <label>Confirm password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required /></label>
+    {password.length > 0 && password.length < 12 && <p className="inline-error">Password needs {12-password.length} more character{12-password.length===1?'':'s'}.</p>}
     {mismatch && <p className="inline-error">The passwords do not match.</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
     <button className="action-button" type="submit" disabled={busy || !username || password.length < 12 || password.length > 72 || password !== confirmPassword}>{busy ? 'Creating Manager…' : 'Create Manager account'}</button>
