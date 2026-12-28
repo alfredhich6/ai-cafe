@@ -99,3 +99,24 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .receipt-lines>div{display:flex;justify-content:space-between;gap:15px;font-size:11px}
 .receipt-panel .text-button{margin-left:14px;border:0;background:transparent;color:var(--green);font-size:11px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){.checkout-form,.receipt-panel{padding:20px 16px}.checkout-fields{grid-template-columns:1fr}.cart-line{grid-template-columns:minmax(0,1fr) auto;gap:10px}.cart-line>strong{grid-column:2;justify-self:end}.checkout-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Manager menu administration */
+.menu-management{display:grid;gap:18px}
+.manager-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.manager-form{display:grid;gap:12px;padding:20px;border:1px solid #e4e9e1;background:#fff}
+.manager-form .panel-heading{padding:0 0 12px}
+.manager-form .panel-heading h2{font-size:20px}
+.manager-form label,.manager-edit-form label{display:grid;gap:6px;color:#535d53;font-size:10px;font-weight:600}
+.manager-form input,.manager-form select,.manager-edit-form input,.manager-edit-form select{width:100%;min-width:0;padding:10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#252c26;font:inherit}
+.manager-record{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px;padding:13px 0;border-bottom:1px solid #edf0ea}
+.manager-record>div:first-child{display:grid;gap:5px}.manager-record strong{font-size:12px}.manager-record small{color:#7a8178;font-size:10px}
+.manager-record-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.manager-record-actions .quiet-button,.manager-edit-form .quiet-button{padding:8px 10px;font-size:10px}
+.manager-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;width:100%}
+.manager-edit-form .inline-check{display:flex;align-items:center;gap:8px}
+.manager-edit-form .inline-check input{width:auto}
+.manager-edit-form .action-button,.manager-edit-form .quiet-button{width:max-content}
+.manager-item-record{align-items:flex-start}
+@media(max-width:720px){.manager-forms{grid-template-columns:1fr}}
+@media(max-width:520px){.manager-record{align-items:flex-start;flex-direction:column}.manager-record-actions{width:100%}.manager-edit-form{grid-template-columns:1fr}.manager-item-record{align-items:stretch}}
