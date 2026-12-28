@@ -4,42 +4,45 @@
 
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
-- PRs #2–#12 are merged. PR #11 added accessibility/responsive structure smoke tests; PR #12 reset priorities around the management product.
-- PR #13 is the current staff/manager workspace implementation.
-- The staff workspace now has separate navigation and views for Overview, Orders, Kitchen, Menu, Tables, Team, and Settings, alongside the existing public café page.
-- The workspace uses explicit disconnected/empty states; it does not invent orders, sales figures, menu items, tables, or staff accounts.
-- The shared API client is configurable through `VITE_API_BASE_URL`; eleven API client tests remain in place.
-- PR #13 CI run https://github.com/alfredhich6/ai-cafe/actions/runs/52291332993 passed the tests and production build.
-- Backend work remains paused by the owner. Persistent workflows, real data, authentication, and authorization are not implemented.
+- The staff/manager workspace has separate navigation for Overview, Orders, Kitchen, Menu, Tables, Team, and Settings.
+- The Spring Boot backend is active again. Backend PRs #1–#4 are merged; the order lifecycle and kitchen queue API is now available.
+- The frontend API client is configured through `VITE_API_BASE_URL`.
+- Current integration branch connects the public menu to `GET /menu/categories` and `GET /menu/items`.
+- Current integration branch connects Orders and Kitchen to `GET /staff/orders`, including status updates with server-issued CSRF tokens.
+- Manager Menu and Team screens read from their documented manager-only endpoints; service status reads `GET /system/status`.
+- Session credentials are sent for staff endpoints. Backend CORS must allow the exact frontend origin, credentials, and the CSRF request header.
+- Tables remain an explicit unavailable state because the backend does not yet expose table endpoints.
+- No fake orders, menu items, staff, or sales values are generated.
 
 ## Scope constraints
-- Frontend only until the owner explicitly resumes backend work.
-- Do not invent API endpoints, response fields, roles, authentication behavior, or café business data.
-- Do not expose secrets.
-- Merge routine frontend work after required checks pass, as authorized by the owner.
-- Do not remove existing functionality or make destructive/security-sensitive changes without explicit approval.
+- Use only verified backend endpoints and response fields.
+- Frontend visibility is not authorization; backend roles and active-account checks remain authoritative.
+- Do not expose secrets or commit credentials.
+- Merge routine frontend/backend work after required CI checks pass, as authorized by the owner.
+- Do not make destructive production changes or weaken security controls.
 
 ## Completed
 - React + Vite foundation and GitHub Pages deployment workflow.
-- Responsive customer-facing landing/menu placeholder.
-- Shared API client with configurable base URL, JSON/text handling, cancellation, and structured errors.
-- Eleven API client tests and seven page-structure/accessibility smoke tests.
-- Frontend CI for automated tests and production build.
-- Skip navigation, semantic landmarks, visible keyboard focus, reduced-motion support, and narrow-screen layout rules.
-- Separate staff/manager workspace shell with seven navigable operational areas.
-- Responsive staff workspace styling and honest disconnected states.
+- Responsive customer-facing café landing page.
+- Shared API client with configurable base URL, structured errors, cancellation, and dependency-free tests.
+- Responsive staff/manager workspace shell and operational navigation.
+- Backend public menu, customer order, first-run Manager setup, session authentication, CSRF, Manager staff/menu administration, and staff order/kitchen lifecycle APIs.
+- Initial live frontend integration for customer menu, staff orders, kitchen queue, manager menu read, team read, and backend status (pending CI and merge).
 
 ## Next priorities
-1. Complete PR #13 review and verify the Pages deployment after merge.
-2. Add real browser-level checks for staff navigation, keyboard use, and narrow layouts.
-3. Resume backend work only when the owner explicitly authorizes it; persistent orders, menu changes, authentication, and role permissions require a real backend/API contract.
-4. Once backend work is authorized, inspect its actual routes and contracts before wiring one complete operational workflow.
+1. Verify frontend integration build/tests and backend credentialed CORS/CSRF changes in CI.
+2. Connect Manager menu create/update/availability controls using the existing API contract.
+3. Build customer order submission and receipt tracking using the existing public endpoints.
+4. Add a complete sign-in/setup experience and verify session behavior in a real browser.
+5. Implement tables/service state in backend before connecting the Tables screen.
+6. Continue responsive, accessibility, and end-to-end verification.
 
 ## Verification
-- PR #11: https://github.com/alfredhich6/ai-cafe/pull/11 (merged; CI passed).
-- PR #12: https://github.com/alfredhich6/ai-cafe/pull/12 (merged; CI passed).
-- PR #13: https://github.com/alfredhich6/ai-cafe/pull/13 (staff/manager workspace; CI tests and build passed).
-- PR #13 frontend CI: https://github.com/alfredhich6/ai-cafe/actions/runs/52291332993 (success).
+- Frontend PRs #11–#13 merged; CI passed for the staff/manager workspace.
+- Backend PR #1: first-run setup and session security (merged).
+- Backend PR #2: Manager staff administration (merged).
+- Backend PR #3: Manager menu administration (merged).
+- Backend PR #4: staff order lifecycle and kitchen queue (merged).
 
 ## Session handoff
-Read this file first. Continue building the real staff/manager product, not more landing-page polish. Do not claim real order/menu persistence until backend work is authorized, implemented, and connected. Work occurs during active sessions; no background coding is claimed between sessions.
+Read this file first. Continue implementing the real café product, not landing-page polish. Keep customer, staff, kitchen, and manager workflows backed by verified API data. Work occurs during active sessions; no background coding is claimed between sessions.
