@@ -13,13 +13,13 @@ export default function Dashboard({ data, onNavigate, onRefresh, loading, refres
   const occupancy = data?.totalSeats ? Math.round((Number(data.occupiedSeats || 0) / data.totalSeats) * 100) : 0;
   return <div className="dashboard">
     <div className="dashboard-toolbar">
-      <div><p className="eyebrow">LIVE SERVICE SNAPSHOT</p><p>Today uses the café server’s UTC calendar day. Sales count completed orders only.</p></div>
+      <div><p className="eyebrow">LIVE SERVICE SNAPSHOT</p><p>Today uses the café server’s UTC calendar day. Completed order value reflects order totals, not payment settlement.</p></div>
       <button className="quiet-button" onClick={onRefresh} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
     </div>
     {refreshError && <p className="dashboard-refresh-error" role="status">Could not refresh the latest snapshot. Showing the last successful data.</p>}
     <section className="dashboard-metrics" aria-label="Today's key metrics">
       <article className="dashboard-metric"><span>Orders today</span><strong>{data.ordersToday}</strong><small>All statuses · UTC day</small></article>
-      <article className="dashboard-metric"><span>Completed sales today</span><strong>{money(data.completedSalesToday)}</strong><small>Completed orders only</small></article>
+      <article className="dashboard-metric"><span>Completed order value today</span><strong>{money(data.completedOrderValueToday)}</strong><small>Order totals · not payment data</small></article>
       <article className="dashboard-metric"><span>Active orders</span><strong>{data.activeOrders}</strong><small>Received through ready</small></article>
       <article className="dashboard-metric"><span>Orders all time</span><strong>{data.allTimeOrders}</strong><small>Stored orders · all dates</small></article>
     </section>
