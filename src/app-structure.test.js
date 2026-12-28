@@ -83,6 +83,12 @@ test('connects floor management to the protected table service API', () => {
   assert.doesNotMatch(app, /Table workflow is not available yet/);
 });
 
+test('table service refreshes its floor plan and assigned orders while visible', () => {
+  assert.match(app, /if \(section !== 'tables'\) return undefined/);
+  assert.match(app, /document\.visibilityState === 'visible'/);
+  assert.match(app, /Updates every 15 seconds while this screen is open/);
+});
+
 test('table floor plan is responsive and communicates table service states', () => {
   assert.match(styles, /\.floor-plan-stage/);
   assert.match(styles, /\.floor-table-occupied/);
