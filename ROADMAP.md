@@ -24,9 +24,10 @@ Build a working café-management application with separate customer, staff, kitc
 - [x] Backend public menu, customer order submission/receipt, Manager setup/authentication, menu/staff administration, and staff order/kitchen APIs.
 - [x] Connect public menu to live category and item data.
 - [x] Connect Orders and Kitchen screens to live order data and status transitions.
-- [ ] Complete session login, CSRF, and credentialed CORS verification in a real browser.
-- [ ] Connect customer order basket, order submission, and public receipt tracking (implementation in progress).
-- [ ] Add Manager menu create/update/availability controls.
+- [x] Add customer order basket, server-calculated order submission, and public receipt tracking.
+- [x] Add credentialed CORS, session cookies, and CSRF request-header support for the configured frontend origin.
+- [ ] Verify login and checkout end-to-end in a real browser.
+- [ ] Add Manager menu create/update/availability controls (implementation in progress).
 
 ### Months 5–6 — Operations
 - [ ] Implement backend table/service state and connect the Tables screen.
@@ -49,7 +50,7 @@ Build a working café-management application with separate customer, staff, kitc
 
 ## Immediate vertical slice
 1. Live public menu from PostgreSQL-backed API.
-2. Staff order queue and kitchen status transitions with session authentication and CSRF.
-3. Customer order submission and public receipt lookup.
+2. Customer order submission and public receipt lookup.
+3. Staff order queue and kitchen status transitions with session authentication and CSRF.
 4. Manager menu maintenance and staff administration.
 5. Table/service workflow once backend endpoints are implemented.
