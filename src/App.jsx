@@ -192,6 +192,77 @@ function StaffLogin({ onLogin, busy, error }) {
   </form>;
 }
 
+
+function StaffOrderEntry({ onCreated }) {
+  const [menu, setMenu] = useState([]);
+  const [tables, setTables] = useState([]);
+  const [cart, setCart] = useState([]);
+  const [orderType, setOrderType] = useState('TAKEAWAY');
+  const [tableId, setTableId] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      apiRequest('/staff/menu/items', { credentials: 'include', signal: controller.signal }),
+      apiRequest('/staff/tables', { credentials: 'include', signal: controller.signal }),
+    ]).then(([items, tableList]) => {
+      if (!controller.signal.aborted) {
+        setMenu(Array.isArray(items) ? items.filter(item => item.available) : []);
+        setTables(Array.isArray(tableList) ? tableList.filter(table => table.status !== 'RESERVED') : []);
+      }
+    }).catch(err => { if (!controller.signal.aborted) setError(messageFor(err)); });
+    return () => controller.abort();
+  }, []);
+  function add(id) {
+    const item = menu.find(entry => entry.id === id);
+    if (!item) return;
+    setCart(current => {
+      const found = current.find(line => line.menuItemId === id);
+      return found
+        ? current.map(line => line.menuItemId === id ? { ...line, quantity: Math.min(50, line.quantity + 1) } : line)
+        : [...current, { menuItemId: id, name: item.name, price: item.price, quantity: 1 }];
+    });
+  }
+  async function submit(event) {
+    event.preventDefault();
+    if (!cart.length || busy || (orderType === 'DINE_IN' && !tableId)) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      const order = await apiRequest('/orders', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({
+          orderType,
+          tableId: orderType === 'DINE_IN' ? tableId : null,
+          customerName: customerName.trim() || null,
+          items: cart.map(line => ({ menuItemId: line.menuItemId, quantity: line.quantity })),
+        }),
+      });
+      setCart([]); setCustomerName(''); setTableId('');
+      setNotice('Order #' + String(order.id).slice(0, 8) + ' added to the shared café queue.');
+      onCreated();
+    } catch (err) { setError(messageFor(err)); }
+    finally { setBusy(false); }
+  }
+  return <form className="staff-order-entry data-panel" onSubmit={submit}>
+    <div className="panel-heading"><div><h2>Enter an order</h2><p className="table-panel-subtitle">Staff and Managers can always place orders for customers.</p></div><span>Counter service</span></div>
+    <div className="staff-order-entry-grid">
+      <label>Add menu item<select value="" onChange={event => add(event.target.value)}><option value="">Choose an available item…</option>{menu.map(item => <option value={item.id} key={item.id}>{item.name} · {money(item.price)}</option>)}</select></label>
+      <label>Order type<select value={orderType} onChange={event => { setOrderType(event.target.value); setTableId(''); }}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label>
+      <label>Customer name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Customer name" /></label>
+      {orderType === 'DINE_IN' && <label>Table<select required value={tableId} onChange={event => setTableId(event.target.value)}><option value="">Choose table…</option>{tables.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats · {table.status.toLowerCase()}</option>)}</select></label>}
+    </div>
+    {cart.length > 0 && <div className="staff-order-cart">{cart.map(line => <div key={line.menuItemId}><span>{line.name}</span><div><button type="button" className="quiet-button" onClick={() => setCart(current => current.map(item => item.menuItemId === line.menuItemId ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0))}>−</button><strong>{line.quantity}</strong><button type="button" className="quiet-button" onClick={() => add(line.menuItemId)}>+</button></div><strong>{money(Number(line.price) * line.quantity)}</strong></div>)}</div>}
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {notice && <p className="notice-message" role="status">{notice}</p>}
+    <div className="staff-order-entry-footer"><strong>Order total: {money(cart.reduce((sum, line) => sum + Number(line.price) * line.quantity, 0))}</strong><button className="action-button" disabled={busy || !cart.length || (orderType === 'DINE_IN' && !tableId)}>{busy ? 'Creating order…' : 'Create order'}</button></div>
+  </form>;
+}
+
 function OrderList({ orders, onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
@@ -909,7 +980,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
-          : section === 'orders' ? <OrderList orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
@@ -940,3 +1011,24 @@ export default function App() {
   const navigate = next => { setSection(next); window.location.hash = next === 'public' ? 'home' : `staff/${next}`; };
   return section === 'public' ? <PublicSite onStaff={() => navigate('overview')} /> : <StaffWorkspace section={section} navigate={navigate} onPublic={() => navigate('public')} />;
 }
+
+.customer-order-disabled{margin:18px 0;padding:14px 16px;border:1px solid #e8d9c6;background:#fbf5eb;color:#765a37;font-size:12px;line-height:1.6}
+.add-to-order:disabled{opacity:.45;cursor:not-allowed}
+.checkout-table-field{grid-column:1/-1}
+.checkout-table-field small{color:#9a453b;font-weight:400}
+.customer-order-progress{display:grid;gap:5px;margin:17px 0;padding:14px 16px;background:#edf2eb;color:#355b45}
+.customer-order-progress strong{font-size:13px}.customer-order-progress span{font-size:11px;line-height:1.6}
+.customer-order-setting{margin:18px 0;padding:17px;border:1px solid #e4e9e1;background:#f8faf6}
+.customer-order-setting label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.customer-order-setting input{width:17px;height:17px}
+.customer-order-setting p{margin:8px 0 0 27px;color:#737b70;font-size:10px;line-height:1.65}
+.staff-order-entry{margin-bottom:18px;padding:0 20px 20px}
+.staff-order-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:17px 0}
+.staff-order-entry-grid label{display:grid;gap:6px;color:#535d53;font-size:10px;font-weight:600}
+.staff-order-entry-grid select,.staff-order-entry-grid input{width:100%;padding:10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#252c26;font:inherit}
+.staff-order-cart{display:grid;gap:8px;padding:12px 0;border-top:1px solid #edf0ea}
+.staff-order-cart>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:15px;font-size:11px}
+.staff-order-cart>div>div{display:flex;align-items:center;gap:9px}
+.staff-order-cart .quiet-button{padding:5px 9px}
+.staff-order-entry-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid #edf0ea;font-size:12px}
+@media(max-width:520px){.staff-order-entry-grid{grid-template-columns:1fr}.staff-order-entry-footer{align-items:flex-start;flex-direction:column}.checkout-table-field{grid-column:auto}}
