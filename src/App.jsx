@@ -192,7 +192,7 @@ function PublicSite({ onStaff }) {
           : menu.items.length === 0 ? <div className="menu-state"><div className="menu-state-icon" aria-hidden="true">✳</div><p className="eyebrow">THE MENU</p><h2>Our menu is being prepared.</h2><p className="menu-state-copy">There are no published menu items yet. Please check back soon.</p></div>
           : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><div className="menu-item-purchase"><strong>{money(item.price)}</strong><button className="add-to-order" disabled={profile?.allowCustomerOrders === false} onClick={() => addToCart(item)}>Add</button></div></article>)}</section>)}</div>}
         {(cart.length > 0 || receipt) && <section className="customer-order-panel" aria-label="Your order">
-          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
+          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className={`receipt-payment-state ${receipt.paymentStatus === 'PAID' ? 'is-paid' : 'is-unpaid'}`}><strong>{receipt.paymentStatus === 'PAID' ? 'Payment recorded' : 'Payment not yet recorded'}</strong><span>{receipt.paymentStatus === 'PAID' ? `${receipt.paymentMethod || 'Payment'} · ${money(receipt.paidAmount ?? receipt.total)}` : 'Please pay the café team when collecting or receiving your order.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
             : <form className="checkout-form" onSubmit={placeOrder}><div className="checkout-heading"><div><p className="eyebrow">YOUR ORDER</p><h2>Ready when you are.</h2></div><span>{cart.reduce((sum, line) => sum + line.quantity, 0)} items</span></div>
               {cart.map(line => <div className="cart-line" key={line.menuItemId}><div><strong>{line.name}</strong><small>{money(line.price)} each</small></div><div className="quantity-control"><button type="button" aria-label={'Remove one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={'Add one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity + 1)}>+</button></div><strong>{money(Number(line.price) * line.quantity)}</strong></div>)}
               <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => { setOrderType(event.target.value); setTableId(''); }}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label>{orderType === 'DINE_IN' && <label className="checkout-table-field">Choose your table<select required value={tableId} onChange={event => setTableId(event.target.value)}><option value="">Select an available table…</option>{tables.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats</option>)}</select>{tablesLoading && <small role="status">Loading available tables…</small>}{tablesError && <small className="table-load-error" role="alert">{tablesError} <button type="button" className="text-button" onClick={() => setTablesRefresh(value => value + 1)}>Retry</button></small>}{!tablesLoading && !tablesError && !tables.length && <small>No tables are currently marked AVAILABLE. Please check the Tables workspace or ask a member of staff.</small>}</label>}</div>
@@ -291,9 +291,10 @@ function StaffOrderEntry({ onCreated }) {
   </form>;
 }
 
-function OrderList({ orders, tables = [], onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, onPayment, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
+  const [paymentMethods, setPaymentMethods] = useState({});
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
   const visible = useMemo(() => [...orders]
     .filter(order => filter === 'ALL' || (filter === 'ACTIVE' ? activeStatuses.includes(order.status) : order.status === filter))
@@ -328,6 +329,13 @@ function OrderList({ orders, tables = [], onStatus, busyId, kitchen = false, onR
       <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {order.orderType?.replace('_', ' ') || 'Order'}{order.orderType === 'DINE_IN' && (order.tableId ? ` · Table ${tables.find(table => table.id === order.tableId)?.label || String(order.tableId).slice(0, 8)}` : ' · Table not assigned')}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
       <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}</span><span>{money(Number(item.unitPrice) * item.quantity)}</span></li>)}</ul>
       <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><strong>Total {money(order.total)}</strong></div>
+      <div className="order-payment-row">
+        {order.paymentStatus === 'PAID'
+          ? <div className="order-payment-paid"><strong>Paid</strong><span>{order.paymentMethod || 'Payment recorded'} · {money(order.paidAmount ?? order.total)}{order.paidAt ? ` · ${new Date(order.paidAt).toLocaleString()}` : ''}</span></div>
+          : order.status !== 'CANCELLED'
+            ? <><div className="order-payment-unpaid"><strong>Unpaid</strong><span>Record payment collected for this order</span></div><label>Method<select aria-label={`Payment method for order ${String(order.id).slice(0, 8)}`} value={paymentMethods[order.id] || 'CASH'} onChange={event => setPaymentMethods(current => ({ ...current, [order.id]: event.target.value }))} disabled={busyId === order.id}><option value="CASH">Cash</option><option value="CARD">Card terminal</option><option value="OTHER">Other</option></select></label><button className="quiet-button" disabled={busyId === order.id} onClick={() => onPayment(order.id, paymentMethods[order.id] || 'CASH')}>{busyId === order.id ? 'Recording…' : 'Record payment'}</button></>
+            : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
+      </div>
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
@@ -938,6 +946,25 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }
   }
 
+  async function recordOrderPayment(id, method) {
+    setBusyId(id);
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest(`/staff/orders/${encodeURIComponent(id)}/payment`, {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ method }),
+      });
+      setNotice('Payment recorded successfully.');
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setNotice(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function createTable(payload) {
     setBusyId('create');
     setNotice('');
@@ -1018,7 +1045,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onPayment={recordOrderPayment} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
