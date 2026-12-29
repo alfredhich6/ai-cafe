@@ -1311,13 +1311,19 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading 
         <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}</td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
       </tr>)}</tbody>
     </table></div> : <p className="panel-empty">No expense bills have been recorded yet.</p>}
+    {sortedExpenses.filter(expense => Array.isArray(expense.payments) && expense.payments.length > 0).map(expense => <details className="expense-payment-history-panel" key={expense.id}>
+      <summary>Payment history · {expense.supplierName || expense.description} · {expense.payments.length} entries</summary>
+      <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Paid at</th><th>Amount</th><th>Method</th><th>Reference</th><th>Recorded by</th></tr></thead><tbody>
+        {expense.payments.map(payment => <tr key={payment.id}><td>{payment.paidAt ? new Date(payment.paidAt).toLocaleString() : '—'}</td><td>{money(payment.amount)} {expense.currency}</td><td>{payment.method}</td><td>{payment.reference || '—'}</td><td>{payment.recordedBy}</td></tr>)}
+      </tbody></table></div>
+    </details>)}
     {sortedExpenses.filter(expense => expense.status !== 'PAID').map(expense => <form className="expense-payment-form" key={expense.id} onSubmit={event => { event.preventDefault(); recordPayment(expense); }}>
       <div><strong>{expense.supplierName || expense.description}</strong><span>Outstanding {money(expense.outstandingAmount)} {expense.currency}</span></div>
       <label>Payment amount<input type="number" min="0.01" step="0.01" max={expense.outstandingAmount} value={payments[expense.id]?.amount || ''} onChange={event => setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], amount: event.target.value } }))} required /></label>
       <label>Method<select value={payments[expense.id]?.method || 'BANK_TRANSFER'} onChange={event => setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], method: event.target.value } }))}><option value="BANK_TRANSFER">Bank transfer</option><option value="CASH">Cash</option><option value="CARD">Card</option><option value="OTHER">Other</option></select></label>
       <label>Reference<input value={payments[expense.id]?.reference || ''} onChange={event => setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], reference: event.target.value } }))} maxLength={120} /></label>
+      <label>Note<input value={payments[expense.id]?.note || ''} onChange={event => setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], note: event.target.value } }))} maxLength={500} /></label>
       <button className="quiet-button" type="submit" disabled={Boolean(busy) || loading}>{busy === '/staff/finance/expenses/' + expense.id + '/payments' ? 'Recording…' : 'Record payment'}</button>
-      {Array.isArray(expense.payments) && expense.payments.length > 0 && <span className="expense-payment-history">{expense.payments.length} payment entries recorded</span>}
     </form>)}
     {sortedExpenses.some(expense => expense.recurring) && <p className="finance-footnote">Recurring is a classification only; this version does not automatically generate future bills.</p>}
   </section>;
