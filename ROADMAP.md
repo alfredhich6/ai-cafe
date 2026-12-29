@@ -209,6 +209,6 @@ Before expanding the Finance workspace, implement the secure terminal authorizat
 - Requirements: opaque high-entropy HttpOnly cookie; only a one-way credential hash stored server-side; explicit expiry/rotation; Manager list/revoke controls; immediate invalidation on revocation, account deactivation, or disallowed role change; CSRF and exact-origin credentialed CORS retained.
 - Existing form login and initial loopback-only Manager setup must remain intentionally supported until the terminal flow is complete.
 - Backend authorization/filter precedence must ensure an old browser session cannot bypass terminal revocation.
-- Deliver backend persistence, APIs, security integration, and integration tests first; then the frontend Manager controls and silent workspace bootstrap.
-- Do not merge until anonymous access, role enforcement, account deactivation, immediate revocation, CSRF, CORS, SQLite migration, and existing login/setup regression tests pass.
+- Backend persistence, APIs, security integration, SQLite/PostgreSQL migrations, and integration tests are merged in backend PR #20 (CI passed). The React Manager controls, terminal list/revocation UI, logout, and silent workspace bootstrap are now in progress on `feature/trusted-staff-terminal` in the frontend repository.
+- Do not consider the feature complete until the frontend PR passes CI and the end-to-end enrollment, silent reopen, role restriction, logout, and revocation flows are verified.
 - Do not deploy to a production server without explicit approval.
