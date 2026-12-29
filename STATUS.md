@@ -53,3 +53,9 @@
 
 ## Session handoff
 All six product areas have implementation work merged. Next, verify GitHub Pages deployment and the production backend/API integration, including Flyway V8. Back up the production database before applying pending migrations. Keep production changes cautious and do not claim live functionality until verified.
+
+
+## Dine-in table labels on order cards (PR #38)
+- The staff Orders workspace loads the staff table list and resolves each dine-in order's `tableId` to its table label.
+- Order cards display the table label; if a dine-in order has no assignment, the card explicitly says so. Table labels are included in order search.
+- CI initially exposed a stale structural test assertion for the previous `OrderList` signature; the test now asserts the new table-label behavior.
