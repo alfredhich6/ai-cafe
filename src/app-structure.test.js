@@ -291,3 +291,25 @@ test('Manager Finance workspace reconciles only recorded sales and tenders', () 
   assert.match(styles, /\.finance-metric-grid/);
   assert.match(styles, /\.finance-closeout-form/);
 });
+
+
+test('Finance BI loads comparable date ranges and exports the same filtered source rows', () => {
+  assert.ok(app.includes("apiRequest('/staff/finance/overview?' + currentQuery.toString(), options)"));
+  assert.ok(app.includes("apiRequest('/staff/finance/overview?' + comparisonQuery.toString(), options)"));
+  assert.ok(app.includes('comparisonFrom, comparisonTo'));
+  assert.ok(app.includes('Gross completed sales'));
+  assert.ok(app.includes('Average order value'));
+  assert.ok(app.includes('Daily sales trend'));
+  assert.ok(app.includes('Tender mix'));
+  assert.ok(app.includes('Completed order detail'));
+  assert.ok(app.includes('Export filtered CSV'));
+  assert.ok(app.includes('function exportCsv()'));
+  assert.ok(app.includes('const filteredRows = orderRows.filter'));
+  assert.ok(app.includes('const visibleRows = filteredRows.slice'));
+  assert.ok(app.includes('selectedDay'));
+  assert.ok(app.includes('selectedTender'));
+  assert.ok(app.includes('Business date'));
+  assert.match(styles, /\.finance-bi-kpis/);
+  assert.match(styles, /\.finance-bi-chart-grid/);
+  assert.match(styles, /\.finance-order-table/);
+});
