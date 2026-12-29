@@ -1108,7 +1108,7 @@ function FinanceWorkspace({
       <div className="finance-sales-grid">
         <section className="finance-ranked-panel" aria-labelledby="finance-category-title">
           <div className="finance-subheading"><h3 id="finance-category-title">Sales by menu category</h3><span>{categoryRows.length} categories</span></div>
-          {categoryRows.length ? <div className="finance-ranked-list">{categoryRows.map(row => <div className="finance-ranked-row" key={row.categoryId || row.categoryName}>
+          {categoryRows.length ? <div className="finance-ranked-list">{categoryRows.map(row => <div className="finance-ranked-row" key={(row.categoryId || "legacy") + row.categoryName}>
             <div className="finance-ranked-meta"><strong>{row.categoryName}</strong><span>{row.quantitySold} units · {row.orderCount} orders</span><b>{money(row.grossSales)}</b></div>
             <div className="finance-ranked-track"><span style={{ width: (Number(row.grossSales || 0) / maxCategoryGross * 100) + '%' }} /></div>
           </div>)}</div> : <p className="panel-empty">No completed order lines are recorded for this period.</p>}
