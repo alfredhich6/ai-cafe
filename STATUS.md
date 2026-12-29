@@ -137,3 +137,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Backend endpoint is Manager-only and read-only; date range max 366 days and completed-order detail max 5,000 rows. It rejects oversized reports rather than silently truncating.
 - Data is limited to completed orders and recorded full tenders. No unsupported refunds, discounts, tax, tips, expenses, inventory, COGS, labor, margin or profit are calculated.
 - Remaining verification: real-browser testing against the locally running SQLite backend. No production deployment. Follow-on BI needs source records for item/category/channel analysis and additional financial workflows.
+
+
+## Sales and menu analytics — implementation in progress
+- Backend branch: `feature/sales-menu-analytics`; frontend branch: `feature/sales-menu-analytics`.
+- Adds order-time category snapshots to new order lines, preserving historical category attribution even if a Manager later renames or reassigns the menu item.
+- Adds Manager-only sales analytics for category, menu item and order channel, using completed orders only.
+- Existing order lines have no category snapshot and are explicitly grouped as unattributed historical sales.
+- Finance UI adds category ranking, top-selling item ranking and channel sales breakdown for the selected reporting period.
+- Discounts, refunds, tax, tips, item costs, COGS, margin and profit remain excluded because those source records are not yet captured.
+- Integration and frontend structural tests added; CI verification pending.

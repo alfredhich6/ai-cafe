@@ -335,3 +335,17 @@ test('Finance BI loads comparable date ranges and exports the same filtered sour
   assert.match(styles, /\.finance-bi-chart-grid/);
   assert.match(styles, /\.finance-order-table/);
 });
+
+
+test('Finance sales intelligence uses historical category, item and channel analytics', () => {
+  assert.ok(app.includes("apiRequest('/staff/finance/sales-analysis?' + currentQuery.toString(), options)"));
+  assert.ok(app.includes('salesAnalysis, summary, closeouts'));
+  assert.ok(app.includes('Sales and menu intelligence'));
+  assert.ok(app.includes('Sales by menu category'));
+  assert.ok(app.includes('Top menu items'));
+  assert.ok(app.includes('Sales by order channel'));
+  assert.ok(app.includes('Unattributed (legacy orders)'));
+  assert.ok(app.includes('quantitySold'));
+  assert.match(styles, /\.finance-sales-grid/);
+  assert.match(styles, /\.finance-ranked-track/);
+});
