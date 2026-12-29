@@ -154,3 +154,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Frontend PR CI run #128 (`52520383785`) passed on the exact merged source head `86a799bc6f637fb6ab6d7a75690eaae3eae4b579`.
 - Finance now displays sales by historical menu category, top menu items and order-channel breakdown for the selected period, backed by the Manager-only backend analytics endpoint.
 - The post-merge `main` push workflow is a separate verification and was still queued at the time of this update. Local browser verification remains a separate activity, not a development/merge prerequisite.
+
+
+## Supplier and expense bookkeeping — implementation in review
+- Backend PR #26 merged to `main` as `f12319f43c58883b199996f4385302aed0def572`; backend CI passed on the merged commit.
+- Added Manager-only supplier directory, expense bill register and append-only payment entries. Bills retain supplier/invoice details, category, incurred/due dates, ISO currency, net/tax/gross totals, recurring classification and creator.
+- Partial payments update the bill's paid/outstanding balance; overpayments, invalid bill arithmetic, invalid due dates and inactive suppliers are rejected. Optimistic locking protects concurrent payment allocation.
+- SQLite V8 and PostgreSQL V14 are forward-only migrations; no existing café tables or records are reset.
+- Frontend PR #47 adds supplier creation, bill entry, payment capture and payment-history drill-down to Manager Finance. Frontend CI is being rerun after correcting stale structural assertions.
+- Recurring is descriptive only. Receipt uploads, supplier credits, purchase-order matching, AP aging and general-ledger posting are not included. Expense records are not yet incorporated into profit, COGS, tax reporting or formal accounts.
+- No payment gateway or bank integration; no production deployment.

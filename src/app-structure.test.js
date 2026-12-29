@@ -199,7 +199,7 @@ test('Orders retain searchable management and capture payment inside Complete or
   assert.match(app, /Table not assigned/);
   assert.match(app, /apiRequest\('\/staff\/tables'/);
   assert.match(app, /<OrderList orders=\{orders\} tables=\{orderTables\} onStatus=\{updateOrder\} onComplete=\{openOrderCompletion\}/);
-  assert.doesNotMatch(app, /recordOrderPayment|Record payment|\/staff\/orders\/\$\{encodeURIComponent\(id\)\}\/payment/);
+  assert.doesNotMatch(app, /recordOrderPayment|\/staff\/orders\/\$\{encodeURIComponent\(id\)\}\/payment/);
   assert.match(app, /paymentStatus === 'PAID'/);
   assert.match(app, /External card terminal/);
   assert.match(app, /Payment is confirmed when the order is completed/);
@@ -348,4 +348,22 @@ test('Finance sales intelligence uses historical category, item and channel anal
   assert.ok(app.includes('quantitySold'));
   assert.match(styles, /\.finance-sales-grid/);
   assert.match(styles, /\.finance-ranked-track/);
+});
+
+
+test('Manager Finance loads and records supplier bills and append-only expense payments', () => {
+  assert.ok(app.includes("apiRequest('/staff/finance/suppliers', options)"));
+  assert.ok(app.includes("apiRequest('/staff/finance/expenses', options)"));
+  assert.ok(app.includes('function ExpenseBookkeeping'));
+  assert.ok(app.includes("submit('/staff/finance/suppliers'"));
+  assert.ok(app.includes("submit('/staff/finance/expenses'"));
+  assert.ok(app.includes("'/staff/finance/expenses/' + encodeURIComponent(expense.id) + '/payments'"));
+  assert.ok(app.includes('Gross amount must equal net amount plus tax.'));
+  assert.ok(app.includes('Outstanding'));
+  assert.ok(app.includes('Payments are recorded as separate entries'));
+  assert.ok(app.includes('Recurring is a classification only'));
+  assert.ok(app.includes('not yet included in profit calculations'));
+  assert.match(styles, /\.expense-entry-grid/);
+  assert.match(styles, /\.expense-payment-form/);
+  assert.match(styles, /\.expense-table/);
 });
