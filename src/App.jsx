@@ -1066,7 +1066,7 @@ function FinanceWorkspace({
       <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh report</button>
     </section>
 
-    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Generated {new Date().toLocaleString()}</span></p>}
+    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Auto-refreshes every 30 seconds</span></p>}
     {overview && <section className="finance-bi-kpis" aria-label="Finance key performance indicators">
       {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : item.label === 'Completed orders' ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
     </section>}
