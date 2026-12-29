@@ -13,7 +13,7 @@ const copy = {
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
   tables: ['FLOOR MANAGEMENT', 'Tables', 'Manage seating, availability and table service in real time.'],
   team: ['PEOPLE', 'Team', 'Review staff accounts managed by the café service.'],
-  settings: ['WORKSPACE', 'Settings', 'Check the live connection to your café service.'],
+  settings: ['CAFÉ PROFILE', 'Settings', 'Manage the public details customers see about your café.'],
 };
 const nextStatus = { RECEIVED: 'ACCEPTED', ACCEPTED: 'PREPARING', PREPARING: 'READY', READY: 'COMPLETED' };
 const statusLabel = { RECEIVED: 'New', ACCEPTED: 'Accepted', PREPARING: 'Preparing', READY: 'Ready', COMPLETED: 'Completed', CANCELLED: 'Cancelled' };
@@ -34,6 +34,7 @@ function ConnectionPill({ configured, online = false }) {
 }
 function PublicSite({ onStaff }) {
   const [menu, setMenu] = useState({ loading: true, categories: [], items: [], error: null });
+  const [profile, setProfile] = useState(null);
   const [cart, setCart] = useState([]);
   const [customerName, setCustomerName] = useState('');
   const [orderType, setOrderType] = useState('TAKEAWAY');
@@ -57,6 +58,13 @@ function PublicSite({ onStaff }) {
     })).catch(error => {
       if (error?.name !== 'AbortError') setMenu({ loading: false, categories: [], items: [], error });
     });
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest('/system/profile', { signal: controller.signal })
+      .then(setProfile)
+      .catch(() => { if (!controller.signal.aborted) setProfile(null); });
     return () => controller.abort();
   }, []);
   const grouped = useMemo(() => menu.categories.map(category => ({
@@ -117,7 +125,7 @@ function PublicSite({ onStaff }) {
   return <div className="site-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="site-header">
-      <a className="brand" href="#home" aria-label="AI Café home"><span className="brand-symbol">a</span><span>ai café</span></a>
+      <a className="brand" href="#home" aria-label="AI Café home"><span className="brand-symbol">a</span><span>{profile?.displayName || 'ai café'}</span></a>
       <nav className="main-nav" aria-label="Main navigation"><a href="#menu">Menu</a><a href="#about">Our café</a></nav>
       <button className="header-action" onClick={onStaff}>Staff workspace <span aria-hidden="true">↗</span></button>
     </header>
@@ -143,9 +151,9 @@ function PublicSite({ onStaff }) {
             </form>}
         </section>}
       </section>
-      <section className="about-section" id="about" aria-labelledby="about-title"><p className="eyebrow" id="about-title">A LITTLE ABOUT US</p><p className="about-line">The best part of the day<br />is the part we <em>share.</em></p></section>
+      <section className="about-section" id="about" aria-labelledby="about-title"><p className="eyebrow" id="about-title">A LITTLE ABOUT US</p><p className="about-line">{profile?.tagline || 'The best part of the day is the part we share.'}</p>{(profile?.contactEmail || profile?.contactPhone || profile?.address) && <div className="public-contact-details">{profile.contactEmail && <a href={'mailto:' + profile.contactEmail}>{profile.contactEmail}</a>}{profile.contactPhone && <a href={'tel:' + profile.contactPhone}>{profile.contactPhone}</a>}{profile.address && <span>{profile.address}</span>}</div>}</section>
     </main>
-    <footer className="site-footer"><a className="brand footer-brand" href="#home"><span className="brand-symbol">a</span><span>ai café</span></a><span>Good things happen around the table.</span><button className="footer-workspace-link" onClick={onStaff}>Staff workspace ↗</button></footer>
+    <footer className="site-footer"><a className="brand footer-brand" href="#home"><span className="brand-symbol">a</span><span>{profile?.displayName || 'ai café'}</span></a><span>{profile?.tagline || 'Good things happen around the table.'}</span><button className="footer-workspace-link" onClick={onStaff}>Staff workspace ↗</button></footer>
   </div>;
 }
 
@@ -587,6 +595,56 @@ function TeamManagement({ users, onRefresh, loading = false, refreshError = null
   </div>;
 }
 
+
+function CafeSettings({ profile, onSave, loading = false, refreshError = null }) {
+  const [form, setForm] = useState({ displayName: '', tagline: '', contactEmail: '', contactPhone: '', address: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!profile) return;
+    setForm({
+      displayName: profile.displayName || '',
+      tagline: profile.tagline || '',
+      contactEmail: profile.contactEmail || '',
+      contactPhone: profile.contactPhone || '',
+      address: profile.address || '',
+    });
+  }, [profile]);
+  function change(field, value) { setForm(current => ({ ...current, [field]: value })); }
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const updated = await onSave(form);
+      if (updated) setNotice('Café profile saved. The public site now uses these details.');
+    } catch (saveError) {
+      setError(messageFor(saveError));
+    } finally { setBusy(false); }
+  }
+  return <div className="cafe-settings-workspace">
+    <section className="cafe-settings-intro">
+      <div><p className="eyebrow">PUBLIC CAFÉ PROFILE</p><h2>Make it yours.</h2><p>These details appear on the customer-facing café site. Only Managers can change them.</p></div>
+      <span className="settings-save-state">{profile?.updatedAt ? 'Last saved ' + new Date(profile.updatedAt).toLocaleString() : 'Default profile'}</span>
+    </section>
+    {refreshError && <p className="orders-refresh-error" role="status">Could not refresh the saved profile. Showing the last successfully loaded values.</p>}
+    <form className="data-panel cafe-settings-form" onSubmit={submit}>
+      <div className="panel-heading"><h2>Café details</h2><span>Visible to customers</span></div>
+      <label>Public café name<input value={form.displayName} onChange={event => change('displayName', event.target.value)} maxLength={100} minLength={1} required /></label>
+      <label>Tagline<input value={form.tagline} onChange={event => change('tagline', event.target.value)} maxLength={180} required /></label>
+      <div className="cafe-settings-fields">
+        <label>Contact email<input type="email" autoComplete="email" value={form.contactEmail} onChange={event => change('contactEmail', event.target.value)} maxLength={254} placeholder="hello@example.com" /></label>
+        <label>Contact phone<input type="tel" autoComplete="tel" value={form.contactPhone} onChange={event => change('contactPhone', event.target.value)} maxLength={40} placeholder="+49 …" /></label>
+      </div>
+      <label>Address<textarea value={form.address} onChange={event => change('address', event.target.value)} maxLength={300} rows={2} placeholder="Street, postcode and city" /></label>
+      <p className="login-note">Leaving contact fields blank hides them from the public site. These settings do not change existing orders, prices, or sales records.</p>
+      {error && <p className="inline-error" role="alert">{error}</p>}
+      {notice && <p className="notice-message" role="status">{notice}</p>}
+      <div className="cafe-settings-actions"><button className="action-button" type="submit" disabled={busy || loading || !form.displayName.trim() || !form.tagline.trim()}>{busy ? 'Saving…' : 'Save café profile'}</button></div>
+    </form>
+  </div>;
+}
+
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
   const [state, setState] = useState({ loading: true, data: null, error: null });
@@ -620,8 +678,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
     else if (section === 'settings') load = Promise.all([
       apiRequest('/staff/orders', options),
-      apiRequest('/system/status', options),
-    ]).then(([, status]) => status);
+      apiRequest('/staff/settings', options),
+    ]).then(([, profile]) => profile);
     load.then(data => {
       if (!controller.signal.aborted) {
         setState({ loading: false, data, dataSection: section, error: null, refreshError: null });
@@ -713,6 +771,19 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     } finally {
       setLoginBusy(false);
     }
+  }
+
+
+  async function saveCafeProfile(payload) {
+    const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+    const updated = await apiRequest('/staff/settings', {
+      method: 'PUT', credentials: 'include',
+      headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+      body: JSON.stringify(payload),
+    });
+    setState(current => ({ ...current, loading: false, data: updated, dataSection: 'settings', error: null, refreshError: null }));
+    setNotice('Café profile saved successfully.');
+    return updated;
   }
 
   async function updateOrder(id, status) {
@@ -819,7 +890,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
           : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
-          : <div className="data-panel"><div className="panel-heading"><h2>Service status</h2><span>{state.data?.status || 'Unknown'}</span></div><div className="data-row"><div><strong>{state.data?.service || 'AI Café API'}</strong><small>Backend service</small></div><span>{state.data?.timestamp ? new Date(state.data.timestamp).toLocaleString() : '—'}</span></div></div>}
+          : <CafeSettings profile={state.data} onSave={saveCafeProfile} loading={state.loading} refreshError={state.refreshError} />}
         {notice && <p className="notice-message" role="status">{notice}</p>}
         <footer className="staff-footer"><span>AI CAFÉ OPERATIONS</span><span>Permissions are enforced by the café backend.</span></footer>
       </main>
