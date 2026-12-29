@@ -555,7 +555,7 @@ function TeamManagement({ users, onRefresh, loading = false, refreshError = null
       <div className="panel-heading"><h2>Create staff account</h2><span>Manager only</span></div>
       <label>Username<input required minLength={3} maxLength={32} pattern="[A-Za-z0-9._-]{3,32}" autoComplete="off" value={form.username} onChange={event => setForm({ ...form, username: event.target.value })} /></label>
       <label>Temporary password<input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} /></label>
-      <p className="login-note">Use 12–72 characters. Share the temporary password securely and ask the team member to change it through your normal account process.</p>
+      <p className="login-note">Use 12–72 characters. Share this temporary password with the team member through a secure channel. Do not reuse your own password.</p>
       <label>Role<select value={form.role} onChange={event => setForm({ ...form, role: event.target.value })}><option value="STAFF">Staff</option><option value="MANAGER">Manager</option></select></label>
       <button className="action-button" disabled={busy || !/^[A-Za-z0-9._-]{3,32}$/.test(form.username) || form.password.length < 12 || form.password.length > 72}>{busy ? 'Creating account…' : 'Create account'}</button>
     </form>
