@@ -232,3 +232,10 @@ The secure trusted-terminal prerequisite is implemented in both repositories. Re
 - The reporting API is Manager-only, uses the selected IANA time zone for business dates, and caps date ranges at 366 days and detail rows at 5,000.
 - This is a verified sales/tender reporting foundation, not a complete P&L. Refunds, discounts, tax/tips, expenses, inventory, COGS, labor and profit must wait for their own source records and workflows.
 - Remaining verification: browser-test the merged Finance workspace against the local SQLite backend. Next planned accounting increments are sales/item/category analytics where data supports them, followed by refunds/discounts and tax/tip source records, then expenses and supplier bookkeeping.
+
+
+## Sales and menu analytics — implementation in progress
+- Following the Finance overview/BI framework, this increment adds completed sales analysis by menu category, item and order channel.
+- Category attribution is snapshotted at order placement. Existing historical order lines without a category snapshot remain unattributed; do not infer their old category from today's menu assignment.
+- Reports use order-time item name and unit-price snapshots, and completed order totals for channel sales.
+- Discounts/refunds/tax/tips and item cost/margin are not yet source-backed; keep them out of totals until their dedicated records and correction workflows are implemented.
