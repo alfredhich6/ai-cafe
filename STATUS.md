@@ -4,65 +4,64 @@
 
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
-- Backend PRs #1–#13 are merged. PR #13 adds persisted café profile settings through Flyway V8 with public read and Manager-only update endpoints.
-- Frontend PRs #16–#34 are merged. PR #30 completes the Orders workspace, PR #31 adds the dedicated Kitchen board, PR #32 adds the visual Tables workflow, PR #33 completes Team administration, and PR #34 completes the Settings profile editor.
+- Backend PRs #1–#17 are merged. Frontend PRs #16–#39 are merged.
+- The six core product areas are implemented: Overview, Orders, Kitchen, Tables, Team, and Settings.
 - Overview is connected to the protected live dashboard API: UTC-day orders, completed order value, active queue, all-time status counts, table/seat occupancy, and recent orders; it refreshes every 30 seconds.
 - Tables has a responsive visual floor plan, live table status/capacity, active dine-in order assignments, and 15-second visible-screen refresh.
 - Team supports Manager staff account creation, role changes, activation/deactivation, searchable accounts, active/inactive and role filters, account summary counts, manual refresh, and stale-data feedback. Existing backend safeguards prevent self-deactivation, self-demotion, and removal or demotion of the last active Manager.
-- Settings now edits the persisted public café profile: display name, tagline, optional contact email, phone, and address. The public site reads and displays the saved branding/contact details. Writes require an active Manager session and CSRF.
-- Kitchen has a dedicated four-stage live ticket board (New, Accepted, Preparing, Ready), with real item quantities, elapsed waiting time, one-action status transitions, and 15-second refresh.
+- Settings edits the persisted public café profile: display name, tagline, optional contact email, phone, and address. The public site reads and displays saved branding/contact details.
+- Kitchen has a dedicated four-stage live ticket board (New, Accepted, Preparing, Ready), real item quantities, elapsed waiting time, one-action status transitions, and 15-second refresh.
+- Staff order cards show dine-in table labels. Cancelled and completed orders release their table when no other active order uses it.
+- Customer ordering can be enabled/disabled by a Manager. Staff and Managers can still submit counter orders.
+- Customer order reference is retained in browser local storage and receipt status refreshes every 10 seconds. Tracking is browser/device-specific, not cross-device account history.
+- Backend uses SQLite for the local desktop-oriented setup, with migrations and a default database location under ProgramData.
 - API base URL is configured with `VITE_API_BASE_URL`; local frontend uses `http://localhost:8080/api/v1` when the backend runs on port 8080.
-- Spring Security login/logout are root-level routes, separate from versioned `/api/v1` endpoints.
 
 ## Six-part product roadmap
-1. **Overview** — live operations dashboard implemented (frontend PR #29; backend PR #10).
-2. **Orders** — customer submission through staff completion implemented (frontend PR #30; backend PR #11); production end-to-end verification remains.
-3. **Kitchen** — dedicated live ticket board implemented (frontend PR #31).
-4. **Tables** — visual floor plan and dine-in order assignment implemented (frontend PR #32; backend PR #12). Production end-to-end verification remains.
-5. **Team** — Manager staff administration, searchable directory, account-state/role filters, summary counts, and refresh/error feedback implemented (frontend PR #33).
-6. **Settings** — persisted café profile and Manager editor implemented (frontend PR #34; backend PR #13). Production migration/deployment and browser verification remain.
+1. **Overview** — live operations dashboard implemented.
+2. **Orders** — customer submission through staff completion implemented; production end-to-end verification remains.
+3. **Kitchen** — dedicated live ticket board implemented.
+4. **Tables** — visual floor plan and dine-in order assignment implemented; production end-to-end verification remains.
+5. **Team** — Manager staff administration and searchable directory implemented.
+6. **Settings** — persisted café profile and Manager editor implemented; production migration/deployment and browser verification remain.
+
+## Recently merged: payment bookkeeping (backend PR #17 and frontend PR #39)
+- Backend persists payment status, method, paid amount, and timestamp.
+- Staff/Managers can record full payment as CASH, CARD (external terminal), or OTHER against an order.
+- Cancelled orders cannot be paid; duplicate payment attempts are rejected; anonymous users cannot record staff payments.
+- Customer receipt responses include payment state.
+- This is offline payment bookkeeping only. No gateway, card processing, card details, or bank integration exists.
+- **Product direction update:** the roadmap now calls for integrating tender confirmation into the existing Complete order action/confirmation step rather than presenting payment as a separate order status or unrelated workflow. Completion must explicitly capture whether money was received; an unpaid completed order remains visibly outstanding. The current merged payment endpoint/UI is a foundation and should be aligned to this interaction in the first accounting increment.
+
+## Next major programme: Accounting, financial control, and BI
+The detailed scope and phased delivery plan are in `ROADMAP.md`. It includes:
+- Payment/tender capture at order completion, partial and split tenders, cash drawer sessions, day close, and external card-terminal reconciliation (manual; no gateway).
+- Sales summaries, discounts, refunds, tax/tips separation, unpaid balances, and exception reporting.
+- Manager Finance workspace with date/filter controls, KPI cards, BI charts, drill-down tables, period comparisons, and CSV/XLSX/PDF export.
+- Expenses, suppliers, accounts-payable aging, purchase records, inventory, recipes, food cost, waste, and contribution margin.
+- Labor/time records or payroll summaries, labor cost, and prime cost.
+- A later general-ledger foundation: chart of accounts, double-entry journals, reconciliations, trial balance, P&L, balance sheet, cash-flow statement, budgets, forecasts, and period close.
+- Audit trails, role permissions, financial invariants, decimal-safe arithmetic, reversals instead of silent edits, and accountant review boundaries.
+
+**Important data-readiness rule:** sales and tender reports can use order/payment data already captured. Food cost, labor cost, profit, inventory valuation, AP aging, and formal financial statements must not be presented as complete until their required source records and accounting workflows exist. Estimates must be labeled.
 
 ## Scope constraints
-- Use only verified backend endpoints and response fields.
+- Use only verified backend endpoints and actual response fields; do not fabricate orders, menu items, staff, tables, expenses, inventory, labor, or sales.
 - Frontend visibility is not authorization; backend roles and active-account checks remain authoritative.
 - Do not expose secrets or commit credentials.
-- Merge routine frontend/backend work after required CI checks pass, as authorized by the owner.
+- Routine work may be merged after required CI checks pass, as authorized by the owner.
 - Do not make destructive production changes or weaken security controls.
-- No fake orders, menu items, staff, tables, or sales values are generated.
-- Café profile settings do not change currency, menu prices, historical order totals, or sales metrics.
+- No fake accounting values or implied profit calculations from incomplete cost data.
+- No online payment gateway or collection of card credentials.
 
 ## Verification
-- Frontend PR #34: persisted Settings editor, public branding/contact display, CSRF-protected save, responsive styling, regression tests, and production build (merged; CI passed).
-- Backend PR #13: Flyway V8 café profile table, public read endpoint, Manager-only read/update endpoints, validation, PostgreSQL integration tests (merged; CI passed).
-- Frontend PR #33: Team summary counts, username search, role/status filters, manual refresh, stale-data feedback, credential validation, responsive directory, regression tests, and production build (merged; CI passed).
-- Frontend PR #32: visual floor plan, dine-in order assignment queue, responsive table board, 15-second refresh, regression tests, and production build (merged; CI passed).
-- Frontend PR #31: dedicated Kitchen board, responsive layout, status actions, visible-screen auto-refresh, regression tests, and production build (merged; CI passed).
-- Frontend PR #30: Orders search, filters, workload totals, timestamps, refresh/error handling, tests, and production build (merged; CI passed).
-- Backend PR #12: Flyway V7 table assignment, protected assignment workflow, table-state safeguards, and integration tests (merged; CI passed).
-- Backend PR #11: Flyway V6 persisted `updated_at`, customer/staff response fields, and integration tests (merged; CI passed).
-- Frontend PR #29 / Backend PR #10: live Overview metrics and dashboard API (merged; CI passed).
-- Frontend PR #28 / Backend PR #9: Tables API integration and persistent table service workflow (merged; CI passed).
-- Frontend PRs #16–#27 and Backend PRs #1–#8: customer order flow, authentication/setup, menu/team administration, staff order lifecycle, and security foundations (merged; CI passed).
-
-## Customer and staff ordering enhancement (merged; frontend PR #35 and backend PR #15; CI passed)
-- Manager setting controls whether anonymous customers may submit orders; staff and Managers remain able to submit orders regardless of this setting.
-- Customer dine-in checkout now requests an available table, and the backend validates and assigns it at order creation.
-- Staff Orders workspace includes a counter-order form that submits to the same shared queue.
-- Customer order reference is retained in browser local storage and the receipt automatically refreshes status every 10 seconds. This is browser/device-specific tracking, not an account-based cross-device order history.
-- Backend migration V9 adds the setting for PostgreSQL schema history; SQLite receives the matching V2 migration.
+- Backend PR #17: payment persistence, protected payment recording, SQLite/PostgreSQL migrations, and integration tests (merged; CI passed).
+- Frontend PR #39: staff payment bookkeeping controls and customer receipt payment state (merged; CI passed).
+- Frontend PR #38: dine-in table labels on staff order cards (merged; CI passed).
+- Backend PR #16: release tables on cancelled/completed orders when no other active order uses them (merged; CI passed).
+- Frontend PR #36: public table selector distinguishes loading, API failure, and genuinely empty availability (merged; CI passed).
+- Frontend PR #35 / Backend PR #15: customer ordering toggle, public available tables, and staff counter-order form (merged; CI passed).
+- Earlier PRs implemented the six core workspaces, API/security foundations, and SQLite setup. See GitHub history for individual verification runs.
 
 ## Session handoff
-All six product areas have implementation work merged. Next, verify GitHub Pages deployment and the production backend/API integration, including Flyway V8. Back up the production database before applying pending migrations. Keep production changes cautious and do not claim live functionality until verified.
-
-
-## Dine-in table labels on order cards (PR #38)
-- The staff Orders workspace loads the staff table list and resolves each dine-in order's `tableId` to its table label.
-- Order cards display the table label; if a dine-in order has no assignment, the card explicitly says so. Table labels are included in order search.
-- CI initially exposed a stale structural test assertion for the previous `OrderList` signature; the test now asserts the new table-label behavior.
-
-
-## Order payment recording (in progress)
-- Staff Orders cards show whether each order is unpaid or paid, allow Staff/Managers to record cash, external card-terminal, or other payment collection, and show the recorded amount/method/time.
-- The customer order receipt reflects whether payment has been recorded and explains that payment is collected by café staff.
-- The frontend uses the protected `PATCH /api/v1/staff/orders/{publicId}/payment` endpoint with CSRF and refreshes the live order queue after recording.
-- This is payment bookkeeping only; no card details are collected and no payment gateway is connected.
+Next implementation work should begin with the first Accounting/BI increment in ROADMAP.md: revise payment capture to occur as part of the existing Complete order interaction, then implement daily sales closeout and tender/cash reconciliation. Do not start a broad accounting ledger until the underlying transaction records and controls are in place. Verify local SQLite migrations and the complete customer-to-staff workflow before any production rollout.
