@@ -91,3 +91,12 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Frontend branch `feature/trusted-staff-terminal` now adds Manager workstation enrollment/assignment, a terminal list and revoke confirmation, and an explicit End staff session action. The existing protected workspace load already provides silent bootstrap when the valid HttpOnly terminal cookie is present; invalid/revoked/expired credentials return to sign-in.
 - Frontend CI and browser-level flow verification remain before merge. No production deployment/server changes are authorized.
 - Preserve both `main-backup` branches and the separate mixed indoor/outdoor Tables preview branch.
+
+
+## Trusted staff terminal feature — merged 2026-12-29
+- Backend PR #20 merged as `e0be9f9b27cac3997f6af68924c7c5af0f5b63bf`; backend CI run #117 passed.
+- Frontend PR #43 merged as `ee882bed791ce42e2c5b818e56f09e1f29c51628`; frontend CI run #121 passed.
+- Manager Team workspace now authorizes a workstation to an existing active STAFF or MANAGER account, lists authorized workstations, and revokes them with confirmation.
+- After enrollment, the browser verifies the assigned identity and opens Orders. A valid HttpOnly terminal cookie silently reopens the staff workspace on later visits; invalid, expired, revoked or deactivated-account access falls back to sign-in.
+- End staff session revokes the current terminal credential and ends any remaining Spring session. No terminal credential is stored in localStorage or exposed to JavaScript.
+- Remaining task: test the full flow in a real browser against the locally running backend and SQLite database. GitHub Pages' existing push-to-main workflow was queued automatically by the merge; no manual production server deployment was performed.
