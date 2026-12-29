@@ -84,3 +84,10 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Backend design decision: Manager-authorized terminal assigned to an existing active STAFF or MANAGER account, revocable by a Manager. No public staff APIs, no browser-stored bearer secret, and no removal of CSRF or live account/role checks.
 - Backend design document merged in backend PR #19: `docs/STAFF_TERMINAL_TRUST.md`.
 - No production deployment or server changes are authorized by this work.
+
+
+## Current session handoff — 2026-12-29
+- Backend trusted-terminal authorization is merged in backend PR #20 (merge commit `e0be9f9b27cac3997f6af68924c7c5af0f5b63bf`); latest backend CI run #117 passed.
+- Frontend branch `feature/trusted-staff-terminal` now adds Manager workstation enrollment/assignment, a terminal list and revoke confirmation, and an explicit End staff session action. The existing protected workspace load already provides silent bootstrap when the valid HttpOnly terminal cookie is present; invalid/revoked/expired credentials return to sign-in.
+- Frontend CI and browser-level flow verification remain before merge. No production deployment/server changes are authorized.
+- Preserve both `main-backup` branches and the separate mixed indoor/outdoor Tables preview branch.
