@@ -61,6 +61,7 @@ function PublicSite({ onStaff }) {
     return () => controller.abort();
   }, []);
   useEffect(() => {
+    if (!isApiConfigured()) return undefined;
     const controller = new AbortController();
     apiRequest('/system/profile', { signal: controller.signal })
       .then(setProfile)
