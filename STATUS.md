@@ -147,3 +147,10 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Finance UI adds category ranking, top-selling item ranking and channel sales breakdown for the selected reporting period.
 - Discounts, refunds, tax, tips, item costs, COGS, margin and profit remain excluded because those source records are not yet captured.
 - Integration and frontend structural tests added; CI verification pending.
+
+
+## Sales and menu analytics — merged 2026-12-29
+- Frontend PR #46 merged to `main` as `298917b63ee273d27260041102a3ae20e2a85b01`.
+- Frontend PR CI run #128 (`52520383785`) passed on the exact merged source head `86a799bc6f637fb6ab6d7a75690eaae3eae4b579`.
+- Finance now displays sales by historical menu category, top menu items and order-channel breakdown for the selected period, backed by the Manager-only backend analytics endpoint.
+- The post-merge `main` push workflow is a separate verification and was still queued at the time of this update. Local browser verification remains a separate activity, not a development/merge prerequisite.
