@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 
 const sections = [
-  ['overview', 'Overview', '⌂'], ['finance', 'Finance', '€'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
+  ['overview', 'Overview', '⌂'], ['finance', 'Finance', '¤'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
   ['menu', 'Menu', '☷'], ['tables', 'Tables', '▦'], ['team', 'Team', '♙'], ['settings', 'Settings', '⚙'],
 ];
 const copy = {
@@ -875,7 +875,7 @@ function CafeSettings({ profile, onSave, loading = false, refreshError = null })
   </div>;
 }
 
-function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onRefresh, loading = false }) {
+function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZoneChange, onRefresh, loading = false }) {
   const summary = data?.summary;
   const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
   const [openingCash, setOpeningCash] = useState('0.00');
@@ -959,7 +959,7 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onRefres
     <section className="data-panel finance-filter-panel">
       <div><p className="eyebrow">BUSINESS DAY</p><h2>Sales period</h2><p>Choose the café's business date. Day boundaries follow the selected time zone, including daylight-saving changes.</p></div>
       <label>Business date<input type="date" value={businessDate} onChange={event => onDateChange(event.target.value)} /></label>
-      <label>Time zone<input value={timeZone} readOnly aria-label="Business time zone" /></label>
+      <label>Business time zone (IANA)<input value={timeZone} onChange={event => onTimeZoneChange(event.target.value)} aria-label="Business time zone" placeholder="Europe/Berlin" /></label>
       <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh</button>
     </section>
 
@@ -1023,7 +1023,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [busyId, setBusyId] = useState(null);
   const [orderTables, setOrderTables] = useState([]);
   const [staffIdentity, setStaffIdentity] = useState(null);
-  const [financeTimeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  const [financeTimeZone, setFinanceTimeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const [financeDate, setFinanceDate] = useState(() => localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'));
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState('');
@@ -1353,7 +1353,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
-          : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} onDateChange={setFinanceDate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
+          : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} onDateChange={setFinanceDate} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
