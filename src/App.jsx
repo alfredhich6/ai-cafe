@@ -291,7 +291,7 @@ function StaffOrderEntry({ onCreated }) {
   </form>;
 }
 
-function OrderList({ orders, onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
@@ -300,10 +300,10 @@ function OrderList({ orders, onStatus, busyId, kitchen = false, onRefresh, loadi
     .filter(order => {
       const term = query.trim().toLowerCase();
       if (!term) return true;
-      return [order.id, order.customerName, order.orderType, ...(order.items || []).map(item => item.name)]
+      return [order.id, order.customerName, order.orderType, tables.find(table => table.id === order.tableId)?.label, ...(order.items || []).map(item => item.name)]
         .filter(Boolean).join(' ').toLowerCase().includes(term);
     })
-    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)), [orders, filter, query]);
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)), [orders, filter, query, tables]);
   const counts = useMemo(() => orders.reduce((result, order) => {
     result[order.status] = (result[order.status] || 0) + 1;
     return result;
@@ -325,7 +325,7 @@ function OrderList({ orders, onStatus, busyId, kitchen = false, onRefresh, loadi
     </div>
     {refreshError && <p className="orders-refresh-error" role="status">Could not refresh orders. Showing the last successfully loaded list.</p>}
     {visible.length ? <div className="order-list">{visible.map(order => <article className="order-card" key={order.id}>
-      <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {order.orderType?.replace('_', ' ') || 'Order'}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
+      <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {order.orderType?.replace('_', ' ') || 'Order'}{order.orderType === 'DINE_IN' && (order.tableId ? ` · Table ${tables.find(table => table.id === order.tableId)?.label || String(order.tableId).slice(0, 8)}` : ' · Table not assigned')}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
       <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}</span><span>{money(Number(item.unitPrice) * item.quantity)}</span></li>)}</ul>
       <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><strong>Total {money(order.total)}</strong></div>
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
@@ -773,12 +773,22 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const [refresh, setRefresh] = useState(0);
   const [busyId, setBusyId] = useState(null);
+  const [orderTables, setOrderTables] = useState([]);
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [setupState, setSetupState] = useState({ loading: false, required: false, error: null });
   const [setupBusy, setSetupBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [eyebrow, title, description] = copy[section] || copy.overview;
+
+  useEffect(() => {
+    if (section !== 'orders') { setOrderTables([]); return undefined; }
+    const controller = new AbortController();
+    apiRequest('/staff/tables', { credentials: 'include', signal: controller.signal })
+      .then(result => { if (!controller.signal.aborted) setOrderTables(Array.isArray(result) ? result : []); })
+      .catch(() => { if (!controller.signal.aborted) setOrderTables([]); });
+    return () => controller.abort();
+  }, [section, refresh]);
 
   useEffect(() => {
     if (!configured) {
@@ -1008,7 +1018,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
