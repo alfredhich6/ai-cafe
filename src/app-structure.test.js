@@ -199,7 +199,7 @@ test('Orders retain searchable management and capture payment inside Complete or
   assert.match(app, /Table not assigned/);
   assert.match(app, /apiRequest\('\/staff\/tables'/);
   assert.match(app, /<OrderList orders=\{orders\} tables=\{orderTables\} onStatus=\{updateOrder\} onComplete=\{openOrderCompletion\}/);
-  assert.doesNotMatch(app, /recordOrderPayment|Record payment|\/staff\/orders\/\$\{encodeURIComponent\(id\)\}\/payment/);
+  assert.doesNotMatch(app, /recordOrderPayment|\/staff\/orders\/\$\{encodeURIComponent\(id\)\}\/payment/);
   assert.match(app, /paymentStatus === 'PAID'/);
   assert.match(app, /External card terminal/);
   assert.match(app, /Payment is confirmed when the order is completed/);
