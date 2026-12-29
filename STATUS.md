@@ -116,3 +116,12 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Manager can open the café-wide daily cash session and close/lock it with counted cash, external terminal batch total, variance reason and notes.
 - Late same-day activity warning is shown when a locked snapshot no longer matches current completed-order data.
 - Still required: frontend CI and browser testing against the merged backend API. No production deployment.
+
+
+## Daily sales and Manager closeout — merged 2026-12-29
+- Backend PR #21 merged as `3263ee958939513309825b18335ffdd9bade0aec`; Backend CI run #125 passed.
+- Backend accuracy correction PR #22 merged as `1d727bd7a97a3448c30ccd9a993036f2bd0e252d`; Backend CI run #128 passed. Before a cash session opens, opening and expected cash are returned as unknown, not zero.
+- Frontend PR #44 merged as `85b693b0f7262ec8e356b459536b4a6d44d15d47`; Frontend CI run #125 passed.
+- Manager Finance workspace supports daily sales, recorded tenders, unpaid balances, editable business date/time zone, opening float, cash count, external card batch, variance reason and locked closeout history.
+- Late same-day activity after a closeout is flagged while the original snapshot remains locked.
+- Remaining verification: real-browser testing against the locally running SQLite backend. No production deployment. Multi-till allocation and audited reopen/adjustment remain future work.
