@@ -476,3 +476,27 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .finance-ranked-track>span{display:block;height:100%;min-width:2px;border-radius:8px;background:#82967c}
 .finance-channel-table{display:grid;gap:12px}
 @media(max-width:720px){.finance-sales-grid{grid-template-columns:1fr;gap:20px}.finance-sales-analysis{padding:14px}}
+
+
+.expense-bookkeeping{display:grid;gap:18px;padding:20px}
+.expense-bookkeeping>.panel-heading{align-items:flex-start}
+.expense-bookkeeping>.panel-heading h2{margin:0;color:#29352b;font-family:Georgia,serif;font-size:21px;font-weight:500}
+.expense-entry-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px;align-items:start}
+.expense-form{display:grid;gap:11px;padding:16px;border:1px solid #e8ebe4;background:#fbfcfa}
+.expense-form h3,.expense-list-heading h3{margin:0;color:#344034;font-family:Georgia,serif;font-size:17px;font-weight:500}
+.expense-form label,.expense-payment-form label{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700}
+.expense-form input,.expense-form select,.expense-payment-form input,.expense-payment-form select{width:100%;min-width:0;min-height:36px;padding:8px 10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.expense-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.expense-form .expense-checkbox{display:flex;align-items:center;gap:8px}
+.expense-form .expense-checkbox input{width:auto;min-height:0}
+.expense-form .action-button{justify-self:start;min-height:37px}
+.expense-list-heading{margin-top:4px}
+.expense-table{min-width:950px}
+.expense-table td small{display:block;margin-top:3px;color:#879083;font-size:9px}
+.expense-payment-form{display:grid;grid-template-columns:minmax(140px,1.4fr) minmax(110px,.8fr) minmax(130px,.8fr) minmax(120px,.8fr) auto;align-items:end;gap:9px;padding:12px;border:1px solid #e8ebe4;background:#fbfcfa}
+.expense-payment-form>div{display:grid;gap:4px;align-self:center}
+.expense-payment-form>div strong{color:#394638;font-size:11px}
+.expense-payment-form>div span,.expense-payment-history{color:#7a8376;font-size:9px}
+.expense-payment-form .quiet-button{min-height:36px;white-space:nowrap}
+@media(max-width:900px){.expense-entry-grid{grid-template-columns:1fr}.expense-payment-form{grid-template-columns:repeat(2,minmax(0,1fr))}.expense-payment-form>div{grid-column:1/-1}}
+@media(max-width:600px){.expense-bookkeeping{padding:14px}.expense-form{padding:12px}.expense-form-row{grid-template-columns:1fr}.expense-payment-form{grid-template-columns:1fr}.expense-payment-form>div{grid-column:auto}.expense-payment-form .quiet-button{width:100%}}
