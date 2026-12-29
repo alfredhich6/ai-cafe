@@ -59,3 +59,10 @@ All six product areas have implementation work merged. Next, verify GitHub Pages
 - The staff Orders workspace loads the staff table list and resolves each dine-in order's `tableId` to its table label.
 - Order cards display the table label; if a dine-in order has no assignment, the card explicitly says so. Table labels are included in order search.
 - CI initially exposed a stale structural test assertion for the previous `OrderList` signature; the test now asserts the new table-label behavior.
+
+
+## Order payment recording (in progress)
+- Staff Orders cards show whether each order is unpaid or paid, allow Staff/Managers to record cash, external card-terminal, or other payment collection, and show the recorded amount/method/time.
+- The customer order receipt reflects whether payment has been recorded and explains that payment is collected by café staff.
+- The frontend uses the protected `PATCH /api/v1/staff/orders/{publicId}/payment` endpoint with CSRF and refreshes the live order queue after recording.
+- This is payment bookkeeping only; no card details are collected and no payment gateway is connected.
