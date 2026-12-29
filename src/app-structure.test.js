@@ -46,7 +46,8 @@ test('connects staff order, kitchen, menu, team, and service views to documented
   assert.match(app, /apiRequest\('\/staff\/menu\/categories'/);
   assert.match(app, /apiRequest\('\/staff\/menu\/items'/);
   assert.match(app, /apiRequest\('\/staff\/users'/);
-  assert.match(app, /apiRequest\('\/system\/status'/);
+  assert.match(app, /apiRequest\('\/system\/profile'/);
+  assert.match(app, /apiRequest\('\/staff\/settings'/);
   assert.match(app, /apiRequest\('\/staff\/dashboard'/);
 });
 
@@ -60,6 +61,12 @@ test('uses session credentials and server-issued CSRF tokens for staff writes', 
 test('requires a protected staff endpoint before showing overview, settings, or tables', () => {
   assert.match(app, /section === 'overview'\) load = apiRequest\('\/staff\/dashboard', options\)/);
   assert.match(app, /section === 'settings'\) load = Promise\.all\(/);
+  assert.match(app, /apiRequest\('\/staff\/settings', options\)/);
+  assert.match(app, /apiRequest\('\/staff\/settings', \{/);
+  assert.match(app, /method: 'PUT', credentials: 'include'/);
+  assert.match(app, /function CafeSettings\(/);
+  assert.match(app, /Public café profile/);
+  assert.match(app, /These details appear on the customer-facing café site/);
   assert.match(app, /section === 'tables'\) load = Promise\.all\(\[apiRequest\('\/staff\/tables', options\), apiRequest\('\/staff\/orders', options\)\]\)/);
   assert.match(app, /if \(!configured\) \{/);
 });
