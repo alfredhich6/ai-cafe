@@ -216,7 +216,7 @@ function StaffLogin({ onLogin, busy, error }) {
     <label>Password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required /></label>
     {error && <p className="inline-error" role="alert">{error}</p>}
     <button className="action-button" type="submit" disabled={busy || !username || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
-    <p className="login-note">Access is checked by the café server. Your role is never assigned by this page.</p>
+    <p className="login-note">Access is checked by the café server. A Manager can authorize this workstation so it reopens without repeated sign-in. Your role is never assigned by this page.</p>
   </form>;
 }
 
