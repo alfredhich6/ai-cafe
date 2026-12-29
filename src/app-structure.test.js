@@ -254,3 +254,19 @@ test('Team account creation validates credentials and retains protected role and
   assert.match(styles, /\.team-account-summary/);
   assert.match(styles, /\.team-toolbar/);
 });
+
+
+test('supports Manager-authorized trusted workstations and silent terminal access', () => {
+  assert.match(app, /section === 'team' load = Promise\\.all\\(\\[/);
+  assert.match(app, /apiRequest\\('\\/staff\\/terminals', options\\)/);
+  assert.match(app, /function TrustedTerminalManagement/);
+  assert.match(app, /apiRequest\\('\\/staff\\/terminals', \\{/);
+  assert.match(app, /apiRequest\\('\\/staff\\/terminals\\/current'/);
+  assert.match(app, /apiRequest\\('\\/staff\\/terminals\\/' \\+ encodeURIComponent\\(terminalId\\)/);
+  assert.match(app, /apiRequest\\('\\/staff\\/terminals\\/logout'/);
+  assert.match(app, /apiRootRequest\\('\\/logout'/);
+  assert.match(app, /HttpOnly cookie/);
+  assert.match(app, /End staff session/);
+  assert.match(app, /onTerminalEnrolled=\\{handleTerminalEnrolled\\}/);
+  assert.doesNotMatch(app, /localStorage[^\\n]*terminal/i);
+});
