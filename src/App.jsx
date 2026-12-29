@@ -39,8 +39,10 @@ function PublicSite({ onStaff }) {
   const [customerName, setCustomerName] = useState('');
   const [orderType, setOrderType] = useState('TAKEAWAY');
   const [checkout, setCheckout] = useState({ busy: false, error: '' });
-  const [receipt, setReceipt] = useState(null);
+  const [receipt, setReceipt] = useState(() => { try { const id = window.localStorage.getItem('aicafe-active-order'); return id ? { id } : null; } catch { return null; } });
   const [receiptBusy, setReceiptBusy] = useState(false);
+  const [tables, setTables] = useState([]);
+  const [tableId, setTableId] = useState('');
   useEffect(() => {
     const controller = new AbortController();
     if (!isApiConfigured()) {
@@ -63,11 +65,26 @@ function PublicSite({ onStaff }) {
   useEffect(() => {
     if (!isApiConfigured()) return undefined;
     const controller = new AbortController();
+    apiRequest('/tables/available', { signal: controller.signal }).then(result => setTables(Array.isArray(result) ? result : [])).catch(() => { if (!controller.signal.aborted) setTables([]); });
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    if (!isApiConfigured()) return undefined;
+    const controller = new AbortController();
     apiRequest('/system/profile', { signal: controller.signal })
       .then(setProfile)
       .catch(() => { if (!controller.signal.aborted) setProfile(null); });
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    if (!receipt?.id) return undefined;
+    let active = true;
+    const refreshOrder = async () => { try { const updated = await apiRequest('/orders/' + encodeURIComponent(receipt.id)); if (active) setReceipt(updated); } catch { /* retain last known status */ } };
+    refreshOrder();
+    if (receipt.status === 'COMPLETED' || receipt.status === 'CANCELLED') return () => { active = false; };
+    const timer = window.setInterval(refreshOrder, 10000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [receipt?.id, receipt?.status]);
   const grouped = useMemo(() => menu.categories.map(category => ({
     ...category,
     items: menu.items.filter(item => item.categoryId === category.id),
@@ -89,7 +106,7 @@ function PublicSite({ onStaff }) {
   }
   async function placeOrder(event) {
     event.preventDefault();
-    if (!cart.length || checkout.busy) return;
+    if (!cart.length || checkout.busy || (orderType === 'DINE_IN' && !tableId)) return;
     setCheckout({ busy: true, error: '' });
     try {
       const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
@@ -99,11 +116,14 @@ function PublicSite({ onStaff }) {
         body: JSON.stringify({
           orderType,
           customerName: customerName.trim() || null,
+          tableId: orderType === 'DINE_IN' ? tableId : null,
           items: cart.map(line => ({ menuItemId: line.menuItemId, quantity: line.quantity })),
         }),
       });
       setReceipt(order);
+      try { window.localStorage.setItem('aicafe-active-order', order.id); } catch { /* in-page tracking remains active */ }
       setCart([]);
+      setTableId('');
       setCustomerName('');
       setCheckout({ busy: false, error: '' });
     } catch (error) {
@@ -138,17 +158,18 @@ function PublicSite({ onStaff }) {
       </section>
       <section className="menu-section" id="menu" aria-labelledby="menu-title">
         <div className="section-intro"><div><p className="eyebrow">FRESH FROM THE COUNTER</p><h2 id="menu-title">Today’s menu<span>.</span></h2></div><p className="section-aside">Made with care. Served with a smile.</p></div>
+        {profile?.allowCustomerOrders === false && <p className="customer-order-disabled" role="status">Online ordering is temporarily turned off. Please ask a member of staff to place your order.</p>}
         {menu.loading ? <div className="menu-state" role="status"><p className="eyebrow">THE MENU</p><h2>Loading today’s menu…</h2></div>
           : menu.error ? <div className="menu-state" role="alert"><p className="eyebrow">MENU UNAVAILABLE</p><h2>We can’t reach the live menu right now.</h2><p className="menu-state-copy">{messageFor(menu.error)}</p></div>
           : menu.items.length === 0 ? <div className="menu-state"><div className="menu-state-icon" aria-hidden="true">✳</div><p className="eyebrow">THE MENU</p><h2>Our menu is being prepared.</h2><p className="menu-state-copy">There are no published menu items yet. Please check back soon.</p></div>
-          : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><div className="menu-item-purchase"><strong>{money(item.price)}</strong><button className="add-to-order" onClick={() => addToCart(item)}>Add</button></div></article>)}</section>)}</div>}
+          : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><div className="menu-item-purchase"><strong>{money(item.price)}</strong><button className="add-to-order" disabled={profile?.allowCustomerOrders === false} onClick={() => addToCart(item)}>Add</button></div></article>)}</section>)}</div>}
         {(cart.length > 0 || receipt) && <section className="customer-order-panel" aria-label="Your order">
-          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || receipt.status}</p><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => setReceipt(null)}>Start another order</button></div>
+          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
             : <form className="checkout-form" onSubmit={placeOrder}><div className="checkout-heading"><div><p className="eyebrow">YOUR ORDER</p><h2>Ready when you are.</h2></div><span>{cart.reduce((sum, line) => sum + line.quantity, 0)} items</span></div>
               {cart.map(line => <div className="cart-line" key={line.menuItemId}><div><strong>{line.name}</strong><small>{money(line.price)} each</small></div><div className="quantity-control"><button type="button" aria-label={'Remove one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={'Add one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity + 1)}>+</button></div><strong>{money(Number(line.price) * line.quantity)}</strong></div>)}
-              <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => setOrderType(event.target.value)}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label></div>
+              <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => { setOrderType(event.target.value); setTableId(''); }}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label>{orderType === 'DINE_IN' && <label className="checkout-table-field">Choose your table<select required value={tableId} onChange={event => setTableId(event.target.value)}><option value="">Select an available table…</option>{tables.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats</option>)}</select>{!tables.length && <small>No tables are currently available. Please ask a member of staff.</small>}</label>}</div>
               <div className="checkout-total"><span>Order total</span><strong>{money(cart.reduce((sum, line) => sum + Number(line.price) * line.quantity, 0))}</strong></div>
-              {checkout.error && <p className="inline-error" role="alert">{checkout.error}</p>}<button className="action-button" type="submit" disabled={checkout.busy || !cart.length}>{checkout.busy ? 'Placing order…' : 'Place order'}</button>
+              {checkout.error && <p className="inline-error" role="alert">{checkout.error}</p>}<button className="action-button" type="submit" disabled={checkout.busy || !cart.length || profile?.allowCustomerOrders === false || (orderType === 'DINE_IN' && (!tableId || !tables.length))}>{checkout.busy ? 'Placing order…' : 'Place order'}</button>
             </form>}
         </section>}
       </section>
@@ -598,7 +619,7 @@ function TeamManagement({ users, onRefresh, loading = false, refreshError = null
 
 
 function CafeSettings({ profile, onSave, loading = false, refreshError = null }) {
-  const [form, setForm] = useState({ displayName: '', tagline: '', contactEmail: '', contactPhone: '', address: '' });
+  const [form, setForm] = useState({ displayName: '', tagline: '', contactEmail: '', contactPhone: '', address: '', allowCustomerOrders: true });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -610,6 +631,7 @@ function CafeSettings({ profile, onSave, loading = false, refreshError = null })
       contactEmail: profile.contactEmail || '',
       contactPhone: profile.contactPhone || '',
       address: profile.address || '',
+      allowCustomerOrders: profile.allowCustomerOrders !== false,
     });
   }, [profile]);
   function change(field, value) { setForm(current => ({ ...current, [field]: value })); }
@@ -638,6 +660,7 @@ function CafeSettings({ profile, onSave, loading = false, refreshError = null })
         <label>Contact phone<input type="tel" autoComplete="tel" value={form.contactPhone} onChange={event => change('contactPhone', event.target.value)} maxLength={40} placeholder="+49 …" /></label>
       </div>
       <label>Address<textarea value={form.address} onChange={event => change('address', event.target.value)} maxLength={300} rows={2} placeholder="Street, postcode and city" /></label>
+      <div className="customer-order-setting"><label><input type="checkbox" checked={form.allowCustomerOrders} onChange={event => change('allowCustomerOrders', event.target.checked)} /> Allow customers to submit orders online</label><p>When switched off, customers can still browse the menu, but only signed-in Staff and Managers can place orders. Staff ordering remains available.</p></div>
       <p className="login-note">Leaving contact fields blank hides them from the public site. These settings do not change existing orders, prices, or sales records.</p>
       {error && <p className="inline-error" role="alert">{error}</p>}
       {notice && <p className="notice-message" role="status">{notice}</p>}
