@@ -23,8 +23,9 @@ Build the café application in this product order. Each area should be backed by
    - Implemented in frontend PR #32 and backend PR #12: visual floor-plan board, active dine-in order assignment, automatic OCCUPIED state, and safe table release.
 
 5. **Team** — complete staff administration.
-   - Staff account creation, role changes, activation/deactivation, and backend-enforced safeguards are implemented.
-   - Add searchable staff directory, active/inactive and role filters, account summaries, and refresh-state feedback. The first frontend pass is on `feat/team-administration`; CI and review remain.
+   - Staff account creation, role changes, activation/deactivation, and backend-enforced safeguards.
+   - Implemented in frontend PR #33: searchable staff directory, active/inactive and role filters, account summaries, manual refresh, stale-data feedback, credential validation, and responsive layout.
+   - Staff identity/profile fields, password reset/change, audit history, and shift/time-clock workflows are not currently supported by the backend and should be treated as separate future requirements rather than simulated in the UI.
 
 6. **Settings** — real café configuration.
    - Replace the current service-status placeholder with persisted café settings and validated configuration workflows.
