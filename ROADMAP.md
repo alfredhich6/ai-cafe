@@ -216,5 +216,10 @@ The secure trusted-terminal prerequisite is implemented in both repositories. Re
 
 ## Accounting delivery status — 2026-12-29
 - Sequence item 1, payment-at-order-completion foundation, is implemented and merged in backend PR #18 and frontend PR #41. It records one full tender at completion; split/partial tender ledger remains future work.
-- Sequence item 2, daily sales and Manager closeout, is merged in backend PR #21 (CI passed). Frontend Finance UI is in progress on `feature/daily-sales-closeout` and will be merged only after its CI passes.
+- Sequence item 2, daily sales and Manager closeout, is implemented and merged: backend PRs #21 and #22, frontend PR #44; all required CI checks passed.
 - Initial closeout scope is one café-wide drawer per business date/time zone. Multi-till allocation, controlled reopen/late-arrival corrections, refunds, discounts, tax/tips, expenses, inventory, labor, COGS and profit remain later increments.
+
+
+## Daily sales closeout implementation merged
+- Backend PR #21 and accuracy correction PR #22 are merged; frontend PR #44 is merged. CI passed in both repositories.
+- Finance UI uses recorded sales/tenders only. Browser verification against the local SQLite database remains outstanding; no production deployment was performed.
