@@ -225,8 +225,10 @@ The secure trusted-terminal prerequisite is implemented in both repositories. Re
 - Finance UI uses recorded sales/tenders only. Browser verification against the local SQLite database remains outstanding; no production deployment was performed.
 
 
-## Finance overview and BI implementation handoff
-- Backend and frontend work is in progress on matching `feature/finance-bi-framework` branches.
-- Current BI foundation: 7/30/90-day or custom date ranges, previous equal-length period, KPI comparisons, daily sales and tender mix charts, order detail filters/pagination, and CSV export.
-- Current source limitations remain explicit: completed-order totals and full tender data only. Do not represent the current dashboard as a full P&L or profit report.
-- Follow-up work after this increment: sales category/item/channel analysis once order item and attribution data are exposed; refunds/discounts and tax/tip source records; richer exports and accessibility/browser verification.
+
+## Finance overview and BI framework — merged 2026-12-29
+- Backend PR #23 and frontend PR #45 are merged; backend CI #133 and frontend CI #126 passed.
+- Delivered: date presets/custom range, equal-length previous-period comparison, completed-sales/order/AOV/collected-tender/unpaid KPIs, daily sales and tender charts, source-order drill-down and filtered CSV export.
+- The reporting API is Manager-only, uses the selected IANA time zone for business dates, and caps date ranges at 366 days and detail rows at 5,000.
+- This is a verified sales/tender reporting foundation, not a complete P&L. Refunds, discounts, tax/tips, expenses, inventory, COGS, labor and profit must wait for their own source records and workflows.
+- Remaining verification: browser-test the merged Finance workspace against the local SQLite backend. Next planned accounting increments are sales/item/category analytics where data supports them, followed by refunds/discounts and tax/tip source records, then expenses and supplier bookkeeping.
