@@ -53,3 +53,8 @@
 
 ## Session handoff
 All six product areas have implementation work merged. Next, verify GitHub Pages deployment and the production backend/API integration, including Flyway V8. Back up the production database before applying pending migrations. Keep production changes cautious and do not claim live functionality until verified.
+
+
+## Staff order table labels (in progress)
+- Orders and Kitchen load the protected staff table list alongside the shared order queue.
+- Dine-in order cards display the assigned table label; takeaway and delivery cards remain unchanged.
