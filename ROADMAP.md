@@ -28,8 +28,9 @@ Build the café application in this product order. Each area should be backed by
    - Staff identity/profile fields, password reset/change, audit history, and shift/time-clock workflows are not currently supported by the backend and should be treated as separate future requirements rather than simulated in the UI.
 
 6. **Settings** — real café configuration.
-   - Replace the current service-status placeholder with persisted café settings and validated configuration workflows.
-   - Keep sensitive operational/security settings protected and server-authoritative.
+   - Implemented in frontend PR #34 and backend PR #13: persisted public café profile, Manager-only editor, public display name/tagline/contact details, server-side validation, and CSRF-protected updates.
+   - Currency, tax, payment, opening-hours, and order-acceptance settings are intentionally not included until their business rules and effects on orders/reporting are specified.
+   - Production migration/deployment and browser verification remain.
 
 ## Product-wide quality requirements
 
