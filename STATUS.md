@@ -44,7 +44,7 @@
 - Frontend PR #28 / Backend PR #9: Tables API integration and persistent table service workflow (merged; CI passed).
 - Frontend PRs #16–#27 and Backend PRs #1–#8: customer order flow, authentication/setup, menu/team administration, staff order lifecycle, and security foundations (merged; CI passed).
 
-## Customer and staff ordering enhancement (in review)
+## Customer and staff ordering enhancement (merged; frontend PR #35 and backend PR #15; CI passed)
 - Manager setting controls whether anonymous customers may submit orders; staff and Managers remain able to submit orders regardless of this setting.
 - Customer dine-in checkout now requests an available table, and the backend validates and assigns it at order creation.
 - Staff Orders workspace includes a counter-order form that submits to the same shared queue.
