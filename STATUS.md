@@ -127,11 +127,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Remaining verification: real-browser testing against the locally running SQLite backend. No production deployment. Multi-till allocation and audited reopen/adjustment remain future work.
 
 
-## Finance overview and BI framework — in progress
-- Backend branch: `feature/finance-bi-framework`; frontend branch: `feature/finance-bi-framework`.
-- Backend adds Manager-only `GET /staff/finance/overview` for inclusive date ranges and IANA time zones. It returns daily sales series (including zero-sales dates), aggregate completed sales/tender/unpaid totals, and order-level source rows.
-- Frontend adds 7/30/90-day and custom date ranges, equal-length previous-period comparison, KPI cards with documented formulas, daily gross-sales bars, tender-mix bars, selectable chart filters, searchable/filterable/sortable/paginated order detail, filtered CSV export and refresh/freshness labels.
-- CSV includes business date, order reference, completion timestamp, type, total, payment state, tender, collected and unpaid values, plus period, comparison, timezone, generation time and active filters.
-- Only completed orders and explicitly recorded full tenders are reported. Cancelled orders are excluded. No unsupported discounts, refunds, tax, tips, expenses, inventory, COGS, labor, margin or profit are calculated.
-- API rejects ranges above 366 days and results above 5,000 completed orders to avoid partial totals.
-- Backend integration tests and both repositories' CI are still required. No deployment.
+
+## Finance overview and BI framework — merged 2026-12-29
+- Backend PR #23 merged as `f0eb63a9a75753e47e8a52d8d150ffc56995b0a9`; Backend CI run #133 passed on commit `2b8aab9f786c2bd409bbe20ee21a3a1ccd5334b8`.
+- Frontend PR #45 merged as `249c9962a6e1523c378a0f07364f411d2e8ddc5a`; Frontend CI run #126 passed on commit `b7fba3dd08721297ff4383ee7347887c4aef8540`.
+- Manager Finance overview includes 7/30/90-day presets, custom inclusive date ranges, equal-length prior-period comparisons, KPI cards, daily gross-sales and recorded-tender charts, searchable/filterable/sortable/paginated source-order details, and filtered CSV export.
+- KPIs: gross completed sales, completed order count, average order value, collected tenders, cash collected and unpaid balance. Daily chart uses café-local business dates from the API.
+- CSV exports all filtered rows, not just the current page, and includes business date, order reference, completion timestamp, order type, total, payment status/method, collected amount and unpaid balance plus report period, comparison period, time zone, generation timestamp and filters.
+- Backend endpoint is Manager-only and read-only; date range max 366 days and completed-order detail max 5,000 rows. It rejects oversized reports rather than silently truncating.
+- Data is limited to completed orders and recorded full tenders. No unsupported refunds, discounts, tax, tips, expenses, inventory, COGS, labor, margin or profit are calculated.
+- Remaining verification: real-browser testing against the locally running SQLite backend. No production deployment. Follow-on BI needs source records for item/category/channel analysis and additional financial workflows.
