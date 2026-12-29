@@ -303,7 +303,7 @@ function OrderList({ orders, tables = [], onStatus, busyId, kitchen = false, onR
       return [order.id, order.customerName, order.orderType, tables.find(table => table.id === order.tableId)?.label, ...(order.items || []).map(item => item.name)]
         .filter(Boolean).join(' ').toLowerCase().includes(term);
     })
-    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)), [orders, filter, query]);
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)), [orders, filter, query, tables]);
   const counts = useMemo(() => orders.reduce((result, order) => {
     result[order.status] = (result[order.status] || 0) + 1;
     return result;
