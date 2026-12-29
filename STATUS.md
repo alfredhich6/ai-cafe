@@ -100,3 +100,9 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - After enrollment, the browser verifies the assigned identity and opens Orders. A valid HttpOnly terminal cookie silently reopens the staff workspace on later visits; invalid, expired, revoked or deactivated-account access falls back to sign-in.
 - End staff session revokes the current terminal credential and ends any remaining Spring session. No terminal credential is stored in localStorage or exposed to JavaScript.
 - Remaining task: test the full flow in a real browser against the locally running backend and SQLite database. GitHub Pages' existing push-to-main workflow was queued automatically by the merge; no manual production server deployment was performed.
+
+
+## Current accounting milestone — daily sales closeout
+- The next accounting roadmap item is daily sales and Manager closeout. Backend implementation is in progress on `feature/daily-sales-closeout`; it is not merged yet.
+- Planned first increment: local-business-date summary using a named time zone, recorded tender totals, unpaid balance, one café-wide cash session, opening float, counted cash, external terminal batch total, variance reason and immutable closeout snapshot.
+- Finance UI follows only after backend CI and API contract are verified. No expense, refund, tax, tip, inventory, labor, COGS or profit metrics will be shown without source records.
