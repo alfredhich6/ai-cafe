@@ -349,3 +349,21 @@ test('Finance sales intelligence uses historical category, item and channel anal
   assert.match(styles, /\.finance-sales-grid/);
   assert.match(styles, /\.finance-ranked-track/);
 });
+
+
+test('Manager Finance loads and records supplier bills and append-only expense payments', () => {
+  assert.ok(app.includes("apiRequest('/staff/finance/suppliers', options)"));
+  assert.ok(app.includes("apiRequest('/staff/finance/expenses', options)"));
+  assert.ok(app.includes('function ExpenseBookkeeping'));
+  assert.ok(app.includes("submit('/staff/finance/suppliers'"));
+  assert.ok(app.includes("submit('/staff/finance/expenses'"));
+  assert.ok(app.includes("'/staff/finance/expenses/' + encodeURIComponent(expense.id) + '/payments'"));
+  assert.ok(app.includes('Gross amount must equal net amount plus tax.'));
+  assert.ok(app.includes('Outstanding'));
+  assert.ok(app.includes('Payments are recorded as separate entries'));
+  assert.ok(app.includes('Recurring is a classification only'));
+  assert.ok(app.includes('not yet included in profit calculations'));
+  assert.match(styles, /\.expense-entry-grid/);
+  assert.match(styles, /\.expense-payment-form/);
+  assert.match(styles, /\.expense-table/);
+});
