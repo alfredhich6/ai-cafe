@@ -1012,23 +1012,3 @@ export default function App() {
   return section === 'public' ? <PublicSite onStaff={() => navigate('overview')} /> : <StaffWorkspace section={section} navigate={navigate} onPublic={() => navigate('public')} />;
 }
 
-.customer-order-disabled{margin:18px 0;padding:14px 16px;border:1px solid #e8d9c6;background:#fbf5eb;color:#765a37;font-size:12px;line-height:1.6}
-.add-to-order:disabled{opacity:.45;cursor:not-allowed}
-.checkout-table-field{grid-column:1/-1}
-.checkout-table-field small{color:#9a453b;font-weight:400}
-.customer-order-progress{display:grid;gap:5px;margin:17px 0;padding:14px 16px;background:#edf2eb;color:#355b45}
-.customer-order-progress strong{font-size:13px}.customer-order-progress span{font-size:11px;line-height:1.6}
-.customer-order-setting{margin:18px 0;padding:17px;border:1px solid #e4e9e1;background:#f8faf6}
-.customer-order-setting label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
-.customer-order-setting input{width:17px;height:17px}
-.customer-order-setting p{margin:8px 0 0 27px;color:#737b70;font-size:10px;line-height:1.65}
-.staff-order-entry{margin-bottom:18px;padding:0 20px 20px}
-.staff-order-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:17px 0}
-.staff-order-entry-grid label{display:grid;gap:6px;color:#535d53;font-size:10px;font-weight:600}
-.staff-order-entry-grid select,.staff-order-entry-grid input{width:100%;padding:10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#252c26;font:inherit}
-.staff-order-cart{display:grid;gap:8px;padding:12px 0;border-top:1px solid #edf0ea}
-.staff-order-cart>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:15px;font-size:11px}
-.staff-order-cart>div>div{display:flex;align-items:center;gap:9px}
-.staff-order-cart .quiet-button{padding:5px 9px}
-.staff-order-entry-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid #edf0ea;font-size:12px}
-@media(max-width:520px){.staff-order-entry-grid{grid-template-columns:1fr}.staff-order-entry-footer{align-items:flex-start;flex-direction:column}.checkout-table-field{grid-column:auto}}
