@@ -879,6 +879,7 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
   const summary = data?.summary;
   const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
   const [openingCash, setOpeningCash] = useState('0.00');
+  const [timeZoneDraft, setTimeZoneDraft] = useState(timeZone);
   const [countedCash, setCountedCash] = useState('');
   const [externalCardBatchTotal, setExternalCardBatchTotal] = useState('');
   const [varianceReason, setVarianceReason] = useState('');
@@ -888,6 +889,7 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
+    setTimeZoneDraft(timeZone);
     setOpeningCash('0.00');
     setCountedCash('');
     setExternalCardBatchTotal('');
@@ -959,7 +961,7 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
     <section className="data-panel finance-filter-panel">
       <div><p className="eyebrow">BUSINESS DAY</p><h2>Sales period</h2><p>Choose the café's business date. Day boundaries follow the selected time zone, including daylight-saving changes.</p></div>
       <label>Business date<input type="date" value={businessDate} onChange={event => onDateChange(event.target.value)} /></label>
-      <label>Business time zone (IANA)<input value={timeZone} onChange={event => onTimeZoneChange(event.target.value)} aria-label="Business time zone" placeholder="Europe/Berlin" /></label>
+      <label>Business time zone (IANA)<input value={timeZoneDraft} onChange={event => setTimeZoneDraft(event.target.value)} onBlur={() => { const next = timeZoneDraft.trim(); if (next && next !== timeZone) onTimeZoneChange(next); }} aria-label="Business time zone" placeholder="Europe/Berlin" /></label>
       <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh</button>
     </section>
 
