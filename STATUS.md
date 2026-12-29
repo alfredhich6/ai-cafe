@@ -73,3 +73,14 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - The same completion confirmation is used by Orders and Kitchen. Completed-but-unpaid orders remain clearly marked as outstanding; completion alone is not treated as proof of collection.
 - The initial increment records one full tender equal to the order total. Partial and split tenders are intentionally deferred to the append-only tender-ledger stage; no gateway or card credentials are involved.
 - Backend contract and integration tests are being updated in parallel. Merge only after both repositories' required CI checks pass.
+
+
+## Current session handoff — 2026-12-29
+
+- Payment-at-completion is merged in backend PR #18 and frontend PR #41. The Orders and Kitchen completion flow asks whether payment was received; paid completion records one full tender (cash, external card terminal, or other), while unpaid completion remains visibly outstanding.
+- CI for both payment-at-completion PR commits was verified successful.
+- The previous "Payment-at-completion implementation (in progress)" text above is historical and superseded.
+- Next cross-cutting work is trusted-terminal access for the staff workspace. The sign-in form remains until a secure backend terminal authorization contract is implemented and tested.
+- Backend design decision: Manager-authorized terminal assigned to an existing active STAFF or MANAGER account, revocable by a Manager. No public staff APIs, no browser-stored bearer secret, and no removal of CSRF or live account/role checks.
+- Backend design document merged in backend PR #19: `docs/STAFF_TERMINAL_TRUST.md`.
+- No production deployment or server changes are authorized by this work.

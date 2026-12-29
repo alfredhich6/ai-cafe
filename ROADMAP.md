@@ -198,3 +198,17 @@ Do not attempt to implement every accounting capability in one large change. Eac
 - Add API contract and browser end-to-end coverage for the real customer and staff workflows.
 - Verify database backup/restore, migrations, session secret rotation, and production deployment before production readiness.
 - Routine changes may be merged after required CI checks pass. Never merge failing or unverified checks.
+
+
+## Cross-cutting prerequisite: trusted staff terminal access
+
+Before expanding the Finance workspace, implement the secure terminal authorization design documented in the backend repository at `docs/STAFF_TERMINAL_TRUST.md`.
+
+- Goal: a café workstation reopens the staff workspace without asking for a username/password on every visit.
+- Proposed model: a Manager authorizes the terminal and assigns an existing active STAFF or MANAGER account. The server remains the authority for identity and permissions.
+- Requirements: opaque high-entropy HttpOnly cookie; only a one-way credential hash stored server-side; explicit expiry/rotation; Manager list/revoke controls; immediate invalidation on revocation, account deactivation, or disallowed role change; CSRF and exact-origin credentialed CORS retained.
+- Existing form login and initial loopback-only Manager setup must remain intentionally supported until the terminal flow is complete.
+- Backend authorization/filter precedence must ensure an old browser session cannot bypass terminal revocation.
+- Deliver backend persistence, APIs, security integration, and integration tests first; then the frontend Manager controls and silent workspace bootstrap.
+- Do not merge until anonymous access, role enforcement, account deactivation, immediate revocation, CSRF, CORS, SQLite migration, and existing login/setup regression tests pass.
+- Do not deploy to a production server without explicit approval.
