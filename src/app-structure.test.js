@@ -284,6 +284,7 @@ test('Manager Finance workspace reconciles only recorded sales and tenders', () 
   assert.ok(app.includes('activityAfterCloseout'));
   assert.ok(app.includes('onTimeZoneChange={setFinanceTimeZone}'));
   assert.ok(app.includes('Business time zone (IANA)'));
+  assert.ok(app.includes('onBlur={() => { const next = timeZoneDraft.trim();'));
   assert.ok(app.includes('External card-terminal batch total'));
   assert.ok(app.includes('Unpaid balance'));
   assert.ok(app.toLowerCase().includes('one café-wide cash session'));
