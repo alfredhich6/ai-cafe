@@ -887,9 +887,17 @@ function CafeSettings({ profile, onSave, loading = false, refreshError = null })
   </div>;
 }
 
-function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZoneChange, onRefresh, loading = false }) {
+function FinanceWorkspace({
+  data, businessDate, timeZone, fromDate, toDate, preset,
+  onDateChange, onFromDateChange, onToDateChange, onPresetChange,
+  onTimeZoneChange, onRefresh, loading = false,
+}) {
+  const overview = data?.overview;
+  const comparison = data?.comparison;
   const summary = data?.summary;
   const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
+  const daily = Array.isArray(overview?.daily) ? overview.daily : [];
+  const orderRows = Array.isArray(overview?.orders) ? overview.orders : [];
   const [openingCash, setOpeningCash] = useState('0.00');
   const [timeZoneDraft, setTimeZoneDraft] = useState(timeZone);
   const [countedCash, setCountedCash] = useState('');
@@ -899,6 +907,13 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [detailQuery, setDetailQuery] = useState('');
+  const [detailStatus, setDetailStatus] = useState('ALL');
+  const [selectedTender, setSelectedTender] = useState('ALL');
+  const [selectedDay, setSelectedDay] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
+  const [page, setPage] = useState(0);
+  const pageSize = 20;
 
   useEffect(() => {
     setTimeZoneDraft(timeZone);
@@ -910,6 +925,8 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
     setError('');
     setNotice('');
   }, [businessDate, timeZone, summary?.closeoutId]);
+
+  useEffect(() => { setPage(0); }, [detailQuery, detailStatus, selectedTender, selectedDay, sortBy]);
 
   async function send(path, payload) {
     setBusy(true);
@@ -938,9 +955,7 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
       setError('Enter a valid opening cash amount.');
       return;
     }
-    send('/staff/finance/closeouts/open', {
-      businessDate, timeZone, openingCash: amount,
-    });
+    send('/staff/finance/closeouts/open', { businessDate, timeZone, openingCash: amount });
   }
 
   function closeCloseout(event) {
@@ -957,37 +972,155 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
     });
   }
 
-  const metrics = [
-    ['Gross completed sales', summary?.grossSales, 'money'],
-    ['Completed orders', summary?.completedOrderCount, 'count'],
-    ['Cash recorded', summary?.cashCollected, 'money'],
-    ['External card recorded', summary?.cardCollected, 'money'],
-    ['Other tenders', summary?.otherCollected, 'money'],
-    ['Unpaid balance', summary?.unpaidBalance, 'money'],
-    ['Expected cash', summary?.expectedCash, 'money'],
-    ['Paid orders', summary?.paidOrderCount, 'count'],
-    ['Unpaid orders', summary?.unpaidOrderCount, 'count'],
+  const gross = Number(overview?.grossSales || 0);
+  const collected = Number(overview?.cashCollected || 0) + Number(overview?.cardCollected || 0) + Number(overview?.otherCollected || 0);
+  const previousGross = Number(comparison?.grossSales || 0);
+  const previousOrders = Number(comparison?.completedOrderCount || 0);
+  const averageOrder = overview?.completedOrderCount ? gross / overview.completedOrderCount : null;
+  const previousAverage = previousOrders ? previousGross / previousOrders : null;
+
+  function delta(current, previous, formatter = money) {
+    if (previous === 0) return current === 0 ? 'No change vs previous period' : 'New activity vs previous period';
+    const difference = current - previous;
+    const percent = (difference / previous) * 100;
+    return (difference > 0 ? '+' : '') + formatter(difference) + ' (' + (percent > 0 ? '+' : '') + percent.toFixed(1) + '%) vs previous period';
+  }
+
+  const kpis = [
+    { label: 'Gross completed sales', value: overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Includes paid and unpaid completed orders.' },
+    { label: 'Completed orders', value: overview?.completedOrderCount, comparison: delta(Number(overview?.completedOrderCount || 0), previousOrders, value => String(Math.round(value))), hint: 'Cancelled and unfinished orders excluded.' },
+    { label: 'Collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Cash + external card terminal + other.' },
+    { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders.' },
+    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Gross completed sales ÷ completed orders.' },
+    { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender only.' },
   ];
 
+  const tenderData = [
+    { key: 'CASH', label: 'Cash', value: Number(overview?.cashCollected || 0) },
+    { key: 'CARD', label: 'External card terminal', value: Number(overview?.cardCollected || 0) },
+    { key: 'OTHER', label: 'Other', value: Number(overview?.otherCollected || 0) },
+  ];
+  const tenderTotal = tenderData.reduce((sum, item) => sum + item.value, 0);
+  const maxDaily = Math.max(1, ...daily.map(item => Number(item.grossSales || 0)));
+
+  const filteredRows = orderRows.filter(row => {
+    const matchesText = !detailQuery.trim() || String(row.publicId).toLowerCase().includes(detailQuery.trim().toLowerCase()) || String(row.orderType).toLowerCase().includes(detailQuery.trim().toLowerCase());
+    const matchesStatus = detailStatus === 'ALL' || row.paymentStatus === detailStatus;
+    const matchesTender = selectedTender === 'ALL' || row.paymentMethod === selectedTender;
+    const matchesDay = !selectedDay || String(row.completedAt || '').slice(0, 10) === selectedDay;
+    return matchesText && matchesStatus && matchesTender && matchesDay;
+  }).sort((left, right) => sortBy === 'highest'
+    ? Number(right.total || 0) - Number(left.total || 0)
+    : new Date(right.completedAt) - new Date(left.completedAt));
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const visibleRows = filteredRows.slice(page * pageSize, (page + 1) * pageSize);
+  const filteredTotal = filteredRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
+  const filteredCollected = filteredRows.reduce((sum, row) => sum + Number(row.collectedAmount || 0), 0);
+  const filteredUnpaid = filteredRows.reduce((sum, row) => sum + Number(row.unpaidBalance || 0), 0);
+
+  function csvCell(value) {
+    let textValue = String(value ?? '');
+    if (/^[=+@-]/.test(textValue)) textValue = "'" + textValue;
+    return '"' + textValue.replace(/"/g, '""') + '"';
+  }
+
+  function exportCsv() {
+    const generatedAt = new Date().toISOString();
+    const lines = [
+      ['Report', 'AI Café Finance order detail'],
+      ['Period', fromDate + ' to ' + toDate],
+      ['Comparison period', data?.comparisonFrom + ' to ' + data?.comparisonTo],
+      ['Time zone', timeZone],
+      ['Generated at (UTC)', generatedAt],
+      ['Applied filters', 'search=' + detailQuery, 'paymentStatus=' + detailStatus, 'tender=' + selectedTender, 'businessDate=' + (selectedDay || 'all')],
+      [],
+      ['Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance'],
+      ...filteredRows.map(row => [row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance]),
+    ];
+    const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ai-cafe-finance-' + fromDate + '-to-' + toDate + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function choosePreset(days) {
+    onPresetChange(String(days));
+    onFromDateChange(shiftIsoDate(toDate, -(days - 1)));
+  }
+
   return <div className="finance-workspace">
-    <section className="data-panel finance-filter-panel">
-      <div><p className="eyebrow">BUSINESS DAY</p><h2>Sales period</h2><p>Choose the café's business date. Day boundaries follow the selected time zone, including daylight-saving changes.</p></div>
-      <label>Business date<input type="date" value={businessDate} onChange={event => onDateChange(event.target.value)} /></label>
+    <section className="data-panel finance-filter-panel finance-bi-filters">
+      <div><p className="eyebrow">MANAGER REPORTING</p><h2>Finance overview</h2><p>Reporting is based on completed order records and recorded tenders. Comparison uses the immediately preceding period of equal length.</p></div>
+      <div className="finance-range-presets" aria-label="Quick reporting periods">
+        {[['7','7 days'],['30','30 days'],['90','90 days']].map(([value,label]) => <button key={value} type="button" className={preset === value ? 'active' : ''} aria-pressed={preset === value} onClick={() => choosePreset(Number(value))}>{label}</button>)}
+      </div>
+      <label>From<input type="date" value={fromDate} max={toDate} onChange={event => { onPresetChange('CUSTOM'); onFromDateChange(event.target.value); }} /></label>
+      <label>To<input type="date" value={toDate} min={fromDate} onChange={event => { onPresetChange('CUSTOM'); onToDateChange(event.target.value); onDateChange(event.target.value); }} /></label>
       <label>Business time zone (IANA)<input value={timeZoneDraft} onChange={event => setTimeZoneDraft(event.target.value)} onBlur={() => { const next = timeZoneDraft.trim(); if (next && next !== timeZone) onTimeZoneChange(next); }} aria-label="Business time zone" placeholder="Europe/Berlin" /></label>
-      <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh</button>
+      <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh report</button>
+    </section>
+
+    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Generated {new Date().toLocaleString()}</span></p>}
+    {overview && <section className="finance-bi-kpis" aria-label="Finance key performance indicators">
+      {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : item.label === 'Completed orders' ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
+    </section>}
+
+    <div className="finance-bi-chart-grid">
+      <section className="data-panel finance-bi-panel">
+        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Gross completed sales by café business date.</p></div><span>{daily.length} days</span></div>
+        {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily gross completed sales chart. Select a day to filter order details.">
+          {daily.map((item, index) => {
+            const amount = Number(item.grossSales || 0);
+            const selected = selectedDay === item.businessDate;
+            return <button type="button" key={item.businessDate} className={'finance-day-bar' + (selected ? ' selected' : '')} title={item.businessDate + ': ' + money(amount) + ', ' + item.completedOrderCount + ' completed orders'} aria-pressed={selected} onClick={() => setSelectedDay(selected ? '' : item.businessDate)}>
+              <span className="finance-bar-value">{amount ? money(amount) : '—'}</span><span className="finance-bar-track"><span style={{ height: Math.max(amount > 0 ? 4 : 0, (amount / maxDaily) * 100) + '%' }} /></span><span className="finance-bar-label">{index === 0 || index === daily.length - 1 || index % Math.max(1, Math.ceil(daily.length / 7)) === 0 ? new Date(item.businessDate + 'T00:00:00Z').toLocaleDateString(undefined, { day: '2-digit', month: 'short', timeZone: 'UTC' }) : ''}</span>
+            </button>;
+          })}
+        </div> : <p className="panel-empty">No daily data is available for this period.</p>}
+        <p className="finance-footnote">Bars use the same gross-sales definition as the KPI cards. Select a bar to inspect its source orders.</p>
+      </section>
+
+      <section className="data-panel finance-bi-panel">
+        <div className="panel-heading"><div><h2>Tender mix</h2><p className="table-panel-subtitle">Money recorded as collected at order completion.</p></div><span>{money(tenderTotal)}</span></div>
+        <div className="finance-tender-chart">
+          {tenderData.map(item => <button key={item.key} type="button" className={'finance-tender-row' + (selectedTender === item.key ? ' selected' : '')} aria-pressed={selectedTender === item.key} onClick={() => setSelectedTender(selectedTender === item.key ? 'ALL' : item.key)}>
+            <span className="finance-tender-name">{item.label}</span><span className="finance-tender-track"><span style={{ width: (tenderTotal ? item.value / tenderTotal * 100 : 0) + '%' }} /></span><strong>{money(item.value)}</strong><small>{tenderTotal ? (item.value / tenderTotal * 100).toFixed(1) : '0.0'}%</small>
+          </button>)}
+        </div>
+        <p className="finance-footnote">Card means payment recorded as taken on an external terminal. This app does not process card payments.</p>
+      </section>
+    </div>
+
+    <section className="data-panel finance-bi-panel finance-bi-detail">
+      <div className="panel-heading"><div><h2>Completed order detail</h2><p className="table-panel-subtitle">Source rows behind the selected reporting period and charts.</p></div><button className="action-button" type="button" onClick={exportCsv} disabled={!filteredRows.length}>Export filtered CSV</button></div>
+      <div className="finance-detail-filters">
+        <label>Search reference or order type<input value={detailQuery} onChange={event => setDetailQuery(event.target.value)} placeholder="Search orders…" /></label>
+        <label>Payment state<select value={detailStatus} onChange={event => setDetailStatus(event.target.value)}><option value="ALL">All states</option><option value="PAID">Paid</option><option value="UNPAID">Unpaid</option></select></label>
+        <label>Sort by<select value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="newest">Newest first</option><option value="highest">Highest total</option></select></label>
+        {(selectedDay || selectedTender !== 'ALL' || detailStatus !== 'ALL' || detailQuery) && <button className="quiet-button" type="button" onClick={() => { setSelectedDay(''); setSelectedTender('ALL'); setDetailStatus('ALL'); setDetailQuery(''); }}>Clear filters</button>}
+      </div>
+      <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Gross {money(filteredTotal)}</span><span>Collected {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span></div>
+      {filteredRows.length ? <div className="finance-table-wrap"><table className="finance-table finance-order-table">
+        <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
+        <thead><tr><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
+        <tbody>{visibleRows.map(row => <tr key={row.publicId}>
+          <td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
+        </tr>)}</tbody>
+      </table></div> : <p className="panel-empty">No completed orders match these filters.</p>}
+      <div className="finance-pagination"><span>Page {Math.min(page + 1, pageCount)} of {pageCount}</span><div><button className="quiet-button" type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))}>Previous</button><button className="quiet-button" type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))}>Next</button></div></div>
+      <p className="finance-footnote">CSV export includes all matching rows (not only the visible page), report dates, comparison period, time zone, generation time and active filters. The API rejects ranges above 5,000 orders rather than returning partial financial totals.</p>
     </section>
 
     {summary?.activityAfterCloseout && <p className="finance-warning" role="alert"><strong>Late activity detected.</strong> New completed-order activity exists for this business date after the closeout was locked. The saved figures remain unchanged. Review the orders before relying on this closeout; a controlled correction workflow is not yet available.</p>}
 
-    <section className="finance-metric-grid" aria-label="Daily sales metrics">
-      {metrics.map(([label, value, format]) => <article className="finance-metric" key={label}>
-        <span>{label}</span><strong>{value == null ? '—' : format === 'count' ? value : money(value)}</strong>
-      </article>)}
-    </section>
-    <p className="finance-footnote">Amounts are shown as recorded. Currency configuration is a later Settings increment. Gross sales include unpaid completed orders; recorded tenders and unpaid balances are shown separately.</p>
-
     {summary?.closeoutStatus === 'NOT_OPEN' && <section className="data-panel finance-action-panel">
-      <div className="panel-heading"><div><h2>Open today's cash session</h2><p className="table-panel-subtitle">Record the opening cash float before reconciliation.</p></div><span>Not opened</span></div>
+      <div className="panel-heading"><div><h2>Open cash session for {businessDate}</h2><p className="table-panel-subtitle">Record the opening cash float before reconciliation.</p></div><span>Not opened</span></div>
       <form className="finance-closeout-form" onSubmit={openCloseout}>
         <label>Opening cash amount<input type="number" min="0" step="0.01" value={openingCash} onChange={event => setOpeningCash(event.target.value)} required /></label>
         <button className="action-button" type="submit" disabled={busy || loading}>{busy ? 'Opening…' : 'Open cash session'}</button>
@@ -995,7 +1128,7 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
     </section>}
 
     {summary?.closeoutStatus === 'OPEN' && <section className="data-panel finance-action-panel">
-      <div className="panel-heading"><div><h2>Close and reconcile</h2><p className="table-panel-subtitle">Compare the physical cash count and external terminal batch with recorded tenders.</p></div><span>Open session</span></div>
+      <div className="panel-heading"><div><h2>Close and reconcile {businessDate}</h2><p className="table-panel-subtitle">Compare the physical cash count and external terminal batch with recorded tenders.</p></div><span>Open session</span></div>
       <div className="finance-reconcile-facts"><span>Opening float <strong>{money(summary.openingCash)}</strong></span><span>Expected cash <strong>{money(summary.expectedCash)}</strong></span><span>Recorded card <strong>{money(summary.cardCollected)}</strong></span></div>
       <form className="finance-closeout-form finance-close-form" onSubmit={closeCloseout}>
         <label>Counted cash<input type="number" min="0" step="0.01" value={countedCash} onChange={event => setCountedCash(event.target.value)} required /></label>
@@ -1026,7 +1159,7 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZo
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
     </section>
-    <p className="finance-footnote">First release: one café-wide cash session per business date. Multiple tills, refunds, discounts, tax, tips, expenses, inventory, labor, COGS, profit, and audited reopening are not yet included.</p>
+    <p className="finance-footnote">Data scope: completed orders and recorded full tenders only. Discounts, refunds, tax, tips, expenses, inventory, labor, COGS, profit, budgets and forecasts are not available yet. First closeout release supports one café-wide cash session per business date; multiple tills and audited reopening remain future work.</p>
   </div>;
 }
 
