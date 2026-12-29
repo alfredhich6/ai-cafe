@@ -179,7 +179,7 @@ Deliver in independently testable increments, backend first where a new data con
 
 1. **Payment-at-completion foundation:** revise the current payment-recording UI so tender confirmation is part of the existing Complete order action, not a separate payment button/status workflow. Add explicit paid/unpaid confirmation, tender method, amount, partial/split tender support as agreed, receipt display, duplicate protection, and audit history. Preserve the existing order statuses. Do not merge a UI that implies completion automatically proves collection.
 2. **Daily sales and manager closeout:** sales summary, tender breakdown, cash drawer open/close, expected-vs-counted cash, external terminal totals, variances, and closeout report.
-3. **Finance overview and BI framework:** Manager-only filters, metric definitions, KPI cards, chart library patterns, drill-down tables, CSV export, comparison periods, and accessible loading/error states.
+3. **Finance overview and BI framework:** Manager-only filters, metric definitions, KPI cards, chart library patterns, drill-down tables, CSV export, comparison periods, and accessible loading/error states. Implementation in progress on `feature/finance-bi-framework`; current scope is completed-order sales, recorded tenders, unpaid balances, daily trends and source-order drill-down. Expense/profit dashboards remain blocked on source records.
 4. **Sales, discounts, refunds, and menu analytics:** daily/period sales, category/item/channel/daypart analysis, discounts, comps, cancellations, refunds, and exception reports.
 5. **Expense and supplier bookkeeping:** expense capture, receipts, supplier bills, approvals, due dates, and payable aging.
 6. **Inventory and recipe costing:** purchasing/stock movements, recipes, COGS, waste, theoretical-vs-actual usage, and contribution margin.
@@ -223,3 +223,10 @@ The secure trusted-terminal prerequisite is implemented in both repositories. Re
 ## Daily sales closeout implementation merged
 - Backend PR #21 and accuracy correction PR #22 are merged; frontend PR #44 is merged. CI passed in both repositories.
 - Finance UI uses recorded sales/tenders only. Browser verification against the local SQLite database remains outstanding; no production deployment was performed.
+
+
+## Finance overview and BI implementation handoff
+- Backend and frontend work is in progress on matching `feature/finance-bi-framework` branches.
+- Current BI foundation: 7/30/90-day or custom date ranges, previous equal-length period, KPI comparisons, daily sales and tender mix charts, order detail filters/pagination, and CSV export.
+- Current source limitations remain explicit: completed-order totals and full tender data only. Do not represent the current dashboard as a full P&L or profit report.
+- Follow-up work after this increment: sales category/item/channel analysis once order item and attribution data are exposed; refunds/discounts and tax/tip source records; richer exports and accessibility/browser verification.

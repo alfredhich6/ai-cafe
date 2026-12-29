@@ -125,3 +125,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Manager Finance workspace supports daily sales, recorded tenders, unpaid balances, editable business date/time zone, opening float, cash count, external card batch, variance reason and locked closeout history.
 - Late same-day activity after a closeout is flagged while the original snapshot remains locked.
 - Remaining verification: real-browser testing against the locally running SQLite backend. No production deployment. Multi-till allocation and audited reopen/adjustment remain future work.
+
+
+## Finance overview and BI framework — in progress
+- Backend branch: `feature/finance-bi-framework`; frontend branch: `feature/finance-bi-framework`.
+- Backend adds Manager-only `GET /staff/finance/overview` for inclusive date ranges and IANA time zones. It returns daily sales series (including zero-sales dates), aggregate completed sales/tender/unpaid totals, and order-level source rows.
+- Frontend adds 7/30/90-day and custom date ranges, equal-length previous-period comparison, KPI cards with documented formulas, daily gross-sales bars, tender-mix bars, selectable chart filters, searchable/filterable/sortable/paginated order detail, filtered CSV export and refresh/freshness labels.
+- CSV includes business date, order reference, completion timestamp, type, total, payment state, tender, collected and unpaid values, plus period, comparison, timezone, generation time and active filters.
+- Only completed orders and explicitly recorded full tenders are reported. Cancelled orders are excluded. No unsupported discounts, refunds, tax, tips, expenses, inventory, COGS, labor, margin or profit are calculated.
+- API rejects ranges above 366 days and results above 5,000 completed orders to avoid partial totals.
+- Backend integration tests and both repositories' CI are still required. No deployment.
