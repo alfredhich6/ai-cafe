@@ -206,7 +206,7 @@ function StaffOrderEntry({ onCreated }) {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      apiRequest('/staff/menu/items', { credentials: 'include', signal: controller.signal }),
+      apiRequest('/menu/items', { credentials: 'include', signal: controller.signal }),
       apiRequest('/staff/tables', { credentials: 'include', signal: controller.signal }),
     ]).then(([items, tableList]) => {
       if (!controller.signal.aborted) {
