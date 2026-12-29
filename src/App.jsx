@@ -37,6 +37,18 @@ function localBusinessDate(timeZone) {
   return part('year') + '-' + part('month') + '-' + part('day');
 }
 
+function shiftIsoDate(value, days) {
+  const date = new Date(value + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function inclusiveIsoDays(fromDate, toDate) {
+  const start = new Date(fromDate + 'T00:00:00Z');
+  const end = new Date(toDate + 'T00:00:00Z');
+  return Math.round((end - start) / 86400000) + 1;
+}
+
 function ConnectionPill({ configured, online = false }) {
   const label = !configured ? 'Service not connected' : online ? 'API online' : 'API address set';
   return <span className={`status-pill ${online ? 'status-configured' : 'status-offline'}`}><i aria-hidden="true" />{label}</span>;
@@ -1027,6 +1039,9 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [staffIdentity, setStaffIdentity] = useState(null);
   const [financeTimeZone, setFinanceTimeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const [financeDate, setFinanceDate] = useState(() => localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'));
+  const [financeFromDate, setFinanceFromDate] = useState(() => shiftIsoDate(localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'), -29));
+  const [financeToDate, setFinanceToDate] = useState(() => localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'));
+  const [financePreset, setFinancePreset] = useState('30');
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [setupState, setSetupState] = useState({ loading: false, required: false, error: null });
@@ -1074,11 +1089,21 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     else if (section === 'tables') load = Promise.all([apiRequest('/staff/tables', options), apiRequest('/staff/orders', options)]).then(([tables, orders]) => ({ tables: Array.isArray(tables) ? tables : [], orders: Array.isArray(orders) ? orders : [] }));
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
     else if (section === 'finance') {
-      const query = new URLSearchParams({ businessDate: financeDate, timeZone: financeTimeZone });
+      const days = inclusiveIsoDays(financeFromDate, financeToDate);
+      const comparisonFrom = shiftIsoDate(financeFromDate, -days);
+      const comparisonTo = shiftIsoDate(financeFromDate, -1);
+      const currentQuery = new URLSearchParams({ fromDate: financeFromDate, toDate: financeToDate, timeZone: financeTimeZone });
+      const comparisonQuery = new URLSearchParams({ fromDate: comparisonFrom, toDate: comparisonTo, timeZone: financeTimeZone });
+      const dayQuery = new URLSearchParams({ businessDate: financeDate, timeZone: financeTimeZone });
       load = Promise.all([
-        apiRequest('/staff/finance/daily-summary?' + query.toString(), options),
+        apiRequest('/staff/finance/overview?' + currentQuery.toString(), options),
+        apiRequest('/staff/finance/overview?' + comparisonQuery.toString(), options),
+        apiRequest('/staff/finance/daily-summary?' + dayQuery.toString(), options),
         apiRequest('/staff/finance/closeouts', options),
-      ]).then(([summary, closeouts]) => ({ summary, closeouts: Array.isArray(closeouts) ? closeouts : [] }));
+      ]).then(([overview, comparison, summary, closeouts]) => ({
+        overview, comparison, summary, closeouts: Array.isArray(closeouts) ? closeouts : [],
+        comparisonFrom, comparisonTo,
+      }));
     }
     else if (section === 'settings') load = Promise.all([
       apiRequest('/staff/orders', options),
