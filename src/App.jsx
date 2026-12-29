@@ -1193,8 +1193,134 @@ function FinanceWorkspace({
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
     </section>
-    <p className="finance-footnote">Data scope: completed orders and recorded full tenders only. Discounts, refunds, tax, tips, expenses, inventory, labor, COGS, profit, budgets and forecasts are not available yet. First closeout release supports one café-wide cash session per business date; multiple tills and audited reopening remain future work.</p>
+    <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} onRefresh={onRefresh} loading={loading} />
+    <p className="finance-footnote">Sales and closeout figures are based on completed orders and recorded tenders. Expense records are entered separately and are not yet included in profit, COGS, tax reporting or formal accounts. Multiple tills and audited closeout reopening remain future work.</p>
   </div>;
+}
+
+
+function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading = false }) {
+  const [supplierForm, setSupplierForm] = useState({ name: '', contactName: '', email: '', phone: '' });
+  const [billForm, setBillForm] = useState({
+    supplierId: '', invoiceNumber: '', description: '', category: 'INGREDIENTS',
+    incurredDate: new Date().toISOString().slice(0, 10), dueDate: '',
+    currency: '', netAmount: '', taxAmount: '', grossAmount: '', recurring: false,
+  });
+  const [payments, setPayments] = useState({});
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function submit(path, payload, success) {
+    setBusy(path);
+    setError('');
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest(path, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice(success);
+      onRefresh();
+      return true;
+    } catch (requestError) {
+      setError(messageFor(requestError));
+      return false;
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function createSupplier(event) {
+    event.preventDefault();
+    const saved = await submit('/staff/finance/suppliers', supplierForm, 'Supplier saved.');
+    if (saved) setSupplierForm({ name: '', contactName: '', email: '', phone: '' });
+  }
+
+  async function createBill(event) {
+    event.preventDefault();
+    const net = Number(billForm.netAmount);
+    const tax = Number(billForm.taxAmount);
+    const gross = Number(billForm.grossAmount);
+    if (!Number.isFinite(net) || !Number.isFinite(tax) || !Number.isFinite(gross) || Math.round((net + tax) * 100) !== Math.round(gross * 100)) {
+      setError('Gross amount must equal net amount plus tax.');
+      return;
+    }
+    const saved = await submit('/staff/finance/expenses', {
+      ...billForm,
+      supplierId: billForm.supplierId || null,
+      dueDate: billForm.dueDate || null,
+      currency: billForm.currency.trim().toUpperCase(),
+      netAmount: net, taxAmount: tax, grossAmount: gross,
+    }, 'Expense bill recorded.');
+    if (saved) setBillForm(current => ({
+      ...current, invoiceNumber: '', description: '', netAmount: '', taxAmount: '', grossAmount: '', dueDate: '',
+    }));
+  }
+
+  async function recordPayment(expense) {
+    const form = payments[expense.id] || {};
+    const amount = Number(form.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError('Enter a valid payment amount.');
+      return;
+    }
+    const saved = await submit('/staff/finance/expenses/' + encodeURIComponent(expense.id) + '/payments', {
+      amount, method: form.method || 'BANK_TRANSFER',
+      reference: form.reference || null, note: form.note || null,
+    }, 'Expense payment recorded.');
+    if (saved) setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], amount: '', reference: '', note: '' } }));
+  }
+
+  const sortedExpenses = [...expenses].sort((a, b) => String(b.incurredDate).localeCompare(String(a.incurredDate)));
+  return <section className="data-panel expense-bookkeeping">
+    <div className="panel-heading"><div><p className="eyebrow">COST RECORDS</p><h2>Suppliers & expenses</h2><p className="table-panel-subtitle">Record supplier bills and actual payments. These records are not yet included in profit calculations.</p></div><span>{suppliers.length} suppliers · {expenses.length} bills</span></div>
+    <div className="expense-entry-grid">
+      <form className="expense-form" onSubmit={createSupplier}>
+        <h3>Add supplier</h3>
+        <label>Supplier name<input value={supplierForm.name} onChange={event => setSupplierForm(current => ({ ...current, name: event.target.value }))} maxLength={120} required /></label>
+        <label>Contact name<input value={supplierForm.contactName} onChange={event => setSupplierForm(current => ({ ...current, contactName: event.target.value }))} maxLength={100} /></label>
+        <label>Email<input type="email" value={supplierForm.email} onChange={event => setSupplierForm(current => ({ ...current, email: event.target.value }))} maxLength={254} /></label>
+        <label>Phone<input value={supplierForm.phone} onChange={event => setSupplierForm(current => ({ ...current, phone: event.target.value }))} maxLength={40} /></label>
+        <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !supplierForm.name.trim()}>{busy === '/staff/finance/suppliers' ? 'Saving…' : 'Save supplier'}</button>
+      </form>
+      <form className="expense-form" onSubmit={createBill}>
+        <h3>Record expense bill</h3>
+        <label>Supplier<select value={billForm.supplierId} onChange={event => setBillForm(current => ({ ...current, supplierId: event.target.value }))}><option value="">No supplier / direct expense</option>{suppliers.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Invoice number<input value={billForm.invoiceNumber} onChange={event => setBillForm(current => ({ ...current, invoiceNumber: event.target.value }))} maxLength={100} /></label>
+        <label>Description<input value={billForm.description} onChange={event => setBillForm(current => ({ ...current, description: event.target.value }))} maxLength={500} required /></label>
+        <label>Category<input value={billForm.category} onChange={event => setBillForm(current => ({ ...current, category: event.target.value.toUpperCase() }))} maxLength={60} required /></label>
+        <div className="expense-form-row"><label>Expense date<input type="date" value={billForm.incurredDate} onChange={event => setBillForm(current => ({ ...current, incurredDate: event.target.value }))} required /></label><label>Due date<input type="date" value={billForm.dueDate} onChange={event => setBillForm(current => ({ ...current, dueDate: event.target.value }))} /></label></div>
+        <label>Currency code (ISO 4217)<input value={billForm.currency} onChange={event => setBillForm(current => ({ ...current, currency: event.target.value.toUpperCase() }))} placeholder="e.g. EUR" minLength={3} maxLength={3} pattern="[A-Z]{3}" required /></label>
+        <div className="expense-form-row"><label>Net amount<input type="number" min="0" step="0.01" value={billForm.netAmount} onChange={event => setBillForm(current => ({ ...current, netAmount: event.target.value }))} required /></label><label>Tax amount<input type="number" min="0" step="0.01" value={billForm.taxAmount} onChange={event => setBillForm(current => ({ ...current, taxAmount: event.target.value }))} required /></label></div>
+        <label>Gross total<input type="number" min="0.01" step="0.01" value={billForm.grossAmount} onChange={event => setBillForm(current => ({ ...current, grossAmount: event.target.value }))} required /></label>
+        <label className="expense-checkbox"><input type="checkbox" checked={billForm.recurring} onChange={event => setBillForm(current => ({ ...current, recurring: event.target.checked }))} /> Recurring expense</label>
+        <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !billForm.description.trim() || !billForm.currency.trim()}>{busy === '/staff/finance/expenses' ? 'Saving…' : 'Record expense'}</button>
+      </form>
+    </div>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {notice && <p className="notice-message" role="status">{notice}</p>}
+    <div className="panel-heading expense-list-heading"><div><h3>Expense register</h3><p className="table-panel-subtitle">Payments are recorded as separate entries; balances remain separated by currency.</p></div></div>
+    {sortedExpenses.length ? <div className="finance-table-wrap"><table className="finance-table expense-table">
+      <thead><tr><th>Date / due</th><th>Supplier / invoice</th><th>Description</th><th>Category</th><th>Gross</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead>
+      <tbody>{sortedExpenses.map(expense => <tr key={expense.id}>
+        <td>{expense.incurredDate}<small>{expense.dueDate ? 'Due ' + expense.dueDate : 'No due date'}</small></td>
+        <td>{expense.supplierName || 'Direct expense'}<small>{expense.invoiceNumber || 'No invoice reference'}</small></td>
+        <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}</td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
+      </tr>)}</tbody>
+    </table></div> : <p className="panel-empty">No expense bills have been recorded yet.</p>}
+    {sortedExpenses.filter(expense => expense.status !== 'PAID').map(expense => <form className="expense-payment-form" key={expense.id} onSubmit={event => { event.preventDefault(); recordPayment(expense); }}>
+      <div><strong>{expense.supplierName || expense.description}</strong><span>Outstanding {money(expense.outstandingAmount)} {expense.currency}</span></div>
+      <label>Payment amount<input type="number" min="0.01" step="0.01" max={expense.outstandingAmount} value={payments[expense.id]?.amount || ''} onChange={event => setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], amount: event.target.value } }))} required /></label>
+      <label>Method<select value={payments[expense.id]?.method || 'BANK_TRANSFER'} onChange={event => setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], method: event.target.value } }))}><option value="BANK_TRANSFER">Bank transfer</option><option value="CASH">Cash</option><option value="CARD">Card</option><option value="OTHER">Other</option></select></label>
+      <label>Reference<input value={payments[expense.id]?.reference || ''} onChange={event => setPayments(current => ({ ...current, [expense.id]: { ...current[expense.id], reference: event.target.value } }))} maxLength={120} /></label>
+      <button className="quiet-button" type="submit" disabled={Boolean(busy) || loading}>{busy === '/staff/finance/expenses/' + expense.id + '/payments' ? 'Recording…' : 'Record payment'}</button>
+      {Array.isArray(expense.payments) && expense.payments.length > 0 && <span className="expense-payment-history">{expense.payments.length} payment entries recorded</span>}
+    </form>)}
+    {sortedExpenses.some(expense => expense.recurring) && <p className="finance-footnote">Recurring is a classification only; this version does not automatically generate future bills.</p>}
+  </section>;
 }
 
 function StaffWorkspace({ section, navigate, onPublic }) {
@@ -1268,8 +1394,13 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         apiRequest('/staff/finance/sales-analysis?' + currentQuery.toString(), options),
         apiRequest('/staff/finance/daily-summary?' + dayQuery.toString(), options),
         apiRequest('/staff/finance/closeouts', options),
-      ]).then(([overview, comparison, salesAnalysis, summary, closeouts]) => ({
-        overview, comparison, salesAnalysis, summary, closeouts: Array.isArray(closeouts) ? closeouts : [],
+        apiRequest('/staff/finance/suppliers', options),
+        apiRequest('/staff/finance/expenses', options),
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses]) => ({
+        overview, comparison, salesAnalysis, summary,
+        closeouts: Array.isArray(closeouts) ? closeouts : [],
+        suppliers: Array.isArray(suppliers) ? suppliers : [],
+        expenses: Array.isArray(expenses) ? expenses : [],
         comparisonFrom, comparisonTo,
       }));
     }
