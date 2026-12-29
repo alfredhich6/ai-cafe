@@ -202,7 +202,7 @@ Do not attempt to implement every accounting capability in one large change. Eac
 
 ## Cross-cutting prerequisite: trusted staff terminal access
 
-Before expanding the Finance workspace, implement the secure terminal authorization design documented in the backend repository at `docs/STAFF_TERMINAL_TRUST.md`.
+The secure trusted-terminal prerequisite is implemented in both repositories. Real-browser verification against the local SQLite backend remains outstanding; see STATUS.md.
 
 - Goal: a café workstation reopens the staff workspace without asking for a username/password on every visit.
 - Proposed model: a Manager authorizes the terminal and assigns an existing active STAFF or MANAGER account. The server remains the authority for identity and permissions.
@@ -212,3 +212,9 @@ Before expanding the Finance workspace, implement the secure terminal authorizat
 - Backend persistence, APIs, security integration, SQLite/PostgreSQL migrations, and integration tests are merged in backend PR #20 (CI passed). React Manager controls, terminal list/revocation UI, logout, and silent workspace bootstrap are merged in frontend PR #43 (CI passed).
 - Remaining verification: run the enrollment, silent reopen, role restriction, logout, account-deactivation, and revocation flows in a real browser against the locally running SQLite backend. Do not deploy to a production server without explicit approval.
 - Do not deploy to a production server without explicit approval.
+
+
+## Accounting delivery status — 2026-12-29
+- Sequence item 1, payment-at-order-completion foundation, is implemented and merged in backend PR #18 and frontend PR #41. It records one full tender at completion; split/partial tender ledger remains future work.
+- Sequence item 2, daily sales and Manager closeout, is now in backend implementation on `feature/daily-sales-closeout`. Frontend Finance UI is intentionally deferred until the API and CI are verified.
+- Initial closeout scope is one café-wide drawer per business date/time zone. Multi-till allocation, controlled reopen/late-arrival corrections, refunds, discounts, tax/tips, expenses, inventory, labor, COGS and profit remain later increments.
