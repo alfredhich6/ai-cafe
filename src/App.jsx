@@ -291,10 +291,9 @@ function StaffOrderEntry({ onCreated }) {
   </form>;
 }
 
-function OrderList({ orders, tables = [], onStatus, onPayment, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, onComplete, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
-  const [paymentMethods, setPaymentMethods] = useState({});
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
   const visible = useMemo(() => [...orders]
     .filter(order => filter === 'ALL' || (filter === 'ACTIVE' ? activeStatuses.includes(order.status) : order.status === filter))
@@ -333,18 +332,18 @@ function OrderList({ orders, tables = [], onStatus, onPayment, busyId, kitchen =
         {order.paymentStatus === 'PAID'
           ? <div className="order-payment-paid"><strong>Paid</strong><span>{order.paymentMethod || 'Payment recorded'} · {money(order.paidAmount ?? order.total)}{order.paidAt ? ` · ${new Date(order.paidAt).toLocaleString()}` : ''}</span></div>
           : order.status !== 'CANCELLED'
-            ? <><div className="order-payment-unpaid"><strong>Unpaid</strong><span>Record payment collected for this order</span></div><label>Method<select aria-label={`Payment method for order ${String(order.id).slice(0, 8)}`} value={paymentMethods[order.id] || 'CASH'} onChange={event => setPaymentMethods(current => ({ ...current, [order.id]: event.target.value }))} disabled={busyId === order.id}><option value="CASH">Cash</option><option value="CARD">Card terminal</option><option value="OTHER">Other</option></select></label><button className="quiet-button" disabled={busyId === order.id} onClick={() => onPayment(order.id, paymentMethods[order.id] || 'CASH')}>{busyId === order.id ? 'Recording…' : 'Record payment'}</button></>
+            ? <div className="order-payment-unpaid"><strong>Unpaid</strong><span>{order.status === 'COMPLETED' ? 'Outstanding balance — payment was not recorded at completion' : 'Payment is confirmed when the order is completed'}</span></div>
             : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
       </div>
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
-        {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
+        {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
     </article>)}</div> : <div className="workspace-empty"><div className="empty-mark">⌕</div><p className="eyebrow">{orders.length ? 'NO MATCHES' : 'LIVE ORDER QUEUE'}</p><h2>{orders.length ? 'No orders match these filters' : 'No orders yet'}</h2><p>{orders.length ? 'Try another search term or choose a different status.' : 'Customer orders will appear here as soon as they are submitted.'}</p>{orders.length > 0 && <button className="quiet-button" onClick={() => { setQuery(''); setFilter(kitchen ? 'ACTIVE' : 'ALL'); }}>Clear filters</button>}</div>}
   </div>;
 }
 
 
-function KitchenDisplay({ orders, onStatus, busyId, onRefresh, loading = false, refreshError = null }) {
+function KitchenDisplay({ orders, onStatus, onComplete, busyId, onRefresh, loading = false, refreshError = null }) {
   const stages = [
     { status: 'RECEIVED', title: 'New', hint: 'Needs attention', action: 'ACCEPTED', actionLabel: 'Accept ticket' },
     { status: 'ACCEPTED', title: 'Accepted', hint: 'Ready to start', action: 'PREPARING', actionLabel: 'Start preparation' },
@@ -398,7 +397,7 @@ function KitchenDisplay({ orders, onStatus, busyId, onRefresh, loading = false, 
                 <div className="kitchen-ticket-meta"><strong>{order.customerName || 'Guest order'}</strong><span>{itemCount} item{itemCount === 1 ? '' : 's'}</span></div>
                 <ul className="kitchen-ticket-items">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><strong>{item.quantity}×</strong><span>{item.name}</span></li>)}</ul>
                 <div className="kitchen-ticket-time"><span>{order.createdAt ? new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Time unavailable'}</span><strong>{elapsed}</strong></div>
-                <button className="action-button kitchen-ticket-action" disabled={busyId === order.id} onClick={() => onStatus(order.id, stage.action)}>{busyId === order.id ? 'Updating…' : stage.actionLabel}</button>
+                <button className="action-button kitchen-ticket-action" disabled={busyId === order.id} onClick={() => stage.action === 'COMPLETED' ? onComplete(order) : onStatus(order.id, stage.action)}>{busyId === order.id ? 'Updating…' : stage.action === 'COMPLETED' ? 'Complete order' : stage.actionLabel}</button>
               </article>;
             })}
             {!tickets.length && <div className="kitchen-lane-empty">No {stage.title.toLowerCase()} tickets</div>}
@@ -787,6 +786,11 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [setupState, setSetupState] = useState({ loading: false, required: false, error: null });
   const [setupBusy, setSetupBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [completionOrder, setCompletionOrder] = useState(null);
+  const [completionPaid, setCompletionPaid] = useState(false);
+  const [completionMethod, setCompletionMethod] = useState('CASH');
+  const [completionAmount, setCompletionAmount] = useState('');
+  const [completionError, setCompletionError] = useState('');
   const [eyebrow, title, description] = copy[section] || copy.overview;
 
   useEffect(() => {
@@ -927,7 +931,15 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     return updated;
   }
 
-  async function updateOrder(id, status) {
+  function openOrderCompletion(order) {
+    setCompletionOrder(order);
+    setCompletionPaid(order.paymentStatus === 'PAID');
+    setCompletionMethod('CASH');
+    setCompletionAmount(String(order.total ?? ''));
+    setCompletionError('');
+  }
+
+  async function updateOrder(id, status, payment = null) {
     setBusyId(id);
     setNotice('');
     try {
@@ -935,34 +947,41 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       await apiRequest(`/staff/orders/${encodeURIComponent(id)}/status`, {
         method: 'PATCH', credentials: 'include',
         headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, ...(payment ? { payment } : {}) }),
       });
-      setNotice(`Order updated to ${statusLabel[status] || status}.`);
+      setNotice(status === 'COMPLETED'
+        ? payment?.paid ? 'Order completed and payment recorded.' : 'Order completed. The unpaid balance remains outstanding.'
+        : `Order updated to ${statusLabel[status] || status}.`);
       setRefresh(value => value + 1);
+      return true;
     } catch (error) {
       setNotice(messageFor(error));
+      return false;
     } finally {
       setBusyId(null);
     }
   }
 
-  async function recordOrderPayment(id, method) {
-    setBusyId(id);
-    setNotice('');
-    try {
-      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
-      await apiRequest(`/staff/orders/${encodeURIComponent(id)}/payment`, {
-        method: 'PATCH', credentials: 'include',
-        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
-        body: JSON.stringify({ method }),
-      });
-      setNotice('Payment recorded successfully.');
-      setRefresh(value => value + 1);
-    } catch (error) {
-      setNotice(messageFor(error));
-    } finally {
-      setBusyId(null);
+  async function submitOrderCompletion(event) {
+    event.preventDefault();
+    if (!completionOrder) return;
+    const alreadyPaid = completionOrder.paymentStatus === 'PAID';
+    let payment = { paid: completionPaid };
+    if (completionPaid && !alreadyPaid) {
+      const received = Number(completionAmount);
+      const total = Number(completionOrder.total);
+      if (!Number.isFinite(received) || received <= 0) {
+        setCompletionError('Enter the amount actually received.');
+        return;
+      }
+      if (!Number.isFinite(total) || received.toFixed(2) !== total.toFixed(2)) {
+        setCompletionError('This first version records one full tender. The amount received must equal the order total; partial and split tenders are planned for the next payment-ledger increment.');
+        return;
+      }
+      payment = { paid: true, method: completionMethod, amount: received };
     }
+    const completed = await updateOrder(completionOrder.id, 'COMPLETED', payment);
+    if (completed) setCompletionOrder(null);
   }
 
   async function createTable(payload) {
@@ -1045,12 +1064,37 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onPayment={recordOrderPayment} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
-          : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
           : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : <CafeSettings profile={state.data} onSave={saveCafeProfile} loading={state.loading} refreshError={state.refreshError} />}
+        {completionOrder && <div className="order-completion-backdrop">
+          <form className="order-completion-dialog" role="dialog" aria-modal="true" aria-labelledby="order-completion-title" onSubmit={submitOrderCompletion}>
+            <p className="eyebrow">ORDER HANDOVER</p>
+            <h2 id="order-completion-title">Complete order #{String(completionOrder.id).slice(0, 8)}</h2>
+            <p className="order-completion-total">Order total <strong>{money(completionOrder.total)}</strong></p>
+            {completionOrder.paymentStatus === 'PAID'
+              ? <div className="order-payment-paid"><strong>Payment already recorded</strong><span>{completionOrder.paymentMethod || 'Tender recorded'} · {money(completionOrder.paidAmount ?? completionOrder.total)}</span></div>
+              : <fieldset className="order-completion-fieldset">
+                <legend>Has the café received the payment?</legend>
+                <label><input type="radio" name="completion-payment" checked={completionPaid} onChange={() => { setCompletionPaid(true); setCompletionError(''); }} /> Yes, payment received</label>
+                <label><input type="radio" name="completion-payment" checked={!completionPaid} onChange={() => { setCompletionPaid(false); setCompletionError(''); }} /> No, complete as unpaid</label>
+                {completionPaid && <div className="order-completion-tender">
+                  <label>Amount received<input type="number" min="0.01" step="0.01" max={completionOrder.total} value={completionAmount} onChange={event => setCompletionAmount(event.target.value)} required /></label>
+                  <label>Tender type<select value={completionMethod} onChange={event => setCompletionMethod(event.target.value)}><option value="CASH">Cash</option><option value="CARD">External card terminal</option><option value="OTHER">Other</option></select></label>
+                  <p>Card payments are taken on your external terminal. This app only records the tender; it never processes card details.</p>
+                  <p>Initial release: one full tender per order. Partial and split tenders will be added with the tender ledger.</p>
+                </div>}
+              </fieldset>}
+            {completionError && <p className="inline-error" role="alert">{completionError}</p>}
+            <div className="order-completion-actions">
+              <button type="button" className="quiet-button" disabled={busyId === completionOrder.id} onClick={() => setCompletionOrder(null)}>Cancel</button>
+              <button type="submit" className="action-button" disabled={busyId === completionOrder.id}>{busyId === completionOrder.id ? 'Completing…' : 'Complete order'}</button>
+            </div>
+          </form>
+        </div>}
         {notice && <p className="notice-message" role="status">{notice}</p>}
         <footer className="staff-footer"><span>AI CAFÉ OPERATIONS</span><span>Permissions are enforced by the café backend.</span></footer>
       </main>
