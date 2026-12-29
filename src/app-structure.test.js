@@ -194,13 +194,13 @@ test('renders a live operational overview with real order and table metrics', as
 
 
 test('Orders retain searchable live management while Kitchen has a dedicated ticket board', () => {
-  assert.match(app, /function OrderList\(\{ orders, onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null \}\)/);
+  assert.ok(app.includes('function OrderList({ orders, tables = [], onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null })'));
   assert.match(app, /Search orders/);
   assert.match(app, /Status<select value=\{filter\}/);
   assert.match(app, /orders-summary/);
   assert.match(app, /No orders match these filters/);
   assert.match(app, /Updated \$\{/);
-  assert.match(app, /function KitchenDisplay\(\{ orders, onStatus, busyId, onRefresh, loading = false, refreshError = null \}\)/);
+  assert.ok(app.includes('function KitchenDisplay({ orders, tables = [], onStatus, busyId, onRefresh, loading = false, refreshError = null })'));
   for (const stage of ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY']) assert.ok(app.includes(`status: '${stage}'`));
   assert.match(app, /kitchen-ticket-items/);
   assert.match(app, /kitchen-ticket-time/);
@@ -242,9 +242,10 @@ test('Team account creation validates credentials and retains protected role and
 });
 
 
+
 test('loads table labels alongside staff orders and displays assigned tables', () => {
-  assert.match(app, /apiRequest\\('\/staff\/orders', options\\), apiRequest\\('\/staff\/tables', options\\)/);
-  assert.match(app, /tableLabels\\.get\\(order\\.tableId\\)/);
-  assert.match(app, /order\\.orderType === 'DINE_IN' && order\\.tableId/);
-  assert.match(app, /tables=\\{orderTables\\}/);
+  assert.ok(app.includes("apiRequest('/staff/orders', options), apiRequest('/staff/tables', options)"));
+  assert.ok(app.includes('tableLabels.get(order.tableId)'));
+  assert.ok(app.includes("order.orderType === 'DINE_IN' && order.tableId"));
+  assert.ok(app.includes('tables={orderTables}'));
 });
