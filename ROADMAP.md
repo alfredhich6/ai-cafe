@@ -239,3 +239,13 @@ The secure trusted-terminal prerequisite is implemented in both repositories. Re
 - Category attribution is snapshotted at order placement. Existing historical order lines without a category snapshot remain unattributed; do not infer their old category from today's menu assignment.
 - Reports use order-time item name and unit-price snapshots, and completed order totals for channel sales.
 - Discounts/refunds/tax/tips and item cost/margin are not yet source-backed; keep them out of totals until their dedicated records and correction workflows are implemented.
+
+
+## Supplier and expense bookkeeping — first increment
+- [x] Manager-only supplier directory and expense-bill register API (backend PR #26).
+- [x] Separate append-only payment entries with partial-payment and outstanding-balance tracking.
+- [x] Decimal-safe gross = net + tax validation, due-date validation, overpayment rejection and optimistic locking.
+- [x] SQLite/PostgreSQL forward migrations and integration tests.
+- [ ] Manager Finance supplier and expense UI, including payment-history drill-down (frontend PR #47; CI verification pending).
+- [ ] Later: receipt/invoice attachments, supplier credits, purchase-order matching, currency-aware AP aging, expense analytics and journal posting. These require their own data model, permissions, audit and accounting rules.
+- **Not claimed yet:** profit/COGS, tax filings, formal accounts payable aging, or general-ledger statements. The current expense register is a source-record workflow only.
