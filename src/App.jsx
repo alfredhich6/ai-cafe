@@ -1007,7 +1007,7 @@ function FinanceWorkspace({
     const matchesText = !detailQuery.trim() || String(row.publicId).toLowerCase().includes(detailQuery.trim().toLowerCase()) || String(row.orderType).toLowerCase().includes(detailQuery.trim().toLowerCase());
     const matchesStatus = detailStatus === 'ALL' || row.paymentStatus === detailStatus;
     const matchesTender = selectedTender === 'ALL' || row.paymentMethod === selectedTender;
-    const matchesDay = !selectedDay || String(row.completedAt || '').slice(0, 10) === selectedDay;
+    const matchesDay = !selectedDay || row.businessDate === selectedDay;
     return matchesText && matchesStatus && matchesTender && matchesDay;
   }).sort((left, right) => sortBy === 'highest'
     ? Number(right.total || 0) - Number(left.total || 0)
@@ -1034,8 +1034,8 @@ function FinanceWorkspace({
       ['Generated at (UTC)', generatedAt],
       ['Applied filters', 'search=' + detailQuery, 'paymentStatus=' + detailStatus, 'tender=' + selectedTender, 'businessDate=' + (selectedDay || 'all')],
       [],
-      ['Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance'],
-      ...filteredRows.map(row => [row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance]),
+      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance'],
+      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance]),
     ];
     const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1108,9 +1108,9 @@ function FinanceWorkspace({
       <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Gross {money(filteredTotal)}</span><span>Collected {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span></div>
       {filteredRows.length ? <div className="finance-table-wrap"><table className="finance-table finance-order-table">
         <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
-        <thead><tr><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
+        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.publicId}>
-          <td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
+          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No completed orders match these filters.</p>}
       <div className="finance-pagination"><span>Page {Math.min(page + 1, pageCount)} of {pageCount}</span><div><button className="quiet-button" type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))}>Previous</button><button className="quiet-button" type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))}>Next</button></div></div>
