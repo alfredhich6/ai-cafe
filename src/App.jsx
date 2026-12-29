@@ -894,6 +894,12 @@ function FinanceWorkspace({
 }) {
   const overview = data?.overview;
   const comparison = data?.comparison;
+  const salesAnalysis = data?.salesAnalysis;
+  const categoryRows = Array.isArray(salesAnalysis?.categories) ? salesAnalysis.categories : [];
+  const itemRows = Array.isArray(salesAnalysis?.items) ? salesAnalysis.items : [];
+  const channelRows = Array.isArray(salesAnalysis?.channels) ? salesAnalysis.channels : [];
+  const maxCategoryGross = Math.max(1, ...categoryRows.map(row => Number(row.grossSales || 0)));
+  const maxItemGross = Math.max(1, ...itemRows.map(row => Number(row.grossSales || 0)));
   const summary = data?.summary;
   const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
   const daily = Array.isArray(overview?.daily) ? overview.daily : [];
@@ -1097,6 +1103,34 @@ function FinanceWorkspace({
       </section>
     </div>
 
+    <section className="data-panel finance-bi-panel finance-sales-analysis">
+      <div className="panel-heading"><div><h2>Sales and menu intelligence</h2><p className="table-panel-subtitle">Completed sales grouped by the category and item snapshots captured when each order was placed.</p></div><span>{salesAnalysis?.unitsSold ?? 0} units sold</span></div>
+      <div className="finance-sales-grid">
+        <section className="finance-ranked-panel" aria-labelledby="finance-category-title">
+          <div className="finance-subheading"><h3 id="finance-category-title">Sales by menu category</h3><span>{categoryRows.length} categories</span></div>
+          {categoryRows.length ? <div className="finance-ranked-list">{categoryRows.map(row => <div className="finance-ranked-row" key={row.categoryId || row.categoryName}>
+            <div className="finance-ranked-meta"><strong>{row.categoryName}</strong><span>{row.quantitySold} units · {row.orderCount} orders</span><b>{money(row.grossSales)}</b></div>
+            <div className="finance-ranked-track"><span style={{ width: (Number(row.grossSales || 0) / maxCategoryGross * 100) + '%' }} /></div>
+          </div>)}</div> : <p className="panel-empty">No completed order lines are recorded for this period.</p>}
+        </section>
+        <section className="finance-ranked-panel" aria-labelledby="finance-item-title">
+          <div className="finance-subheading"><h3 id="finance-item-title">Top menu items</h3><span>{itemRows.length} items</span></div>
+          {itemRows.length ? <div className="finance-ranked-list">{itemRows.slice(0, 10).map(row => <div className="finance-ranked-row" key={row.menuItemId + row.itemName}>
+            <div className="finance-ranked-meta"><strong>{row.itemName}</strong><span>{row.quantitySold} sold · {row.orderCount} orders</span><b>{money(row.grossSales)}</b></div>
+            <div className="finance-ranked-track"><span style={{ width: (Number(row.grossSales || 0) / maxItemGross * 100) + '%' }} /></div>
+          </div>)}</div> : <p className="panel-empty">No completed order lines are recorded for this period.</p>}
+        </section>
+      </div>
+      <div className="finance-channel-table">
+        <div className="finance-subheading"><h3>Sales by order channel</h3><span>{channelRows.length} channels</span></div>
+        {channelRows.length ? <div className="finance-table-wrap"><table className="finance-table">
+          <thead><tr><th>Order channel</th><th>Completed orders</th><th>Gross sales</th></tr></thead>
+          <tbody>{channelRows.map(row => <tr key={row.orderType}><td>{row.orderType.replaceAll('_', ' ')}</td><td>{row.orderCount}</td><td>{money(row.grossSales)}</td></tr>)}</tbody>
+        </table></div> : <p className="panel-empty">No channel data is available for this period.</p>}
+      </div>
+      <p className="finance-footnote">Historical category snapshots are stored on new order lines. Older orders without category snapshots are grouped as “Unattributed (legacy orders)”. Item revenue uses recorded quantity × order-time unit price; channel revenue uses completed order totals. Discounts, refunds and tax are not yet recorded in this report.</p>
+    </section>
+
     <section className="data-panel finance-bi-panel finance-bi-detail">
       <div className="panel-heading"><div><h2>Completed order detail</h2><p className="table-panel-subtitle">Source rows behind the selected reporting period and charts.</p></div><button className="action-button" type="button" onClick={exportCsv} disabled={!filteredRows.length}>Export filtered CSV</button></div>
       <div className="finance-detail-filters">
@@ -1231,10 +1265,11 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       load = Promise.all([
         apiRequest('/staff/finance/overview?' + currentQuery.toString(), options),
         apiRequest('/staff/finance/overview?' + comparisonQuery.toString(), options),
+        apiRequest('/staff/finance/sales-analysis?' + currentQuery.toString(), options),
         apiRequest('/staff/finance/daily-summary?' + dayQuery.toString(), options),
         apiRequest('/staff/finance/closeouts', options),
-      ]).then(([overview, comparison, summary, closeouts]) => ({
-        overview, comparison, summary, closeouts: Array.isArray(closeouts) ? closeouts : [],
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts]) => ({
+        overview, comparison, salesAnalysis, summary, closeouts: Array.isArray(closeouts) ? closeouts : [],
         comparisonFrom, comparisonTo,
       }));
     }
