@@ -193,27 +193,32 @@ test('renders a live operational overview with real order and table metrics', as
 });
 
 
-test('Orders retain searchable live management while Kitchen has a dedicated ticket board', () => {
-  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onPayment, busyId, kitchen = false, onRefresh, loading = false, refreshError = null \}\)/);
+test('Orders retain searchable management and capture payment inside Complete order', () => {
+  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onComplete, busyId/);
   assert.match(app, /Table \$\{tables\.find\(table => table\.id === order\.tableId\)\?\.label/);
   assert.match(app, /Table not assigned/);
   assert.match(app, /apiRequest\('\/staff\/tables'/);
-  assert.match(app, /<OrderList orders=\{orders\} tables=\{orderTables\} onStatus=\{updateOrder\} onPayment=\{recordOrderPayment\}/);
-  assert.match(app, /\/staff\/orders\/\$\{encodeURIComponent\(id\)\}\/payment/);
-  assert.match(app, /Record payment/);
+  assert.match(app, /<OrderList orders=\{orders\} tables=\{orderTables\} onStatus=\{updateOrder\} onComplete=\{openOrderCompletion\}/);
+  assert.doesNotMatch(app, /recordOrderPayment|Record payment|\/staff\/orders\/\$\{encodeURIComponent\(id\)\}\/payment/);
   assert.match(app, /paymentStatus === 'PAID'/);
-  assert.match(app, /Card terminal/);
-  assert.match(app, /Payment not yet recorded/);
+  assert.match(app, /External card terminal/);
+  assert.match(app, /Payment is confirmed when the order is completed/);
+  assert.match(app, /Outstanding balance/);
+  assert.match(app, /Has the café received the payment/);
+  assert.match(app, /Amount received/);
+  assert.match(app, /one full tender per order/);
+  assert.match(app, /JSON\.stringify\(\{ status, \.*payment/);
   assert.match(app, /Search orders/);
   assert.match(app, /Status<select value=\{filter\}/);
   assert.match(app, /orders-summary/);
   assert.match(app, /No orders match these filters/);
   assert.match(app, /Updated \$\{/);
-  assert.match(app, /function KitchenDisplay\(\{ orders, onStatus, busyId, onRefresh, loading = false, refreshError = null \}\)/);
+  assert.match(app, /function KitchenDisplay\(\{ orders, onStatus, onComplete, busyId/);
+  assert.match(app, /<KitchenDisplay orders=\{orders\} onStatus=\{updateOrder\} onComplete=\{openOrderCompletion\}/);
   for (const stage of ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY']) assert.ok(app.includes(`status: '${stage}'`));
   assert.match(app, /kitchen-ticket-items/);
   assert.match(app, /kitchen-ticket-time/);
-  assert.match(app, /Complete handover/);
+  assert.match(app, /Complete order/);
   assert.match(app, /15 \* 60000/);
   assert.match(app, /Could not refresh tickets/);
 });
