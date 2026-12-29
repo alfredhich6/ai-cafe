@@ -106,3 +106,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - The next accounting roadmap item is daily sales and Manager closeout. Backend implementation is in progress on `feature/daily-sales-closeout`; it is not merged yet.
 - Planned first increment: local-business-date summary using a named time zone, recorded tender totals, unpaid balance, one café-wide cash session, opening float, counted cash, external terminal batch total, variance reason and immutable closeout snapshot.
 - Finance UI follows only after backend CI and API contract are verified. No expense, refund, tax, tip, inventory, labor, COGS or profit metrics will be shown without source records.
+
+
+## Current frontend implementation — daily sales closeout
+- Branch: `feature/daily-sales-closeout`.
+- Adds a Manager-only Finance navigation item using the live role from `GET /staff/terminals/current`.
+- Finance UI loads the daily summary and recent closeouts from the backend API, with editable business date and IANA time zone (defaulting to the browser's local zone).
+- Displays only verified fields: completed sales/orders, recorded cash/card/other tenders, unpaid balance, expected cash, and closeout variances. It does not show profit, costs, refunds, tax, tips or expenses.
+- Manager can open the café-wide daily cash session and close/lock it with counted cash, external terminal batch total, variance reason and notes.
+- Late same-day activity warning is shown when a locked snapshot no longer matches current completed-order data.
+- Still required: frontend CI and browser testing against the merged backend API. No production deployment.

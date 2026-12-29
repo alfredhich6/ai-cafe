@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 
 const sections = [
-  ['overview', 'Overview', '⌂'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
+  ['overview', 'Overview', '⌂'], ['finance', 'Finance', '¤'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
   ['menu', 'Menu', '☷'], ['tables', 'Tables', '▦'], ['team', 'Team', '♙'], ['settings', 'Settings', '⚙'],
 ];
 const copy = {
   overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
+  finance: ['MANAGER FINANCE', 'Daily sales & closeout', 'Reconcile completed sales, recorded tenders and the café cash drawer.'],
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A live ticket board for the team preparing every order.'],
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
@@ -28,6 +29,14 @@ function messageFor(error) {
   if (error?.status === 403) return 'Your account does not have permission to access this area.';
   return error?.body?.detail || error?.message || 'The café service returned an unexpected response.';
 }
+function localBusinessDate(timeZone) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const part = type => parts.find(item => item.type === type)?.value || '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+}
+
 function ConnectionPill({ configured, online = false }) {
   const label = !configured ? 'Service not connected' : online ? 'API online' : 'API address set';
   return <span className={`status-pill ${online ? 'status-configured' : 'status-offline'}`}><i aria-hidden="true" />{label}</span>;
@@ -866,12 +875,158 @@ function CafeSettings({ profile, onSave, loading = false, refreshError = null })
   </div>;
 }
 
+function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onTimeZoneChange, onRefresh, loading = false }) {
+  const summary = data?.summary;
+  const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
+  const [openingCash, setOpeningCash] = useState('0.00');
+  const [timeZoneDraft, setTimeZoneDraft] = useState(timeZone);
+  const [countedCash, setCountedCash] = useState('');
+  const [externalCardBatchTotal, setExternalCardBatchTotal] = useState('');
+  const [varianceReason, setVarianceReason] = useState('');
+  const [notes, setNotes] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    setTimeZoneDraft(timeZone);
+    setOpeningCash('0.00');
+    setCountedCash('');
+    setExternalCardBatchTotal('');
+    setVarianceReason('');
+    setNotes('');
+    setError('');
+    setNotice('');
+  }, [businessDate, timeZone, summary?.closeoutId]);
+
+  async function send(path, payload) {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest(path, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('The closeout record was saved.');
+      onRefresh();
+    } catch (requestError) {
+      setError(messageFor(requestError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openCloseout(event) {
+    event.preventDefault();
+    const amount = Number(openingCash);
+    if (!Number.isFinite(amount) || amount < 0) {
+      setError('Enter a valid opening cash amount.');
+      return;
+    }
+    send('/staff/finance/closeouts/open', {
+      businessDate, timeZone, openingCash: amount,
+    });
+  }
+
+  function closeCloseout(event) {
+    event.preventDefault();
+    const cash = Number(countedCash);
+    const card = Number(externalCardBatchTotal);
+    if (!Number.isFinite(cash) || cash < 0 || !Number.isFinite(card) || card < 0) {
+      setError('Enter valid non-negative counted cash and external card-terminal totals.');
+      return;
+    }
+    send('/staff/finance/closeouts/' + encodeURIComponent(summary.closeoutId) + '/close', {
+      countedCash: cash, externalCardBatchTotal: card,
+      varianceReason: varianceReason.trim() || null, notes: notes.trim() || null,
+    });
+  }
+
+  const metrics = [
+    ['Gross completed sales', summary?.grossSales, 'money'],
+    ['Completed orders', summary?.completedOrderCount, 'count'],
+    ['Cash recorded', summary?.cashCollected, 'money'],
+    ['External card recorded', summary?.cardCollected, 'money'],
+    ['Other tenders', summary?.otherCollected, 'money'],
+    ['Unpaid balance', summary?.unpaidBalance, 'money'],
+    ['Expected cash', summary?.expectedCash, 'money'],
+    ['Paid orders', summary?.paidOrderCount, 'count'],
+    ['Unpaid orders', summary?.unpaidOrderCount, 'count'],
+  ];
+
+  return <div className="finance-workspace">
+    <section className="data-panel finance-filter-panel">
+      <div><p className="eyebrow">BUSINESS DAY</p><h2>Sales period</h2><p>Choose the café's business date. Day boundaries follow the selected time zone, including daylight-saving changes.</p></div>
+      <label>Business date<input type="date" value={businessDate} onChange={event => onDateChange(event.target.value)} /></label>
+      <label>Business time zone (IANA)<input value={timeZoneDraft} onChange={event => setTimeZoneDraft(event.target.value)} onBlur={() => { const next = timeZoneDraft.trim(); if (next && next !== timeZone) onTimeZoneChange(next); }} aria-label="Business time zone" placeholder="Europe/Berlin" /></label>
+      <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh</button>
+    </section>
+
+    {summary?.activityAfterCloseout && <p className="finance-warning" role="alert"><strong>Late activity detected.</strong> New completed-order activity exists for this business date after the closeout was locked. The saved figures remain unchanged. Review the orders before relying on this closeout; a controlled correction workflow is not yet available.</p>}
+
+    <section className="finance-metric-grid" aria-label="Daily sales metrics">
+      {metrics.map(([label, value, format]) => <article className="finance-metric" key={label}>
+        <span>{label}</span><strong>{value == null ? '—' : format === 'count' ? value : money(value)}</strong>
+      </article>)}
+    </section>
+    <p className="finance-footnote">Amounts are shown as recorded. Currency configuration is a later Settings increment. Gross sales include unpaid completed orders; recorded tenders and unpaid balances are shown separately.</p>
+
+    {summary?.closeoutStatus === 'NOT_OPEN' && <section className="data-panel finance-action-panel">
+      <div className="panel-heading"><div><h2>Open today's cash session</h2><p className="table-panel-subtitle">Record the opening cash float before reconciliation.</p></div><span>Not opened</span></div>
+      <form className="finance-closeout-form" onSubmit={openCloseout}>
+        <label>Opening cash amount<input type="number" min="0" step="0.01" value={openingCash} onChange={event => setOpeningCash(event.target.value)} required /></label>
+        <button className="action-button" type="submit" disabled={busy || loading}>{busy ? 'Opening…' : 'Open cash session'}</button>
+      </form>
+    </section>}
+
+    {summary?.closeoutStatus === 'OPEN' && <section className="data-panel finance-action-panel">
+      <div className="panel-heading"><div><h2>Close and reconcile</h2><p className="table-panel-subtitle">Compare the physical cash count and external terminal batch with recorded tenders.</p></div><span>Open session</span></div>
+      <div className="finance-reconcile-facts"><span>Opening float <strong>{money(summary.openingCash)}</strong></span><span>Expected cash <strong>{money(summary.expectedCash)}</strong></span><span>Recorded card <strong>{money(summary.cardCollected)}</strong></span></div>
+      <form className="finance-closeout-form finance-close-form" onSubmit={closeCloseout}>
+        <label>Counted cash<input type="number" min="0" step="0.01" value={countedCash} onChange={event => setCountedCash(event.target.value)} required /></label>
+        <label>External card-terminal batch total<input type="number" min="0" step="0.01" value={externalCardBatchTotal} onChange={event => setExternalCardBatchTotal(event.target.value)} required /></label>
+        <label className="finance-wide-field">Variance reason (required if totals do not match)<textarea rows="2" value={varianceReason} onChange={event => setVarianceReason(event.target.value)} maxLength={500} placeholder="Explain any cash or terminal difference." /></label>
+        <label className="finance-wide-field">Closeout notes<textarea rows="2" value={notes} onChange={event => setNotes(event.target.value)} maxLength={1000} placeholder="Optional notes for the Manager." /></label>
+        <button className="action-button" type="submit" disabled={busy || loading}>{busy ? 'Reconciling…' : 'Close and lock day'}</button>
+      </form>
+    </section>}
+
+    {summary?.closeoutStatus === 'CLOSED' && <section className="data-panel finance-action-panel">
+      <div className="panel-heading"><div><h2>Closeout locked</h2><p className="table-panel-subtitle">This snapshot cannot be edited or reopened in this release.</p></div><span>Closed {summary.closedAt ? new Date(summary.closedAt).toLocaleString() : ''}</span></div>
+      <div className="finance-reconcile-facts"><span>Counted cash <strong>{money(summary.countedCash)}</strong></span><span>Cash variance <strong>{money(summary.cashVariance)}</strong></span><span>Terminal variance <strong>{money(summary.cardVariance)}</strong></span></div>
+      {summary.varianceReason && <p className="finance-footnote">Variance reason: {summary.varianceReason}</p>}
+      {summary.notes && <p className="finance-footnote">Notes: {summary.notes}</p>}
+    </section>}
+
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {notice && <p className="notice-message" role="status">{notice}</p>}
+
+    <section className="data-panel finance-history-panel">
+      <div className="panel-heading"><div><h2>Recent closeouts</h2><p className="table-panel-subtitle">Latest daily reconciliation records.</p></div><span>{closeouts.length} records</span></div>
+      {closeouts.length ? <div className="finance-table-wrap"><table className="finance-table">
+        <thead><tr><th>Business date</th><th>Status</th><th>Gross sales</th><th>Unpaid</th><th>Cash variance</th><th>Terminal variance</th></tr></thead>
+        <tbody>{closeouts.map(item => <tr key={item.closeoutId || item.businessDate + item.timeZone}>
+          <td>{item.businessDate}</td><td>{item.closeoutStatus}</td><td>{money(item.grossSales)}</td><td>{money(item.unpaidBalance)}</td>
+          <td>{item.cashVariance == null ? '—' : money(item.cashVariance)}</td><td>{item.cardVariance == null ? '—' : money(item.cardVariance)}</td>
+        </tr>)}</tbody>
+      </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
+    </section>
+    <p className="finance-footnote">First release: one café-wide cash session per business date. Multiple tills, refunds, discounts, tax, tips, expenses, inventory, labor, COGS, profit, and audited reopening are not yet included.</p>
+  </div>;
+}
+
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const [refresh, setRefresh] = useState(0);
   const [busyId, setBusyId] = useState(null);
   const [orderTables, setOrderTables] = useState([]);
+  const [staffIdentity, setStaffIdentity] = useState(null);
+  const [financeTimeZone, setFinanceTimeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  const [financeDate, setFinanceDate] = useState(() => localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'));
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [setupState, setSetupState] = useState({ loading: false, required: false, error: null });
@@ -901,6 +1056,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     const controller = new AbortController();
     setState(current => ({ ...current, loading: true, error: null, refreshError: null }));
     const options = { signal: controller.signal, credentials: 'include' };
+    apiRequest('/staff/terminals/current', options).then(identity => setStaffIdentity(identity)).catch(() => setStaffIdentity(null));
     let load;
     if (section === 'orders' || section === 'kitchen') load = apiRequest('/staff/orders', options);
     else if (section === 'menu') load = Promise.all([
@@ -917,6 +1073,13 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }));
     else if (section === 'tables') load = Promise.all([apiRequest('/staff/tables', options), apiRequest('/staff/orders', options)]).then(([tables, orders]) => ({ tables: Array.isArray(tables) ? tables : [], orders: Array.isArray(orders) ? orders : [] }));
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
+    else if (section === 'finance') {
+      const query = new URLSearchParams({ businessDate: financeDate, timeZone: financeTimeZone });
+      load = Promise.all([
+        apiRequest('/staff/finance/daily-summary?' + query.toString(), options),
+        apiRequest('/staff/finance/closeouts', options),
+      ]).then(([summary, closeouts]) => ({ summary, closeouts: Array.isArray(closeouts) ? closeouts : [] }));
+    }
     else if (section === 'settings') load = Promise.all([
       apiRequest('/staff/orders', options),
       apiRequest('/staff/settings', options),
@@ -930,7 +1093,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       if (!controller.signal.aborted) setState(current => current.dataSection === section ? { ...current, loading: false, error: null, refreshError: error } : { loading: false, data: null, dataSection: section, error });
     });
     return () => controller.abort();
-  }, [configured, section, refresh]);
+  }, [configured, section, refresh, financeDate, financeTimeZone]);
 
   useEffect(() => {
     if (section !== 'kitchen') return undefined;
@@ -949,7 +1112,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   }, [section]);
 
   useEffect(() => {
-    if (section !== 'overview') return undefined;
+    if (section !== 'overview' && section !== 'finance') return undefined;
     const timer = window.setInterval(() => setRefresh(value => value + 1), 30000);
     return () => window.clearInterval(timer);
   }, [section]);
@@ -1040,6 +1203,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       } catch { /* Spring logout normally responds with a redirect. */ }
       setState({ loading: false, data: null, error: { status: 401 } });
       setSetupState({ loading: false, required: false, error: null });
+      setStaffIdentity(null);
       onPublic();
     } catch (logoutError) {
       setNotice(messageFor(logoutError));
@@ -1179,7 +1343,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     <aside className="staff-sidebar">
       <button className="staff-brand" onClick={() => navigate('overview')}><span className="brand-symbol">a</span><span>ai café<small>OPERATIONS</small></span></button>
       <p className="sidebar-label">WORKSPACE</p>
-      <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
+      <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.filter(([id]) => id !== 'finance' || staffIdentity?.role === 'MANAGER').map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
       <div className="sidebar-bottom"><ConnectionPill configured={configured} online={online} /><button className="back-public" onClick={onPublic}>← Public café site</button><button className="back-public terminal-signout" onClick={endStaffSession}>End staff session</button></div>
     </aside>
     <div className="staff-main-column">
@@ -1191,6 +1355,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
+          : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} onDateChange={setFinanceDate} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />

@@ -270,3 +270,24 @@ test('supports Manager-authorized trusted workstations and silent terminal acces
   assert.ok(app.includes('onTerminalEnrolled={handleTerminalEnrolled}'));
   assert.ok(!app.toLowerCase().includes("localstorage.setitem('aicafe-terminal'"));
 });
+
+
+test('Manager Finance workspace reconciles only recorded sales and tenders', () => {
+  assert.ok(app.includes("['finance', 'Finance', '¤']"));
+  assert.ok(app.includes('function FinanceWorkspace'));
+  assert.ok(app.includes("apiRequest('/staff/terminals/current', options)"));
+  assert.ok(app.includes("staffIdentity?.role === 'MANAGER'"));
+  assert.ok(app.includes("apiRequest('/staff/finance/daily-summary?'"));
+  assert.ok(app.includes("apiRequest('/staff/finance/closeouts', options)"));
+  assert.ok(app.includes("send('/staff/finance/closeouts/open'"));
+  assert.ok(app.includes("'/staff/finance/closeouts/' + encodeURIComponent(summary.closeoutId) + '/close'"));
+  assert.ok(app.includes('activityAfterCloseout'));
+  assert.ok(app.includes('onTimeZoneChange={setFinanceTimeZone}'));
+  assert.ok(app.includes('Business time zone (IANA)'));
+  assert.ok(app.includes('onBlur={() => { const next = timeZoneDraft.trim();'));
+  assert.ok(app.includes('External card-terminal batch total'));
+  assert.ok(app.includes('Unpaid balance'));
+  assert.ok(app.toLowerCase().includes('one café-wide cash session'));
+  assert.match(styles, /\.finance-metric-grid/);
+  assert.match(styles, /\.finance-closeout-form/);
+});

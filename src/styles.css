@@ -369,3 +369,39 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .terminal-signout{color:#8e6655}
 .terminal-signout:hover{color:#6e493a}
 @media(max-width:760px){.trusted-terminal-panel{padding:14px}.trusted-terminal-form{grid-template-columns:1fr}.trusted-terminal-form .action-button{width:100%}.trusted-terminal-record{align-items:flex-start;flex-direction:column}.trusted-terminal-actions{justify-content:flex-start}}
+
+
+/* Manager finance and daily closeout */
+.finance-workspace{display:grid;gap:16px}
+.finance-filter-panel{display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,190px) minmax(160px,210px) auto;align-items:end;gap:14px;padding:18px 20px}
+.finance-filter-panel h2,.finance-action-panel h2,.finance-history-panel h2{margin:0;color:#29352b;font-family:Georgia,serif;font-size:20px;font-weight:500}
+.finance-filter-panel p:not(.eyebrow){margin:6px 0 0;color:#7a8177;font-size:11px;line-height:1.55}
+.finance-filter-panel label,.finance-closeout-form label{display:grid;gap:6px;color:#535d53;font-size:10px;font-weight:700}
+.finance-filter-panel input,.finance-closeout-form input,.finance-closeout-form textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#252c26;font:inherit;font-size:12px;font-weight:400}
+.finance-filter-panel input[readonly]{background:#f7f8f5;color:#777f74}
+.finance-filter-panel .quiet-button{min-height:38px}
+.finance-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.finance-metric{display:grid;gap:9px;padding:16px 18px;border:1px solid #e8ebe4;background:#fff}
+.finance-metric span{color:#747d71;font-size:10px;font-weight:700;letter-spacing:.04em}
+.finance-metric strong{color:#28362a;font-family:Georgia,serif;font-size:25px;font-weight:500;font-variant-numeric:tabular-nums}
+.finance-footnote{margin:0;color:#7b8378;font-size:10px;line-height:1.6}
+.finance-action-panel,.finance-history-panel{display:grid;gap:14px;padding:20px}
+.finance-action-panel>.panel-heading,.finance-history-panel>.panel-heading{align-items:flex-start}
+.finance-action-panel>.panel-heading>span,.finance-history-panel>.panel-heading>span{color:#7d8579;font-size:10px;font-weight:700}
+.finance-closeout-form{display:grid;grid-template-columns:minmax(180px,260px) auto;align-items:end;gap:12px}
+.finance-closeout-form .action-button{min-height:39px;justify-self:start}
+.finance-close-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.finance-close-form .finance-wide-field{grid-column:1/-1}
+.finance-close-form .action-button{grid-column:1/-1}
+.finance-closeout-form textarea{resize:vertical;min-height:58px}
+.finance-reconcile-facts{display:flex;flex-wrap:wrap;gap:10px 24px;padding:12px 14px;background:#f7f8f5;color:#687266;font-size:10px}
+.finance-reconcile-facts span{display:flex;gap:8px;align-items:center}
+.finance-reconcile-facts strong{color:#29352b;font-size:12px;font-variant-numeric:tabular-nums}
+.finance-warning{margin:0;padding:13px 15px;border-left:3px solid #c18b49;background:#fbf5eb;color:#76572e;font-size:12px;line-height:1.6}
+.finance-table-wrap{width:100%;overflow-x:auto}
+.finance-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}
+.finance-table th{text-align:left;color:#7a8177;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.finance-table th,.finance-table td{padding:11px 10px;border-bottom:1px solid #edf0ea}
+.finance-table td{color:#4d574b;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.finance-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-filter-panel>div{grid-column:1/-1}.finance-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.finance-filter-panel{grid-template-columns:1fr;padding:14px}.finance-filter-panel>div{grid-column:auto}.finance-metric-grid{grid-template-columns:1fr 1fr}.finance-metric{padding:13px}.finance-metric strong{font-size:21px}.finance-action-panel,.finance-history-panel{padding:14px}.finance-closeout-form,.finance-close-form{grid-template-columns:1fr}.finance-close-form .finance-wide-field,.finance-close-form .action-button{grid-column:auto}.finance-closeout-form .action-button{width:100%}}
