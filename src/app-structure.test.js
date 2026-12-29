@@ -194,11 +194,16 @@ test('renders a live operational overview with real order and table metrics', as
 
 
 test('Orders retain searchable live management while Kitchen has a dedicated ticket board', () => {
-  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, busyId, kitchen = false, onRefresh, loading = false, refreshError = null \}\)/);
+  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onPayment, busyId, kitchen = false, onRefresh, loading = false, refreshError = null \}\)/);
   assert.match(app, /Table \$\{tables\.find\(table => table\.id === order\.tableId\)\?\.label/);
   assert.match(app, /Table not assigned/);
   assert.match(app, /apiRequest\('\/staff\/tables'/);
-  assert.match(app, /<OrderList orders=\{orders\} tables=\{orderTables\}/);
+  assert.match(app, /<OrderList orders=\{orders\} tables=\{orderTables\} onStatus=\{updateOrder\} onPayment=\{recordOrderPayment\}/);
+  assert.match(app, /\/staff\/orders\/\$\{encodeURIComponent\(id\)\}\/payment/);
+  assert.match(app, /Record payment/);
+  assert.match(app, /paymentStatus === 'PAID'/);
+  assert.match(app, /Card terminal/);
+  assert.match(app, /Payment not yet recorded/);
   assert.match(app, /Search orders/);
   assert.match(app, /Status<select value=\{filter\}/);
   assert.match(app, /orders-summary/);
