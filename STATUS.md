@@ -44,5 +44,12 @@
 - Frontend PR #28 / Backend PR #9: Tables API integration and persistent table service workflow (merged; CI passed).
 - Frontend PRs #16–#27 and Backend PRs #1–#8: customer order flow, authentication/setup, menu/team administration, staff order lifecycle, and security foundations (merged; CI passed).
 
+## Customer and staff ordering enhancement (in review)
+- Manager setting controls whether anonymous customers may submit orders; staff and Managers remain able to submit orders regardless of this setting.
+- Customer dine-in checkout now requests an available table, and the backend validates and assigns it at order creation.
+- Staff Orders workspace includes a counter-order form that submits to the same shared queue.
+- Customer order reference is retained in browser local storage and the receipt automatically refreshes status every 10 seconds. This is browser/device-specific tracking, not an account-based cross-device order history.
+- Backend migration V9 adds the setting for PostgreSQL schema history; SQLite receives the matching V2 migration.
+
 ## Session handoff
 All six product areas have implementation work merged. Next, verify GitHub Pages deployment and the production backend/API integration, including Flyway V8. Back up the production database before applying pending migrations. Keep production changes cautious and do not claim live functionality until verified.
