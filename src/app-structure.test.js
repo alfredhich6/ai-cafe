@@ -257,7 +257,7 @@ test('Team account creation validates credentials and retains protected role and
 
 
 test('supports Manager-authorized trusted workstations and silent terminal access', () => {
-  assert.ok(app.includes("section === 'team' load = Promise.all(["));
+  assert.ok(app.includes("section === 'team') load = Promise.all(["));
   assert.ok(app.includes("apiRequest('/staff/terminals', options)"));
   assert.ok(app.includes('function TrustedTerminalManagement'));
   assert.ok(app.includes("apiRequest('/staff/terminals', {"));
