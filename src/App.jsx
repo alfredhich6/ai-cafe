@@ -944,15 +944,15 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onRefres
   }
 
   const metrics = [
-    ['Gross completed sales', summary?.grossSales],
-    ['Completed orders', summary?.completedOrderCount],
-    ['Cash recorded', summary?.cashCollected],
-    ['External card recorded', summary?.cardCollected],
-    ['Other tenders', summary?.otherCollected],
-    ['Unpaid balance', summary?.unpaidBalance],
-    ['Expected cash', summary?.expectedCash],
-    ['Paid orders', summary?.paidOrderCount],
-    ['Unpaid orders', summary?.unpaidOrderCount],
+    ['Gross completed sales', summary?.grossSales, 'money'],
+    ['Completed orders', summary?.completedOrderCount, 'count'],
+    ['Cash recorded', summary?.cashCollected, 'money'],
+    ['External card recorded', summary?.cardCollected, 'money'],
+    ['Other tenders', summary?.otherCollected, 'money'],
+    ['Unpaid balance', summary?.unpaidBalance, 'money'],
+    ['Expected cash', summary?.expectedCash, 'money'],
+    ['Paid orders', summary?.paidOrderCount, 'count'],
+    ['Unpaid orders', summary?.unpaidOrderCount, 'count'],
   ];
 
   return <div className="finance-workspace">
