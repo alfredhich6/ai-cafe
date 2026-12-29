@@ -476,3 +476,8 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .finance-ranked-track>span{display:block;height:100%;min-width:2px;border-radius:8px;background:#82967c}
 .finance-channel-table{display:grid;gap:12px}
 @media(max-width:720px){.finance-sales-grid{grid-template-columns:1fr;gap:20px}.finance-sales-analysis{padding:14px}}
+
+
+.expense-payment-history-panel{padding:10px 12px;border:1px solid #e8ebe4;background:#fff}
+.expense-payment-history-panel summary{color:#53614f;font-size:10px;font-weight:700;cursor:pointer}
+.expense-payment-history-panel .finance-table{margin-top:8px}
