@@ -216,7 +216,7 @@ function StaffLogin({ onLogin, busy, error }) {
     <label>Password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required /></label>
     {error && <p className="inline-error" role="alert">{error}</p>}
     <button className="action-button" type="submit" disabled={busy || !username || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
-    <p className="login-note">Access is checked by the café server. Your role is never assigned by this page.</p>
+    <p className="login-note">Access is checked by the café server. A Manager can authorize this workstation so it reopens without repeated sign-in. Your role is never assigned by this page.</p>
   </form>;
 }
 
@@ -628,7 +628,97 @@ function ManagerSetup({ onSetup, busy, error }) {
 }
 
 
-function TeamManagement({ users, onRefresh, loading = false, refreshError = null }) {
+function TrustedTerminalManagement({ users, terminals, onRefresh, onAuthorized }) {
+  const [label, setLabel] = useState('Front counter');
+  const [assignedStaffUserId, setAssignedStaffUserId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmingId, setConfirmingId] = useState(null);
+  const activeUsers = users.filter(user => user.active);
+  useEffect(() => {
+    if (!activeUsers.some(user => user.id === assignedStaffUserId)) setAssignedStaffUserId('');
+  }, [users, assignedStaffUserId]);
+
+  async function authorize(event) {
+    event.preventDefault();
+    if (!label.trim() || !assignedStaffUserId || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/terminals', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ label: label.trim(), assignedStaffUserId }),
+      });
+      // Enrollment invalidates the Manager's old session. Fetch a fresh CSRF token
+      // in the new session, then verify the identity supplied by the HttpOnly cookie.
+      await apiRequest('/security/csrf', { credentials: 'include' });
+      const current = await apiRequest('/staff/terminals/current', { credentials: 'include' });
+      if (!current?.authorized) throw new Error('The café service did not confirm this workstation authorization.');
+      onAuthorized(current.username);
+    } catch (requestError) {
+      setError(messageFor(requestError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revoke(terminalId) {
+    setBusy(true);
+    setError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/terminals/' + encodeURIComponent(terminalId), {
+        method: 'DELETE', credentials: 'include',
+        headers: { [csrf.headerName]: csrf.token },
+      });
+      setConfirmingId(null);
+      onRefresh();
+    } catch (requestError) {
+      setError(messageFor(requestError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function terminalState(terminal) {
+    if (terminal.revokedAt) return 'Revoked';
+    if (new Date(terminal.expiresAt).getTime() <= Date.now()) return 'Expired';
+    return 'Authorized';
+  }
+
+  return <section className="data-panel trusted-terminal-panel">
+    <div className="panel-heading"><div><h2>Trusted workstations</h2><p className="table-panel-subtitle">Authorize a café device once, then reopen staff workspace without entering credentials each visit.</p></div><span>Manager only</span></div>
+    <form className="trusted-terminal-form" onSubmit={authorize}>
+      <label>Workstation label<input value={label} onChange={event => setLabel(event.target.value)} maxLength={80} required placeholder="Front counter" /></label>
+      <label>Assign this workstation to<select value={assignedStaffUserId} onChange={event => setAssignedStaffUserId(event.target.value)} required>
+        <option value="">Choose an active staff account…</option>
+        {activeUsers.map(user => <option value={user.id} key={user.id}>{user.username} · {user.role}</option>)}
+      </select></label>
+      <button className="action-button" type="submit" disabled={busy || !label.trim() || !assignedStaffUserId}>{busy ? 'Authorizing…' : 'Authorize this workstation'}</button>
+    </form>
+    <p className="login-note">Each workstation is assigned to one named account for auditability. Access expires after 30 days. Revocation or account deactivation blocks the next staff API request. The credential is held in an HttpOnly cookie and is never exposed to page JavaScript.</p>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    <div className="trusted-terminal-list" aria-label="Authorized workstations">
+      <div className="trusted-terminal-list-heading"><strong>Workstations</strong><span>{terminals.length} records</span></div>
+      {terminals.map(terminal => {
+        const status = terminalState(terminal);
+        return <article className="trusted-terminal-record" key={terminal.id}>
+          <div className="trusted-terminal-identity"><strong>{terminal.label}</strong><span>{terminal.assignedUsername} · {terminal.assignedRole || 'Account unavailable'}</span><small>Created {new Date(terminal.createdAt).toLocaleString()} · Expires {new Date(terminal.expiresAt).toLocaleString()}</small>{terminal.lastUsedAt && <small>Last used {new Date(terminal.lastUsedAt).toLocaleString()}</small>}</div>
+          <div className="trusted-terminal-actions"><span className={status === 'Authorized' ? 'terminal-status-active' : 'terminal-status-inactive'}>{status}</span>
+            {status === 'Authorized' && (confirmingId === terminal.id
+              ? <><button type="button" className="quiet-button" disabled={busy} onClick={() => revoke(terminal.id)}>Confirm revoke</button><button type="button" className="text-button" onClick={() => setConfirmingId(null)}>Keep</button></>
+              : <button type="button" className="quiet-button" disabled={busy} onClick={() => setConfirmingId(terminal.id)}>Revoke</button>)}
+          </div>
+        </article>;
+      })}
+      {!terminals.length && <p className="panel-empty">No workstations have been authorized yet.</p>}
+    </div>
+  </section>;
+}
+
+function TeamManagement({ users, terminals = [], onRefresh, onTerminalEnrolled, loading = false, refreshError = null }) {
   const [form, setForm] = useState({ username: '', password: '', role: 'STAFF' });
   const [roleDrafts, setRoleDrafts] = useState({});
   const [query, setQuery] = useState('');
@@ -697,6 +787,7 @@ function TeamManagement({ users, onRefresh, loading = false, refreshError = null
     </form>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
+    <TrustedTerminalManagement users={users} terminals={terminals} onRefresh={onRefresh} onAuthorized={onTerminalEnrolled} />
     <section className="data-panel team-directory">
       <div className="panel-heading"><div><h2>Team accounts</h2><p className="table-panel-subtitle">Manage access and responsibilities for café staff.</p></div><span>{counts.ALL} accounts</span></div>
       <section className="team-account-summary" aria-label="Team account summary">
@@ -818,7 +909,12 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         categories: Array.isArray(categories) ? categories : [],
         items: Array.isArray(items) ? items : [],
       }));
-    else if (section === 'team') load = apiRequest('/staff/users', options);
+    else if (section === 'team') load = Promise.all([
+      apiRequest('/staff/users', options), apiRequest('/staff/terminals', options),
+    ]).then(([users, terminals]) => ({
+      users: Array.isArray(users) ? users : [],
+      terminals: Array.isArray(terminals) ? terminals : [],
+    }));
     else if (section === 'tables') load = Promise.all([apiRequest('/staff/tables', options), apiRequest('/staff/orders', options)]).then(([tables, orders]) => ({ tables: Array.isArray(tables) ? tables : [], orders: Array.isArray(orders) ? orders : [] }));
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
     else if (section === 'settings') load = Promise.all([
@@ -918,6 +1014,37 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }
   }
 
+
+  function handleTerminalEnrolled(username) {
+    setNotice('This workstation is authorized as ' + username + '. The staff workspace is ready.');
+    setRefresh(value => value + 1);
+    navigate('orders');
+  }
+
+  async function endStaffSession() {
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      try {
+        await apiRequest('/staff/terminals/logout', {
+          method: 'POST', credentials: 'include',
+          headers: { [csrf.headerName]: csrf.token },
+        });
+      } catch (terminalError) {
+        if (terminalError?.status !== 401) throw terminalError;
+      }
+      try {
+        await apiRootRequest('/logout', {
+          method: 'POST', credentials: 'include', redirect: 'manual',
+          headers: { [csrf.headerName]: csrf.token },
+        });
+      } catch { /* Spring logout normally responds with a redirect. */ }
+      setState({ loading: false, data: null, error: { status: 401 } });
+      setSetupState({ loading: false, required: false, error: null });
+      onPublic();
+    } catch (logoutError) {
+      setNotice(messageFor(logoutError));
+    }
+  }
 
   async function saveCafeProfile(payload) {
     const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
@@ -1053,7 +1180,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       <button className="staff-brand" onClick={() => navigate('overview')}><span className="brand-symbol">a</span><span>ai café<small>OPERATIONS</small></span></button>
       <p className="sidebar-label">WORKSPACE</p>
       <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
-      <div className="sidebar-bottom"><ConnectionPill configured={configured} online={online} /><button className="back-public" onClick={onPublic}>← Public café site</button></div>
+      <div className="sidebar-bottom"><ConnectionPill configured={configured} online={online} /><button className="back-public" onClick={onPublic}>← Public café site</button><button className="back-public terminal-signout" onClick={endStaffSession}>End staff session</button></div>
     </aside>
     <div className="staff-main-column">
       <header className="staff-topbar"><div>AI CAFÉ / OPERATIONS <b>·</b> {title}</div><span>{state.loading ? 'Loading live data…' : online ? 'Connected to café API' : 'Live workspace'}</span></header>
@@ -1068,7 +1195,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
-          : section === 'team' ? <TeamManagement users={Array.isArray(state.data) ? state.data : []} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
+          : section === 'team' ? <TeamManagement users={Array.isArray(state.data?.users) ? state.data.users : []} terminals={Array.isArray(state.data?.terminals) ? state.data.terminals : []} onRefresh={() => setRefresh(value => value + 1)} onTerminalEnrolled={handleTerminalEnrolled} loading={state.loading} refreshError={state.refreshError} />
           : <CafeSettings profile={state.data} onSave={saveCafeProfile} loading={state.loading} refreshError={state.refreshError} />}
         {completionOrder && <div className="order-completion-backdrop">
           <form className="order-completion-dialog" role="dialog" aria-modal="true" aria-labelledby="order-completion-title" onSubmit={submitOrderCompletion}>

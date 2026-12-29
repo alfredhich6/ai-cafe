@@ -232,7 +232,7 @@ test('Kitchen polls the live queue every 15 seconds only while the screen is vis
 
 
 test('Team workspace supports searchable role and active-state account filters', () => {
-  assert.match(app, /function TeamManagement\(\{ users, onRefresh, loading = false, refreshError = null \}\)/);
+  assert.match(app, /function TeamManagement\(\{ users, terminals = \[\], onRefresh, onTerminalEnrolled, loading = false, refreshError = null \}\)/);
   assert.match(app, /const visibleUsers = useMemo/);
   assert.match(app, /Search team/);
   assert.match(app, /Everyone \(/);
@@ -253,4 +253,20 @@ test('Team account creation validates credentials and retains protected role and
   assert.match(app, /'\/staff\/users\/' \+ encodeURIComponent\(user\.id\) \+ '\/role'/);
   assert.match(styles, /\.team-account-summary/);
   assert.match(styles, /\.team-toolbar/);
+});
+
+
+test('supports Manager-authorized trusted workstations and silent terminal access', () => {
+  assert.ok(app.includes("section === 'team') load = Promise.all(["));
+  assert.ok(app.includes("apiRequest('/staff/terminals', options)"));
+  assert.ok(app.includes('function TrustedTerminalManagement'));
+  assert.ok(app.includes("apiRequest('/staff/terminals', {"));
+  assert.ok(app.includes("apiRequest('/staff/terminals/current'"));
+  assert.ok(app.includes("apiRequest('/staff/terminals/' + encodeURIComponent(terminalId)"));
+  assert.ok(app.includes("apiRequest('/staff/terminals/logout'"));
+  assert.ok(app.includes("apiRootRequest('/logout'"));
+  assert.ok(app.includes('HttpOnly cookie'));
+  assert.ok(app.includes('End staff session'));
+  assert.ok(app.includes('onTerminalEnrolled={handleTerminalEnrolled}'));
+  assert.ok(!app.toLowerCase().includes("localstorage.setitem('aicafe-terminal'"));
 });
