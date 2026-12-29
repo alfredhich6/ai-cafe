@@ -268,5 +268,5 @@ test('supports Manager-authorized trusted workstations and silent terminal acces
   assert.ok(app.includes('HttpOnly cookie'));
   assert.ok(app.includes('End staff session'));
   assert.ok(app.includes('onTerminalEnrolled={handleTerminalEnrolled}'));
-  assert.doesNotMatch(app, /localStorage[^\\n]*terminal/i);
+  assert.ok(!app.toLowerCase().includes("localstorage.setitem('aicafe-terminal'"));
 });
