@@ -65,7 +65,7 @@ test('requires a protected staff endpoint before showing overview, settings, or 
   assert.match(app, /apiRequest\('\/staff\/settings', \{/);
   assert.match(app, /method: 'PUT', credentials: 'include'/);
   assert.match(app, /function CafeSettings\(/);
-  assert.match(app, /Public café profile/);
+  assert.match(app, /PUBLIC CAFÉ PROFILE/);
   assert.match(app, /These details appear on the customer-facing café site/);
   assert.match(app, /section === 'tables'\) load = Promise\.all\(\[apiRequest\('\/staff\/tables', options\), apiRequest\('\/staff\/orders', options\)\]\)/);
   assert.match(app, /if \(!configured\) \{/);
