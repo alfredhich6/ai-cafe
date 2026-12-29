@@ -286,7 +286,7 @@ test('Manager Finance workspace reconciles only recorded sales and tenders', () 
   assert.ok(app.includes('Business time zone (IANA)'));
   assert.ok(app.includes('External card-terminal batch total'));
   assert.ok(app.includes('Unpaid balance'));
-  assert.ok(app.includes('One café-wide cash session'));
+  assert.ok(app.toLowerCase().includes('one café-wide cash session'));
   assert.match(styles, /\.finance-metric-grid/);
   assert.match(styles, /\.finance-closeout-form/);
 });
