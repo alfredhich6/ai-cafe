@@ -273,7 +273,7 @@ test('supports Manager-authorized trusted workstations and silent terminal acces
 
 
 test('Manager Finance workspace reconciles only recorded sales and tenders', () => {
-  assert.ok(app.includes("['finance', 'Finance', '€']"));
+  assert.ok(app.includes("['finance', 'Finance', '¤']"));
   assert.ok(app.includes('function FinanceWorkspace'));
   assert.ok(app.includes("apiRequest('/staff/terminals/current', options)"));
   assert.ok(app.includes("staffIdentity?.role === 'MANAGER'"));
@@ -282,6 +282,8 @@ test('Manager Finance workspace reconciles only recorded sales and tenders', () 
   assert.ok(app.includes("send('/staff/finance/closeouts/open'"));
   assert.ok(app.includes("'/staff/finance/closeouts/' + encodeURIComponent(summary.closeoutId) + '/close'"));
   assert.ok(app.includes('activityAfterCloseout'));
+  assert.ok(app.includes('onTimeZoneChange={setFinanceTimeZone}'));
+  assert.ok(app.includes('Business time zone (IANA)'));
   assert.ok(app.includes('External card-terminal batch total'));
   assert.ok(app.includes('Unpaid balance'));
   assert.ok(app.includes('One café-wide cash session'));
