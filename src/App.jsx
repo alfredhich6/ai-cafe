@@ -1194,7 +1194,7 @@ function FinanceWorkspace({
       </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
     </section>
     <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} onRefresh={onRefresh} loading={loading} />
-    <p className="finance-footnote">Sales and closeout figures are based on completed orders and recorded tenders. Expense records are entered separately and are not yet included in profit, COGS, tax reporting or formal accounts. Multiple tills and audited closeout reopening remain future work.</p>
+    <p className="finance-footnote">Sales and closeout figures are based on completed orders and recorded tenders. Expense records are entered separately and are not yet included in profit, COGS, tax reporting or formal accounts. The first release supports one café-wide cash session per business date; multiple tills and audited closeout reopening remain future work.</p>
   </div>;
 }
 
