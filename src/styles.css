@@ -346,3 +346,26 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .order-completion-tender p{margin:0;color:#7a8178;font-size:10px;line-height:1.6}
 .order-completion-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 @media(max-width:520px){.order-completion-dialog{padding:20px}.order-completion-dialog h2{font-size:25px}.order-completion-actions{flex-direction:column-reverse}.order-completion-actions button{width:100%}}
+
+
+/* Manager-authorized trusted staff workstations */
+.trusted-terminal-panel{display:grid;gap:14px;padding:20px}
+.trusted-terminal-panel>.panel-heading{align-items:flex-start}
+.trusted-terminal-form{display:grid;grid-template-columns:minmax(160px,1fr) minmax(190px,1fr) auto;align-items:end;gap:12px;padding:4px 0 14px;border-bottom:1px solid #edf0ea}
+.trusted-terminal-form label{display:grid;gap:6px;color:#535d53;font-size:10px;font-weight:700}
+.trusted-terminal-form input,.trusted-terminal-form select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#252c26;font:inherit;font-size:12px;font-weight:400}
+.trusted-terminal-form .action-button{min-height:39px;white-space:nowrap}
+.trusted-terminal-list{display:grid;gap:0}
+.trusted-terminal-list-heading{display:flex;align-items:center;justify-content:space-between;padding:5px 0 10px;color:#535d53;font-size:10px}
+.trusted-terminal-list-heading span{color:#92988e}
+.trusted-terminal-record{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #edf0ea}
+.trusted-terminal-identity{display:grid;gap:5px;min-width:0}
+.trusted-terminal-identity strong{color:#29352b;font-size:12px}
+.trusted-terminal-identity span,.trusted-terminal-identity small{color:#737b70;font-size:10px;overflow-wrap:anywhere}
+.trusted-terminal-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.trusted-terminal-actions .quiet-button{padding:8px 10px;font-size:10px}
+.terminal-status-active,.terminal-status-inactive{font-size:10px;font-weight:700;color:#47714c}
+.terminal-status-inactive{color:#9a6658}
+.terminal-signout{color:#8e6655}
+.terminal-signout:hover{color:#6e493a}
+@media(max-width:760px){.trusted-terminal-panel{padding:14px}.trusted-terminal-form{grid-template-columns:1fr}.trusted-terminal-form .action-button{width:100%}.trusted-terminal-record{align-items:flex-start;flex-direction:column}.trusted-terminal-actions{justify-content:flex-start}}
