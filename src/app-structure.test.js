@@ -208,3 +208,28 @@ test('Kitchen polls the live queue every 15 seconds only while the screen is vis
   assert.match(app, /\}, 15000\)/);
   assert.match(app, /section === 'kitchen' \? <KitchenDisplay/);
 });
+
+
+test('Team workspace supports searchable role and active-state account filters', () => {
+  assert.match(app, /function TeamManagement\(\{ users, onRefresh, loading = false, refreshError = null \}\)/);
+  assert.match(app, /const visibleUsers = useMemo/);
+  assert.match(app, /Search team/);
+  assert.match(app, /Everyone \(/);
+  assert.match(app, /Active \(/);
+  assert.match(app, /Inactive \(/);
+  assert.match(app, /Managers \(/);
+  assert.match(app, /Staff \(/);
+  assert.match(app, /No matching accounts/);
+  assert.match(app, /Could not refresh the team list/);
+  assert.match(app, /loading=\{state\.loading\} refreshError=\{state\.refreshError\}/);
+});
+
+test('Team account creation validates credentials and retains protected role and activation actions', () => {
+  assert.match(app, /pattern="\[A-Za-z0-9\._-\]\{3,32\}"/);
+  assert.match(app, /minLength=\{12\} maxLength=\{72\}/);
+  assert.match(app, /save\('\/staff\/users', 'POST'/);
+  assert.match(app, /'\/staff\/users\/' \+ encodeURIComponent\(user\.id\) \+ '\/active'/);
+  assert.match(app, /'\/staff\/users\/' \+ encodeURIComponent\(user\.id\) \+ '\/role'/);
+  assert.match(styles, /\.team-account-summary/);
+  assert.match(styles, /\.team-toolbar/);
+});

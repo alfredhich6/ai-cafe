@@ -24,7 +24,7 @@ Build the café application in this product order. Each area should be backed by
 
 5. **Team** — complete staff administration.
    - Staff account creation, role changes, activation/deactivation, and backend-enforced safeguards are implemented.
-   - Review remaining operational needs and finish the full team-management experience in this roadmap stage.
+   - Add searchable staff directory, active/inactive and role filters, account summaries, and refresh-state feedback. The first frontend pass is on `feat/team-administration`; CI and review remain.
 
 6. **Settings** — real café configuration.
    - Replace the current service-status placeholder with persisted café settings and validated configuration workflows.
