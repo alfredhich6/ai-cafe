@@ -310,3 +310,5 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .staff-order-cart .quiet-button{padding:5px 9px}
 .staff-order-entry-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid #edf0ea;font-size:12px}
 @media(max-width:520px){.staff-order-entry-grid{grid-template-columns:1fr}.staff-order-entry-footer{align-items:flex-start;flex-direction:column}.checkout-table-field{grid-column:auto}}
+
+.table-load-error{display:block;color:#9a453b;line-height:1.6}.checkout-table-field .text-button{display:inline-block;margin-left:6px;padding:0;text-decoration:underline}
