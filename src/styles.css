@@ -327,3 +327,22 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .receipt-payment-state{display:grid;gap:5px;margin:16px 0;padding:13px;border:1px solid #e6e9e2;background:#fafbf8}
 .receipt-payment-state strong{font-size:11px}.receipt-payment-state span{color:#747d72;font-size:10px}
 .receipt-payment-state.is-paid strong{color:#3f7446}.receipt-payment-state.is-unpaid strong{color:#8b6538}
+
+
+/* Payment confirmation is part of the existing order-completion action */
+.order-completion-backdrop{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:20px;background:#172018a8}
+.order-completion-dialog{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:28px;border:1px solid #e4e9e1;background:#fffefa;box-shadow:0 24px 70px #14201840}
+.order-completion-dialog>.eyebrow{margin-bottom:10px}
+.order-completion-dialog h2{margin:0;font:500 30px/1.12 'Playfair Display',serif;letter-spacing:-.03em}
+.order-completion-total{display:flex;justify-content:space-between;gap:12px;margin:18px 0;padding:13px 0;border-top:1px solid #e6e9e2;border-bottom:1px solid #e6e9e2;color:#697168;font-size:12px}
+.order-completion-total strong{color:#283129}
+.order-completion-fieldset{display:grid;gap:13px;margin:0;padding:16px;border:1px solid #e6e9e2}
+.order-completion-fieldset legend{padding:0 5px;color:#303a31;font-size:12px;font-weight:700}
+.order-completion-fieldset>label{display:flex;align-items:center;gap:9px;color:#4f594f;font-size:12px}
+.order-completion-fieldset input[type=radio]{accent-color:#355b45}
+.order-completion-tender{display:grid;gap:12px;margin-top:6px;padding-top:14px;border-top:1px solid #e6e9e2}
+.order-completion-tender label{display:grid;gap:6px;color:#687267;font-size:11px}
+.order-completion-tender input,.order-completion-tender select{width:100%;padding:10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#303a31;font:inherit}
+.order-completion-tender p{margin:0;color:#7a8178;font-size:10px;line-height:1.6}
+.order-completion-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+@media(max-width:520px){.order-completion-dialog{padding:20px}.order-completion-dialog h2{font-size:25px}.order-completion-actions{flex-direction:column-reverse}.order-completion-actions button{width:100%}}
