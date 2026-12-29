@@ -43,6 +43,9 @@ function PublicSite({ onStaff }) {
   const [receiptBusy, setReceiptBusy] = useState(false);
   const [tables, setTables] = useState([]);
   const [tableId, setTableId] = useState('');
+  const [tablesLoading, setTablesLoading] = useState(true);
+  const [tablesError, setTablesError] = useState('');
+  const [tablesRefresh, setTablesRefresh] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     if (!isApiConfigured()) {
@@ -63,11 +66,36 @@ function PublicSite({ onStaff }) {
     return () => controller.abort();
   }, []);
   useEffect(() => {
-    if (!isApiConfigured()) return undefined;
     const controller = new AbortController();
-    apiRequest('/tables/available', { signal: controller.signal }).then(result => setTables(Array.isArray(result) ? result : [])).catch(() => { if (!controller.signal.aborted) setTables([]); });
+    setTablesLoading(true);
+    setTablesError('');
+    if (!isApiConfigured()) {
+      setTables([]);
+      setTablesError('The café API address has not been configured.');
+      setTablesLoading(false);
+      return () => controller.abort();
+    }
+    apiRequest('/tables/available', { signal: controller.signal })
+      .then(result => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(result)) {
+          setTables([]);
+          setTablesError('The café service returned an unexpected table list. Please update and restart the backend.');
+          return;
+        }
+        setTables(result);
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) {
+          setTables([]);
+          setTablesError(messageFor(error));
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setTablesLoading(false);
+      });
     return () => controller.abort();
-  }, []);
+  }, [tablesRefresh]);
   useEffect(() => {
     if (!isApiConfigured()) return undefined;
     const controller = new AbortController();
@@ -167,9 +195,9 @@ function PublicSite({ onStaff }) {
           {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
             : <form className="checkout-form" onSubmit={placeOrder}><div className="checkout-heading"><div><p className="eyebrow">YOUR ORDER</p><h2>Ready when you are.</h2></div><span>{cart.reduce((sum, line) => sum + line.quantity, 0)} items</span></div>
               {cart.map(line => <div className="cart-line" key={line.menuItemId}><div><strong>{line.name}</strong><small>{money(line.price)} each</small></div><div className="quantity-control"><button type="button" aria-label={'Remove one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={'Add one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity + 1)}>+</button></div><strong>{money(Number(line.price) * line.quantity)}</strong></div>)}
-              <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => { setOrderType(event.target.value); setTableId(''); }}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label>{orderType === 'DINE_IN' && <label className="checkout-table-field">Choose your table<select required value={tableId} onChange={event => setTableId(event.target.value)}><option value="">Select an available table…</option>{tables.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats</option>)}</select>{!tables.length && <small>No tables are currently available. Please ask a member of staff.</small>}</label>}</div>
+              <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => { setOrderType(event.target.value); setTableId(''); }}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label>{orderType === 'DINE_IN' && <label className="checkout-table-field">Choose your table<select required value={tableId} onChange={event => setTableId(event.target.value)}><option value="">Select an available table…</option>{tables.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats</option>)}</select>{tablesLoading && <small role="status">Loading available tables…</small>}{tablesError && <small className="table-load-error" role="alert">{tablesError} <button type="button" className="text-button" onClick={() => setTablesRefresh(value => value + 1)}>Retry</button></small>}{!tablesLoading && !tablesError && !tables.length && <small>No tables are currently marked AVAILABLE. Please check the Tables workspace or ask a member of staff.</small>}</label>}</div>
               <div className="checkout-total"><span>Order total</span><strong>{money(cart.reduce((sum, line) => sum + Number(line.price) * line.quantity, 0))}</strong></div>
-              {checkout.error && <p className="inline-error" role="alert">{checkout.error}</p>}<button className="action-button" type="submit" disabled={checkout.busy || !cart.length || profile?.allowCustomerOrders === false || (orderType === 'DINE_IN' && (!tableId || !tables.length))}>{checkout.busy ? 'Placing order…' : 'Place order'}</button>
+              {checkout.error && <p className="inline-error" role="alert">{checkout.error}</p>}<button className="action-button" type="submit" disabled={checkout.busy || !cart.length || profile?.allowCustomerOrders === false || (orderType === 'DINE_IN' && (!tableId || !tables.length || tablesLoading || Boolean(tablesError)))}>{checkout.busy ? 'Placing order…' : 'Place order'}</button>
             </form>}
         </section>}
       </section>
