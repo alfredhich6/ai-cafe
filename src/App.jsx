@@ -966,8 +966,8 @@ function FinanceWorkspace({ data, businessDate, timeZone, onDateChange, onRefres
     {summary?.activityAfterCloseout && <p className="finance-warning" role="alert"><strong>Late activity detected.</strong> New completed-order activity exists for this business date after the closeout was locked. The saved figures remain unchanged. Review the orders before relying on this closeout; a controlled correction workflow is not yet available.</p>}
 
     <section className="finance-metric-grid" aria-label="Daily sales metrics">
-      {metrics.map(([label, value]) => <article className="finance-metric" key={label}>
-        <span>{label}</span><strong>{value == null ? '—' : typeof value === 'number' && Number.isInteger(value) ? value : money(value)}</strong>
+      {metrics.map(([label, value, format]) => <article className="finance-metric" key={label}>
+        <span>{label}</span><strong>{value == null ? '—' : format === 'count' ? value : money(value)}</strong>
       </article>)}
     </section>
     <p className="finance-footnote">Amounts are shown as recorded. Currency configuration is a later Settings increment. Gross sales include unpaid completed orders; recorded tenders and unpaid balances are shown separately.</p>
