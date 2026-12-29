@@ -240,3 +240,11 @@ test('Team account creation validates credentials and retains protected role and
   assert.match(styles, /\.team-account-summary/);
   assert.match(styles, /\.team-toolbar/);
 });
+
+
+test('loads table labels alongside staff orders and displays assigned tables', () => {
+  assert.match(app, /apiRequest\\('\/staff\/orders', options\\), apiRequest\\('\/staff\/tables', options\\)/);
+  assert.match(app, /tableLabels\\.get\\(order\\.tableId\\)/);
+  assert.match(app, /order\\.orderType === 'DINE_IN' && order\\.tableId/);
+  assert.match(app, /tables=\\{orderTables\\}/);
+});
