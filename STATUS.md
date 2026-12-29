@@ -65,3 +65,11 @@ The detailed scope and phased delivery plan are in `ROADMAP.md`. It includes:
 
 ## Session handoff
 Next implementation work should begin with the first Accounting/BI increment in ROADMAP.md: revise payment capture to occur as part of the existing Complete order interaction, then implement daily sales closeout and tender/cash reconciliation. Do not start a broad accounting ledger until the underlying transaction records and controls are in place. Verify local SQLite migrations and the complete customer-to-staff workflow before any production rollout.
+
+
+## Payment-at-completion implementation (in progress)
+- Work is underway on `feature/payment-at-order-completion` in both frontend and backend repositories; the `main-backup` branches preserve the pre-change main commits.
+- The existing Complete order action is being changed to ask staff explicitly whether payment was received. Staff can record CASH, external CARD terminal, or OTHER together with the amount received, or complete the order as unpaid.
+- The same completion confirmation is used by Orders and Kitchen. Completed-but-unpaid orders remain clearly marked as outstanding; completion alone is not treated as proof of collection.
+- The initial increment records one full tender equal to the order total. Partial and split tenders are intentionally deferred to the append-only tender-ledger stage; no gateway or card credentials are involved.
+- Backend contract and integration tests are being updated in parallel. Merge only after both repositories' required CI checks pass.
