@@ -312,3 +312,14 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 @media(max-width:520px){.staff-order-entry-grid{grid-template-columns:1fr}.staff-order-entry-footer{align-items:flex-start;flex-direction:column}.checkout-table-field{grid-column:auto}}
 
 .table-load-error{display:block;color:#9a453b;line-height:1.6}.checkout-table-field .text-button{display:inline-block;margin-left:6px;padding:0;text-decoration:underline}
+
+
+/* Staff payment recording */
+.order-payment-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:13px;padding:12px 13px;border:1px solid #e8ece5;background:#fafbf8}
+.order-payment-row>label{display:flex;align-items:center;gap:8px;color:#6b756a;font-size:10px}
+.order-payment-row select{padding:8px 10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#303a31;font:inherit}
+.order-payment-unpaid,.order-payment-paid{display:grid;gap:4px}
+.order-payment-unpaid strong{color:#8b6538;font-size:11px}
+.order-payment-paid strong{color:#3f7446;font-size:11px}
+.order-payment-unpaid span,.order-payment-paid span{color:#788176;font-size:10px}
+@media(max-width:520px){.order-payment-row{align-items:flex-start;flex-direction:column}.order-payment-row>label{width:100%;justify-content:space-between}.order-payment-row select{flex:1}}
