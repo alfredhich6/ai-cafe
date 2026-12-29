@@ -1,6 +1,6 @@
 # AI Café Product Roadmap
 
-Build the café application in this product order. Each area should be backed by real API data, secure server-side permissions, and a usable responsive workflow.
+Build the café application in this product order. Each area must use real persisted backend data, secure server-side permissions, clear metric definitions, and a usable responsive workflow.
 
 ## Six-part operations roadmap
 
@@ -29,12 +29,170 @@ Build the café application in this product order. Each area should be backed by
 
 6. **Settings** — real café configuration.
    - Implemented in frontend PR #34 and backend PR #13: persisted public café profile, Manager-only editor, public display name/tagline/contact details, server-side validation, and CSRF-protected updates.
-   - Currency, tax, payment, opening-hours, and order-acceptance settings are intentionally not included until their business rules and effects on orders/reporting are specified.
+   - Currency, tax, payment, opening-hours, and order-acceptance settings require explicit business rules before implementation.
    - Production migration/deployment and browser verification remain.
+
+## Next major product area: Accounting, financial control, and Business Intelligence
+
+**Goal:** give managers a reliable picture of what the café sold, what money was collected, what it owes, what it spent, where margins are being lost, and what actions need attention. This is a first-class management module, not just a sales chart page.
+
+### Product principles and accounting boundaries
+
+- **No online payment gateway.** Do not integrate Stripe, PayPal, or card processing. Card payments happen on the café's external terminal; cash and other offline tenders are collected by staff.
+- **Keep the existing order lifecycle.** Do not add a separate customer payment workflow or make payment collection a gateway transaction. Payment confirmation should be captured as part of the existing staff **Complete order** action (or its confirmation step): confirm amount received and tender type, then complete the order. The order's operational status remains the existing lifecycle; financial tender details are separate recorded facts, not invented order statuses.
+- Completion must not silently imply money was received. The completion action must explicitly capture paid / not paid, amount collected, tender method, and any permitted split tender. If a manager completes an unpaid order, retain a visible outstanding balance and include it in receivables/unpaid-order reporting.
+- Support CASH, external CARD TERMINAL, and OTHER initially. Design the data model so split tender, multiple tenders, refunds, and corrections can be added safely.
+- Never store card numbers, CVVs, PINs, bank credentials, or other sensitive payment credentials.
+- Distinguish gross sales, discounts, refunds, net sales, tax collected, tips, tender collected, and outstanding customer balances. Do not label order totals or completed orders as cash received.
+- Every financial figure must have a documented formula, source, time basis, currency, and inclusion/exclusion rules. Use decimal-safe monetary arithmetic, not floating-point calculations.
+- Use append-only financial events or controlled reversal/adjustment records for money-related history. Do not silently overwrite or delete posted financial records. Record who did what and when.
+- The system should clearly identify estimates and missing inputs. Do not fabricate food cost, labor cost, profit, tax, inventory, or cash balances when the required source data is not present.
+- Treat statutory accounting, tax filing, payroll compliance, and official financial statements as requiring jurisdiction-specific configuration and review by the café's accountant. The app's management reports must not claim to replace certified accounting software or professional advice.
+
+### A. Manager finance & BI workspace
+
+Create a dedicated **Finance / Reports** area, Manager-only by default, with a consistent filter bar:
+- Business date range (today, yesterday, week, month, quarter, year, custom).
+- Comparison period (previous period, previous year where data exists).
+- Business-day cutoff and timezone, configurable in Settings.
+- Order channel/type, dine-in/takeaway, product/category, tender type, staff member, and status filters where relevant.
+- Clear indication of last refresh, data completeness, and whether values are actual, estimated, or unavailable.
+- Drill-down from every KPI/chart segment into the exact source rows. Keep filters when navigating between charts and detail tables.
+
+Dashboard pages:
+1. **Financial overview:** net sales, gross sales, discounts, refunds, tax, tips, collected tenders, unpaid balance, gross margin (only when costs exist), operating expenses, and profit (only when a complete supported calculation exists). Show period-over-period changes and target variance.
+2. **Sales analysis:** trend over time, sales by hour/daypart/day of week, channel, dine-in vs takeaway, category, item, and staff where attribution is valid.
+3. **Payments & cash control:** tender mix, expected cash, recorded cash, cash over/short, external-card-terminal totals, other tenders, unpaid/completed orders, refunds, and reconciliation exceptions.
+4. **Costs & profitability:** food/beverage COGS, labor, prime cost, expense categories, gross profit, operating profit, and margin trends, with explicit missing-data warnings.
+5. **Menu intelligence:** item popularity, revenue contribution, contribution margin when recipe costs exist, category mix, modifiers/add-ons, low-performing items, and menu-engineering quadrants (stars, plowhorses, puzzles, dogs) only when both popularity and contribution margin are measurable.
+6. **Operations intelligence:** order volume, average order value, prep/fulfilment time, cancellation/refund rates, table turns, seat utilization, sales per available seat-hour where capacity/opening hours are known, and peak workload.
+7. **Budget & forecast:** budgets by period/category and actual-vs-budget variance; forecasts based on historical data with assumptions and confidence ranges, clearly separated from actual results.
+8. **Exceptions & alerts:** unusual discounts, voids/refunds, repeated corrections, unpaid completed orders, cash variances, missing closeouts, unusual cost changes, low stock (once inventory exists), and incomplete records.
+
+### B. Core accounting records and workflows
+
+1. **Sales journal / daily sales close**
+   - Produce a business-date sales summary from completed orders and recorded adjustments.
+   - Reconcile order totals to discounts, refunds, taxes, tips, and tender collections without double-counting.
+   - Manager shift/day close checklist, closeout notes, expected-vs-counted cash, external terminal batch total entered manually, variance reason, reviewer, and locked closeout with controlled reopen/audit trail.
+   - Late adjustments must be visible in the period they affect and linked to the original transaction.
+
+2. **Tender and cash management**
+   - Record one or more tender lines against an order, including method, amount, received timestamp, staff member, and reference/note where appropriate.
+   - Support split payments (for example cash plus external card terminal), partial payments, change given, and unpaid balances.
+   - Cash drawer sessions: opening float, cash sales, cash refunds, paid-outs, expected closing cash, counted closing cash, over/short, and manager sign-off.
+   - Manual external terminal settlement reconciliation; no gateway or bank connection assumed.
+   - Refunds and voids require reason, permission, original-order linkage, and immutable history. A refund is not the same as cancelling an unfulfilled order.
+
+3. **Expenses and supplier accounts**
+   - Expense categories and chart-of-accounts mapping; capture date, vendor, description, net/tax/gross amounts, due/paid dates, payment method, receipt/invoice attachment, recurring flag, and approving manager.
+   - Supplier directory, bills, due dates, partial payments, credits, and accounts-payable aging (current, 1–30, 31–60, 61–90, 90+ days).
+   - Purchase orders and goods-received workflow can follow; match invoice quantities/prices to purchase records and flag discrepancies.
+   - Track recurring rent, utilities, insurance, subscriptions, repairs, marketing, packaging, delivery commissions, and other operating expenses.
+   - Avoid claiming full accounts payable until bills, credits, payments, and opening balances are implemented.
+
+4. **Inventory, recipes, and cost of goods**
+   - Ingredient/product units, conversion factors, stock locations, suppliers, purchase prices, receiving, transfers, waste/spoilage, stock counts, and adjustments.
+   - Recipe/BOM for each menu item, ingredient quantities, yields, and current/weighted purchase cost.
+   - Theoretical usage from sold items vs actual usage from stock counts; variance and waste analysis.
+   - Calculate COGS and item contribution margin only when recipes, stock movements, and cost data are sufficiently complete.
+   - Stock valuation method and accounting treatment must be configurable and reviewed before formal reporting.
+
+5. **Labor and staff cost**
+   - Future shift scheduling and time-clock records, breaks, roles, hourly rates, overtime, and approved adjustments.
+   - Optional payroll import/manual payroll summary for gross wages, employer taxes, benefits, and other employment costs; do not build statutory payroll filing in this phase.
+   - Labor cost by day, role, and department; sales per labor hour; labor percentage; overtime and scheduled-vs-actual analysis.
+   - Tips are tracked separately as amounts collected/owed/distributed; do not treat tips as café revenue or wages without the correct accounting policy.
+
+6. **General ledger foundation**
+   - Configurable chart of accounts covering assets, liabilities, equity, income, cost of sales, and operating expenses.
+   - Double-entry journal entries with balanced debits/credits, source links, posting dates, period locks, reversal entries, and full audit trail.
+   - Opening balances, manual journals with approval, account reconciliation records, and period-end close.
+   - Map order sales, discounts, tax, tips, tenders, refunds, supplier bills, inventory, and payroll summaries to ledger accounts.
+   - Build trial balance, general ledger, income statement/P&L, balance sheet, and cash-flow statement only after the underlying journal and opening-balance workflows are reliable.
+   - Export accountant-ready transaction detail and journal summaries. Integration/export to external accounting software may be considered later, but is not a payment gateway.
+
+### C. Essential KPI catalogue (definitions must be documented)
+
+**Sales and revenue**
+- Gross sales: sum of item selling prices before discounts/refunds, using a defined tax-inclusive or tax-exclusive basis.
+- Discounts and comps: separately totalled by type, authorizing staff, and reason.
+- Refunds/voids: separately reported and linked to original orders.
+- Net sales: gross sales minus discounts and refunds, excluding sales tax and tips when the configured accounting policy requires it.
+- Average order value: net sales divided by eligible completed orders; disclose the order population.
+- Covers/guest count and average spend per guest only when guest counts are captured reliably.
+- Sales mix by category/item/channel/daypart; same-period growth only for comparable periods.
+- Tax collected and tips collected shown as separate liabilities/collections, not silently included in revenue.
+
+**Cash and payments**
+- Collected amount by tender; unpaid amount = amount due less valid tender allocations.
+- Expected cash = opening float + cash receipts - cash refunds - paid-outs, adjusted for recorded change handling.
+- Cash over/short = counted closing cash - expected cash.
+- External card terminal variance = manually entered terminal settlement less recorded card-terminal tender, with settlement date and batch reference.
+- Refund rate, discount rate, void rate, and unpaid-completed-order rate with clear denominators.
+
+**Costs and profitability**
+- COGS % = cost of goods sold / net sales (or configured food/beverage sales base).
+- Gross profit = net sales - COGS; gross margin % = gross profit / net sales.
+- Labor % = defined labor cost / net sales.
+- Prime cost = COGS + labor cost; prime cost % = prime cost / net sales.
+- Operating expenses by account/category; operating profit only when all required costs and allocations are available.
+- Budget variance = actual - budget, displayed in currency and percentage; handle zero-budget cases explicitly.
+- Inventory turnover, waste %, theoretical-vs-actual usage, and stock variance only after inventory data exists.
+
+**Operational and menu performance**
+- Order count, cancellation rate, average preparation/fulfilment time, on-time-ready rate, and peak order load.
+- Table turn rate and seat utilization only with reliable seating/opening-hour data.
+- Sales per labor hour only when hours are recorded; revenue per available seat-hour only when operating hours and seat capacity are configured.
+- Item popularity, revenue share, and contribution margin; do not infer profitability from sales volume alone.
+
+### D. BI visualization and table standards
+
+Use charts to reveal patterns and tables to support investigation. Every chart must have a title, unit/currency, period, legend where needed, accessible labels, and a clear empty/insufficient-data state. Avoid 3D charts and misleading truncated axes.
+
+Recommended visual forms:
+- Line/area: daily/weekly sales, tender collections, expense and margin trends.
+- Grouped/stacked bars: sales by category/channel/daypart, tender mix, budget vs actual, cost composition.
+- Horizontal ranked bars: top/bottom items, categories, suppliers, expense accounts, staff metrics.
+- Heatmaps: day-of-week vs hour sales/order volume and workload.
+- Waterfall: gross-to-net sales bridge, profit bridge, and cash movement where inputs are complete.
+- Donut only for a small number of mutually exclusive parts (e.g. tender mix); always show exact values and avoid it for long category lists.
+- Scatter/quadrant: menu popularity vs contribution margin, with thresholds and source data visible.
+- KPI cards with period comparison and target status, never unexplained standalone numbers.
+
+Every report also needs a sortable, searchable, paginated detail table with totals, subtotals, drill-through, stable row identifiers, and export (CSV first; XLSX/PDF where useful). Include report filters in exports and show generation time, timezone, currency, and applied filters. Support column selection and sensible precision. Charts and tables must use the same filtered dataset and definitions.
+
+### E. Permissions, audit, and data integrity
+
+- Managers own finance configuration, closeouts, budgets, account mappings, approvals, and period locks.
+- Staff permissions are least-privilege: only the actions required for order completion, tender capture, and assigned cash-drawer tasks.
+- Audit actor, timestamp, action, source record, before/after values, and reason for every financial change.
+- Never hard-delete posted financial events. Use reversals and linked corrections.
+- Prevent duplicate tender capture, overpayment beyond configured rules, cross-order allocations, invalid currency mixing, and posting into locked periods.
+- Server validates every calculation and permission; UI is not the source of truth.
+- Use deterministic decimal arithmetic, idempotency protection for completion/payment actions, database constraints, and transactional writes.
+- Define retention, backup/restore, access logging, and export permissions before production use.
+
+### F. Delivery sequence for the accounting and BI programme
+
+Deliver in independently testable increments, backend first where a new data contract is required:
+
+1. **Payment-at-completion foundation:** revise the current payment-recording UI so tender confirmation is part of the existing Complete order action, not a separate payment button/status workflow. Add explicit paid/unpaid confirmation, tender method, amount, partial/split tender support as agreed, receipt display, duplicate protection, and audit history. Preserve the existing order statuses. Do not merge a UI that implies completion automatically proves collection.
+2. **Daily sales and manager closeout:** sales summary, tender breakdown, cash drawer open/close, expected-vs-counted cash, external terminal totals, variances, and closeout report.
+3. **Finance overview and BI framework:** Manager-only filters, metric definitions, KPI cards, chart library patterns, drill-down tables, CSV export, comparison periods, and accessible loading/error states.
+4. **Sales, discounts, refunds, and menu analytics:** daily/period sales, category/item/channel/daypart analysis, discounts, comps, cancellations, refunds, and exception reports.
+5. **Expense and supplier bookkeeping:** expense capture, receipts, supplier bills, approvals, due dates, and payable aging.
+6. **Inventory and recipe costing:** purchasing/stock movements, recipes, COGS, waste, theoretical-vs-actual usage, and contribution margin.
+7. **Labor and prime-cost analytics:** shifts/time records or payroll imports, labor cost, labor percentage, and prime cost.
+8. **General ledger and financial statements:** chart of accounts, double-entry journals, reconciliations, trial balance, P&L, balance sheet, cash flow, and period close.
+9. **Budgets, forecasts, alerts, and accountant exports:** budget-vs-actual, transparent forecasts, exception alerts, scheduled reports, and accountant-ready exports.
+10. **Hardening and independent verification:** migration/backup restore tests, financial invariants, role/permission tests, reconciliation tests, large date-range performance, audit verification, accessibility, and browser end-to-end testing.
+
+Do not attempt to implement every accounting capability in one large change. Each increment needs an approved data model, migration, API contract, permission rules, metric definitions, tests, and an updated STATUS.md. Do not claim a report is complete when its source records are not yet captured.
 
 ## Product-wide quality requirements
 
-- Use only verified backend endpoints and actual response fields; do not fabricate orders, menu items, staff, tables, or sales.
+- Use only verified backend endpoints and actual response fields; do not fabricate orders, menu items, staff, tables, expenses, inventory, labor, or sales.
 - Keep session authentication, CSRF, active-account checks, and role authorization enforced by the backend.
 - Preserve accessible keyboard navigation, loading/error/empty states, and responsive layouts.
 - Add API contract and browser end-to-end coverage for the real customer and staff workflows.
