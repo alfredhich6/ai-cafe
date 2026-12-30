@@ -468,8 +468,8 @@ test('Manager Inventory exposes audited manual base-currency revaluation control
   assert.ok(valuation.includes('BASE_CURRENCY_REVALUATION'));
   assert.ok(valuation.includes('Historical supplier invoices and prior valuation events keep their original currencies.'));
   assert.ok(valuation.includes('No exchange rate is fetched automatically.'));
-  assert.match(styles, /\\.inventory-currency-change-form/);
-  assert.match(styles, /\\.inventory-currency-history-row/);
+  assert.match(styles, /\.inventory-currency-change-form/);
+  assert.match(styles, /\.inventory-currency-history-row/);
 });
 
 test('staff sign-in fallback renders only its own form and cannot reference inventory state', () => {
