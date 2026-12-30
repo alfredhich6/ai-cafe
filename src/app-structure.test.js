@@ -387,7 +387,7 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes("save('/staff/inventory/locations', 'POST'"));
   assert.ok(app.includes("'/staff/inventory/ingredients/' + encodeURIComponent(item.id) + '/active'"));
   assert.ok(app.includes("'/staff/inventory/locations/' + encodeURIComponent(item.id) + '/active'"));
-  assert.ok(app.includes('Stock on hand, inventory valuation, recipes and cost of goods are not calculated'));
+  assert.ok(app.includes('Stock on hand, purchase prices, stock valuation, unit conversions, recipes and cost of goods are not calculated until their movement and costing records are implemented'));
   assert.match(styles, /\.inventory-master-grid/);
   assert.match(styles, /\.inventory-master-record/);
 });
