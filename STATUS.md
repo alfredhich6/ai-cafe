@@ -332,3 +332,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Completed order cards now display the backend's explanatory note when ingredient costing is `NOT_ASSESSED`, including when the café does not track inventory ingredients. Older records without a note retain a neutral historical fallback.
 - Added a frontend structure regression test for the explanation. This keeps sales/order completion usable without requiring inventory setup and avoids presenting an unconfigured costing module as a failure.
 - Frontend PR #81 merged to `main` as `0f19385a3011d960ce1b0bd3f4153f6e405e8c53`; exact-head CI run #52744359163 passed API-client/structure tests and the Vite production build. No database or separate Tables preview-branch changes.
+
+
+## Inventory independence from Purchasing — implementation in progress (2026-12-30)
+
+- Inventory workspace now loads ingredients, locations, stock balances/movements, recipes, usage analysis and valuation without requesting supplier or purchase-pack data.
+- Replaced the supplier-pack-dependent receipt form with **Receive stock manually**. Staff can record an ingredient, location, base-unit quantity, reason and optional documented total value in the current inventory base currency.
+- Removed supplier purchase-pack management and supplier price-coverage reporting from Inventory; these belong to the future optional Purchasing workspace.
+- Unknown receipt cost is left unvalued; the UI does not invent a cost. Supplier-linked receipt APIs remain available for the later Purchasing integration.
+- Frontend structure regression tests now assert Inventory does not require supplier or purchase-pack endpoints.
+- Frontend PR is in progress. Do not mark Inventory complete until frontend/backend CI passes and the user completes local Windows SQLite testing. Future test sequence: Inventory alone now; after Purchasing exists, combined Inventory+Purchasing and Purchasing-only tests.

@@ -348,3 +348,13 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [ ] Show actual posted ingredient COGS by currency and business date in Finance; distinguish pending and historical not-assessed orders.
 - [ ] Include order-level COGS status/amount/currency and costing note in the filtered CSV export.
 - Backend dependency: backend branch `feature/finance-actual-cogs-report`.
+
+
+## Inventory-only completion and verification
+
+- [x] Remove supplier and purchase-pack API calls from the Inventory workspace data-loading path.
+- [x] Add a supplier-independent manual stock receipt form with optional documented total value in the current inventory base currency.
+- [x] Keep supplier packs, supplier price history and supplier-linked receipts out of the Inventory UI; these are reserved for the optional Purchasing workspace.
+- [ ] Pass frontend and backend CI on the matching pull requests.
+- [ ] Complete the local Windows SQLite Inventory-only scenario before marking Inventory complete.
+- [ ] After Purchasing is implemented, test (1) integrated Purchasing receipts into Inventory and (2) Purchasing workflows independently.
