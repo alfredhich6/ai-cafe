@@ -1382,6 +1382,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const selectedReceiptPack = activePacks.find(pack => pack.id === receiptForm.purchasePackId);
+  const receiptPrices = Array.isArray(selectedReceiptPack?.prices) ? selectedReceiptPack.prices : [];
 
   async function save(path, method, payload, success) {
     setBusy(path); setError(''); setNotice('');
