@@ -5,6 +5,7 @@ import test from 'node:test';
 const app = await readFile(new URL('./App.jsx', import.meta.url), 'utf8');
 const styles = await readFile(new URL('./styles.css', import.meta.url), 'utf8');
 const valuation = await readFile(new URL('./InventoryValuation.jsx', import.meta.url), 'utf8');
+const recipeCostEstimates = await readFile(new URL('./InventoryRecipeCostEstimates.jsx', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
   assert.match(app, /href="#main-content">Skip to content/);
@@ -495,4 +496,22 @@ test('staff sign-in fallback renders only its own form and cannot reference inve
   assert.match(app, /const needsLogin = state\.error\?\.status === 401/);
   assert.match(app, /needsLogin \? setupState\.loading/);
   assert.match(app, /<StaffLogin onLogin=\{signIn\}/);
+});
+
+
+test('Manager inventory shows location-based recipe cost estimates without implying actual COGS or profit', () => {
+  assert.match(app, /import InventoryRecipeCostEstimates from '\.\/InventoryRecipeCostEstimates\.jsx';/);
+  assert.match(app, /<InventoryRecipeCostEstimates locations=\{locations\} menuItems=\{menuItems\} loading=\{loading\} \/>/);
+  assert.match(recipeCostEstimates, /\/staff\/inventory\/valuation\/recipe-costs\?/);
+  assert.match(recipeCostEstimates, /locationId: selectedLocationId/);
+  assert.match(recipeCostEstimates, /COSTED_ESTIMATE/);
+  assert.match(recipeCostEstimates, /INCOMPLETE_COST/);
+  assert.match(recipeCostEstimates, /NO_RECIPE/);
+  assert.match(recipeCostEstimates, /estimatedBatchCost/);
+  assert.match(recipeCostEstimates, /estimatedCostPerMenuUnit/);
+  assert.match(recipeCostEstimates, /Ingredient cost breakdown/);
+  assert.match(recipeCostEstimates, /not actual sale COGS or profit/);
+  assert.match(recipeCostEstimates, /does not deduct stock/);
+  assert.match(styles, /\.inventory-recipe-cost-card/);
+  assert.match(styles, /\.inventory-recipe-cost-summary/);
 });
