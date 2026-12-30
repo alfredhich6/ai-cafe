@@ -244,10 +244,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - This is a readiness/purchase-price report only, not current-stock valuation, FIFO/weighted-average inventory cost, recipe costing, COGS, margin or profit. No production deployment.
 
 
-## Staff workspace white-screen diagnosis — fix in review (2026-12-30)
+## Staff workspace white-screen fix — merged 2026-12-30
 
-- Investigated the reported 401 responses from `/api/v1/staff/dashboard` and `/api/v1/staff/terminals/current`. Those 401 responses are expected when the browser has not authenticated or enrolled a trusted staff terminal; staff APIs remain protected.
-- Found the frontend white-screen cause: the `StaffLogin` fallback accidentally contained a duplicate Inventory purchase-pack form. It referenced Inventory-only variables that are not in scope and nested a form inside another form, causing the unauthenticated staff screen to crash while rendering.
-- Branch `fix/staff-workspace-white-screen` removes the misplaced Inventory block and adds regression tests that the login fallback contains only its own form and no Inventory references.
-- The fix does not change backend authentication, terminal cookies, CORS, or endpoint authorization. Required frontend CI and PR review are pending.
-- No production deployment. Local browser verification remains separate.
+- Frontend PR #64 merged to `main` as `8ab72b8e056e3bfcbe4b018c8dcd63ecfaaa7d1f`.
+- Root cause: the `StaffLogin` fallback contained the Inventory purchase-pack form, referencing state and handlers outside its scope and nesting a form. When protected staff requests returned 401, React crashed while rendering the sign-in fallback.
+- The purchase-pack and supplier price-history UI is now correctly located inside `InventoryManagement`; the sign-in screen contains only the login form.
+- Regression test verifies the login fallback has no Inventory-only references or nested forms. Frontend CI run #166 passed API-client/structure tests and the Vite production build.
+- Authentication behavior is unchanged: unauthenticated 401 responses remain expected, staff endpoints stay protected, and trusted-terminal enrollment is still Manager-authorized. No production backend deployment.
+- Local browser verification remains outstanding.
