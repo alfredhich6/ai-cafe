@@ -421,9 +421,12 @@ test('Manager Inventory works independently without Purchasing or supplier recor
   assert.ok(app.includes('function addRecipeLine()'));
   assert.ok(app.includes('Recipes & bill of materials'));
   assert.ok(app.includes('Recipe yield (portions)'), 'recipe yield should describe the number of menu portions produced');
-  assert.ok(app.includes('Ingredient quantity ('), 'ingredient usage should be labelled separately from recipe yield');
-  assert.ok(app.includes('0.018 kg = 18 g'), 'kilogram-based ingredients should show a clear gram conversion example');
-  assert.ok(app.includes('Enter it in this ingredient’s base unit'), 'recipe ingredient quantities should explain the canonical base-unit requirement');
+  assert.ok(app.includes('Ingredient quantity ({recipeEntryUnit(ingredient?.baseUnit)})'), 'recipe ingredient inputs should use small practical units');
+  assert.ok(app.includes("case 'KG':\n    case 'G': return 'g'"), 'weight-based recipe quantities should be entered in grams');
+  assert.ok(app.includes("case 'L':\n    case 'ML': return 'ml'"), 'volume-based recipe quantities should be entered in millilitres');
+  assert.ok(app.includes('recipeQuantityToStockUnit(line.quantityRecipe, ingredient?.baseUnit)'), 'recipe quantities should be converted to the ingredient stock unit before saving');
+  assert.ok(app.includes('18 g = 0.018 kg'), 'kilogram stock units should receive gram recipe quantities converted to kilograms');
+  assert.ok(app.includes('250 ml = 0.25 L'), 'litre stock units should receive millilitre recipe quantities converted to litres');
   assert.ok(app.includes('Saved recipe versions'));
   assert.ok(app.includes('Theoretical usage & stock variance'));
   assert.ok(app.includes('recipeMappedUnits'));
