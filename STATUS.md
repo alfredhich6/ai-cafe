@@ -212,3 +212,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Saving a revision preserves previous versions and their lines. Decimal quantity text is sent without converting through JavaScript floating-point arithmetic.
 - Recipe definition only: no stock deduction, theoretical usage, purchase-price allocation, food cost/COGS/margin/profit or production batches.
 - Local browser testing against SQLite remains separate from CI/merge. No production backend deployment.
+
+
+## Inventory theoretical usage and variance analysis — in review (2026-12-30)
+
+- Backend branch `feature/inventory-usage-analysis` adds recipe revision snapshots to new order lines and a Manager-only usage-analysis endpoint; frontend consumes the endpoint.
+- Inventory loads a 30-business-day report using the browser's IANA time zone. It shows theoretical ingredient usage from completed orders, recorded waste, signed stock-count adjustments and counts of sold menu units without a recipe snapshot.
+- Order lines retain the recipe revision that existed when the order was placed. Older orders and items without a recipe remain visibly unmapped; the UI does not backfill history.
+- Theoretical usage is calculated by dividing each recipe batch quantity by its yield and multiplying by the sold menu-item quantity.
+- Waste and count adjustments are shown separately from theoretical usage. No stock is deducted and no purchase costs, valuation, food cost, COGS, margin or profit are calculated.
+- Frontend and backend CI pending. Browser verification against local SQLite remains separate. No production deployment.
