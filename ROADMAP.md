@@ -303,3 +303,9 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 ## Evidence-backed count-gain valuation UI
 - [x] Add a Manager form for the additional unvalued quantity shown on OUT_OF_SYNC balances, with source currency/amount, foreign FX provenance, reference and reason (frontend PR #70; backend PR #56).
 - Preserve the existing valued quantity and moving average; only the additional quantity receives the supplied evidence-backed value.
+
+
+## Location-based recipe cost estimate UI
+- [ ] Add a Manager Inventory panel to select an active stock location and view the latest recipe version's current theoretical cost estimate (frontend branch `feature/recipe-cost-estimates-manager-ui`; in review).
+- [ ] Display batch/per-menu-unit cost only when all ingredient valuations are synchronized; show line-level missing valuation status and coverage otherwise.
+- [ ] Keep estimate distinct from actual sale COGS, margin and profit. Backend dependency: PR #59.
