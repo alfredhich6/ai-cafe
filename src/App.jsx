@@ -9,7 +9,7 @@ const sections = [
 const copy = {
   overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
   finance: ['MANAGER FINANCE', 'Finance overview & BI', 'Understand sales trends, collected tenders, outstanding balances and daily cash reconciliation.'],
-  inventory: ['STOCK CONTROL', 'Inventory foundations', 'Set up ingredients and storage locations before recording stock movements and recipe costs.'],
+  inventory: ['STOCK CONTROL', 'Inventory management', 'Manage ingredients, stock movements and versioned recipes; costing remains unavailable until its source records are ready.'],
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A live ticket board for the team preparing every order.'],
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
@@ -1361,6 +1361,8 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const purchasePacks = Array.isArray(data?.purchasePacks) ? data.purchasePacks : [];
   const balances = Array.isArray(data?.balances) ? data.balances : [];
   const movements = Array.isArray(data?.movements) ? data.movements : [];
+  const menuItems = Array.isArray(data?.menuItems) ? data.menuItems : [];
+  const recipes = Array.isArray(data?.recipes) ? data.recipes : [];
   const activeIngredients = ingredients.filter(item => item.active);
   const activeLocations = locations.filter(item => item.active);
   const activeIngredientIds = new Set(activeIngredients.map(item => item.id));
@@ -1372,6 +1374,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const [wasteForm, setWasteForm] = useState({ ingredientId: '', locationId: '', quantityBase: '', reason: '', reference: '' });
   const [transferForm, setTransferForm] = useState({ ingredientId: '', sourceLocationId: '', destinationLocationId: '', quantityBase: '', reason: '', reference: '' });
   const [countForm, setCountForm] = useState({ ingredientId: '', locationId: '', countedQuantityBase: '0', reason: '' });
+  const [recipeForm, setRecipeForm] = useState({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '' }] });
   const [ingredientForm, setIngredientForm] = useState({ name: '', baseUnit: 'G', notes: '' });
   const [locationForm, setLocationForm] = useState({ name: '', description: '' });
   const [busy, setBusy] = useState('');
@@ -1466,6 +1469,31 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     if (saved) setCountForm(current => ({ ...current, reason: '' }));
   }
 
+  function updateRecipeLine(index, field, value) {
+    setRecipeForm(current => ({ ...current, lines: current.lines.map((line, lineIndex) => lineIndex === index ? { ...line, [field]: value } : line) }));
+  }
+  function addRecipeLine() {
+    setRecipeForm(current => current.lines.length >= 100 ? current : ({ ...current, lines: [...current.lines, { ingredientId: '', quantityBase: '' }] }));
+  }
+  function removeRecipeLine(index) {
+    setRecipeForm(current => ({ ...current, lines: current.lines.length <= 1 ? current.lines : current.lines.filter((_, lineIndex) => lineIndex !== index) }));
+  }
+  async function createRecipe(event) {
+    event.preventDefault();
+    const yieldQuantity = Number(recipeForm.yieldQuantity);
+    const lines = recipeForm.lines.map(line => ({ ingredientId: line.ingredientId, quantityBase: line.quantityBase }));
+    if (!recipeForm.menuItemId || !Number.isFinite(yieldQuantity) || yieldQuantity <= 0 ||
+        lines.some(line => !line.ingredientId || !Number.isFinite(Number(line.quantityBase)) || Number(line.quantityBase) <= 0) ||
+        new Set(lines.map(line => line.ingredientId)).size !== lines.length) {
+      setError('Choose a menu item and unique ingredients, then enter positive batch yield and ingredient quantities.');
+      return;
+    }
+    const saved = await save('/staff/inventory/recipes', 'POST', {
+      menuItemId: recipeForm.menuItemId, yieldQuantity: recipeForm.yieldQuantity, notes: recipeForm.notes || null, lines,
+    }, 'A new recipe version has been saved. Earlier versions remain in history.');
+    if (saved) setRecipeForm({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '' }] });
+  }
+
   return <div className="inventory-workspace">
     <section className="inventory-intro data-panel">
       <div><p className="eyebrow">INVENTORY SETUP</p><h2>Build the stock catalogue.</h2><p className="table-panel-subtitle">Create ingredients using a consistent base unit and define the places where stock will be stored.</p></div>
@@ -1494,6 +1522,41 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         <div><strong>{item.name}</strong><small>{item.baseUnit} · {item.active ? 'Active' : 'Inactive'}{item.notes ? ' · ' + item.notes : ''}</small></div>
         <button className="quiet-button" disabled={Boolean(busy) || loading} onClick={() => save('/staff/inventory/ingredients/' + encodeURIComponent(item.id) + '/active', 'PATCH', { active: !item.active }, item.active ? 'Ingredient deactivated.' : 'Ingredient activated.')}>{item.active ? 'Deactivate' : 'Activate'}</button>
       </article>) : <p className="panel-empty">No ingredients have been created yet.</p>}
+    </section>
+    <section className="data-panel inventory-recipe-panel">
+      <div className="panel-heading"><div><h2>Recipes & bill of materials</h2><p className="table-panel-subtitle">Link a menu item to the ingredients used in one batch. Ingredient quantities use each ingredient's canonical base unit.</p></div><span>{recipes.length} saved versions</span></div>
+      <form className="manager-form inventory-recipe-form" onSubmit={createRecipe}>
+        <label>Menu item<select value={recipeForm.menuItemId} onChange={event => setRecipeForm(current => ({ ...current, menuItemId: event.target.value }))} required>
+          <option value="">Select menu item</option>{menuItems.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>
+        <label>Batch yield (portions)<input type="number" min="0.000000001" step="any" value={recipeForm.yieldQuantity} onChange={event => setRecipeForm(current => ({ ...current, yieldQuantity: event.target.value }))} required /></label>
+        <label>Preparation notes<input value={recipeForm.notes} onChange={event => setRecipeForm(current => ({ ...current, notes: event.target.value }))} maxLength={1000} placeholder="Optional preparation or yield notes" /></label>
+        <div className="inventory-recipe-lines">
+          <div className="panel-heading"><h3>Ingredients for this batch</h3><button type="button" className="quiet-button" onClick={addRecipeLine} disabled={recipeForm.lines.length >= 100 || !activeIngredients.length}>Add ingredient</button></div>
+          {recipeForm.lines.map((line, index) => {
+            const ingredient = activeIngredients.find(item => item.id === line.ingredientId);
+            return <div className="inventory-recipe-line" key={index}>
+              <label>Ingredient<select value={line.ingredientId} onChange={event => updateRecipeLine(index, 'ingredientId', event.target.value)} required>
+                <option value="">Select ingredient</option>{activeIngredients.map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
+              </select></label>
+              <label>Batch quantity ({ingredient?.baseUnit || 'base unit'})<input type="number" min="0.000000001" step="any" value={line.quantityBase} onChange={event => updateRecipeLine(index, 'quantityBase', event.target.value)} required placeholder="e.g. 250" /></label>
+              <button type="button" className="quiet-button" onClick={() => removeRecipeLine(index)} disabled={recipeForm.lines.length <= 1} aria-label={'Remove ingredient line ' + (index + 1)}>Remove</button>
+            </div>;
+          })}
+        </div>
+        <button className="action-button" disabled={Boolean(busy) || loading || !menuItems.length || !activeIngredients.length}>{busy === '/staff/inventory/recipes' ? 'Saving…' : 'Save new recipe version'}</button>
+        {!menuItems.length && <small className="form-hint">Create a menu item in Menu management before adding its recipe.</small>}
+        {!activeIngredients.length && <small className="form-hint">Create at least one active ingredient first.</small>}
+      </form>
+      <div className="inventory-recipe-history">
+        <div className="panel-heading"><h3>Saved recipe versions</h3><span>Newest first · previous versions retained</span></div>
+        {recipes.length ? recipes.map(recipe => <article className="inventory-recipe-record" key={recipe.id}>
+          <div className="inventory-recipe-record-heading"><div><strong>{recipe.menuItemName}</strong><small>Version {recipe.version} · yields {Number(recipe.yieldQuantity).toLocaleString(undefined, { maximumFractionDigits: 6 })} {recipe.yieldUnit || 'EACH'} · saved by {recipe.createdBy}</small></div><span>{new Date(recipe.createdAt).toLocaleString()}</span></div>
+          <ul>{recipe.lines.map(line => <li key={line.id}>{line.ingredientName}: {Number(line.quantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {line.baseUnit}</li>)}</ul>
+          {recipe.notes && <p className="table-panel-subtitle">{recipe.notes}</p>}
+        </article>) : <p className="panel-empty">No recipes have been saved yet. Add a menu item and active ingredients to create the first BOM.</p>}
+      </div>
+      <p className="finance-footnote">Recipe versions are append-only. This setup does not deduct stock, calculate theoretical usage, assign purchase costs, or calculate food cost, COGS or profit.</p>
     </section>
     <section className="data-panel">
       <div className="panel-heading"><div><h2>Stock locations</h2><p className="table-panel-subtitle">Examples include the main kitchen, dry store, refrigerator and freezer.</p></div><span>{locations.length} records</span></div>
@@ -1643,7 +1706,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       apiRequest('/staff/inventory/ingredients', options), apiRequest('/staff/inventory/locations', options),
       apiRequest('/staff/finance/suppliers', options), apiRequest('/staff/inventory/purchase-packs', options),
       apiRequest('/staff/inventory/balances', options), apiRequest('/staff/inventory/movements', options),
-    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements]) => {
+      apiRequest('/staff/menu/items', options), apiRequest('/staff/inventory/recipes', options),
+    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements, menuItems, recipes]) => {
       const packs = Array.isArray(purchasePacks) ? purchasePacks : [];
       const withPrices = await Promise.all(packs.map(async pack => {
         try {
@@ -1661,6 +1725,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         purchasePacks: withPrices,
         balances: Array.isArray(balances) ? balances : [],
         movements: Array.isArray(movements) ? movements : [],
+        menuItems: Array.isArray(menuItems) ? menuItems : [],
+        recipes: Array.isArray(recipes) ? recipes : [],
       };
     });
     else if (section === 'finance') {

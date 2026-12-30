@@ -202,3 +202,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Purchase price history is not treated as inventory value. No inventory valuation, recipe costing, COGS, margin or profit is calculated.
 - Existing GitHub Pages build/deploy workflow for the preceding PR #50 completed successfully. No separate production server or backend deployment was performed.
 - Remaining: real-browser verification against the local SQLite backend. This is separate from CI/merge and no production server changes are authorized.
+
+
+## Recipe and bill-of-materials management — in review (2026-12-30)
+
+- Backend branch `feature/recipe-bom-management` adds Manager-only versioned recipe APIs and SQLite V12/PostgreSQL V18 forward migrations; frontend consumes those endpoints.
+- Inventory now loads existing menu items and recipe revisions. Manager can link a menu item to a recipe, enter a batch yield, add ingredient lines in each ingredient's canonical base unit, and review saved versions.
+- Saving a revised recipe creates a new version; earlier versions remain visible and unchanged.
+- Decimal quantity text is sent without converting it through JavaScript floating-point arithmetic.
+- This is recipe definition only. It does not deduct stock, calculate theoretical usage, allocate purchase prices, calculate food cost/COGS/margin/profit or create production batches.
+- Frontend and backend CI are pending. Browser testing against the local SQLite backend remains separate. No production deployment.
