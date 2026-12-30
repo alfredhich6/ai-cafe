@@ -32,6 +32,26 @@ function messageFor(error) {
   if (error?.status === 403) return 'Your account does not have permission to access this area.';
   return error?.body?.detail || error?.message || 'The café service returned an unexpected response.';
 }
+function recipeEntryUnit(baseUnit) {
+  switch (String(baseUnit || '').toUpperCase()) {
+    case 'KG':
+    case 'G': return 'g';
+    case 'L':
+    case 'ML': return 'ml';
+    case 'EACH': return 'each';
+    default: return baseUnit || 'unit';
+  }
+}
+
+function recipeQuantityToStockUnit(quantity, baseUnit) {
+  const value = Number(quantity);
+  switch (String(baseUnit || '').toUpperCase()) {
+    case 'KG':
+    case 'L': return value / 1000;
+    default: return value;
+  }
+}
+
 function localBusinessDate(timeZone) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -1383,7 +1403,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const [wasteForm, setWasteForm] = useState({ ingredientId: '', locationId: '', quantityBase: '', reason: '', reference: '' });
   const [transferForm, setTransferForm] = useState({ ingredientId: '', sourceLocationId: '', destinationLocationId: '', quantityBase: '', reason: '', reference: '' });
   const [countForm, setCountForm] = useState({ ingredientId: '', locationId: '', countedQuantityBase: '0', reason: '' });
-  const [recipeForm, setRecipeForm] = useState({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '', stockLocationId: '' }] });
+  const [recipeForm, setRecipeForm] = useState({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityRecipe: '', stockLocationId: '' }] });
   const [ingredientForm, setIngredientForm] = useState({ name: '', baseUnit: 'G', notes: '' });
   const [locationForm, setLocationForm] = useState({ name: '', description: '' });
   const [busy, setBusy] = useState('');
@@ -1470,7 +1490,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     setRecipeForm(current => ({ ...current, lines: current.lines.map((line, lineIndex) => lineIndex === index ? { ...line, [field]: value } : line) }));
   }
   function addRecipeLine() {
-    setRecipeForm(current => current.lines.length >= 100 ? current : ({ ...current, lines: [...current.lines, { ingredientId: '', quantityBase: '', stockLocationId: '' }] }));
+    setRecipeForm(current => current.lines.length >= 100 ? current : ({ ...current, lines: [...current.lines, { ingredientId: '', quantityRecipe: '', stockLocationId: '' }] }));
   }
   function removeRecipeLine(index) {
     setRecipeForm(current => ({ ...current, lines: current.lines.length <= 1 ? current.lines : current.lines.filter((_, lineIndex) => lineIndex !== index) }));
@@ -1478,9 +1498,12 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   async function createRecipe(event) {
     event.preventDefault();
     const yieldQuantity = Number(recipeForm.yieldQuantity);
-    const lines = recipeForm.lines.map(line => ({ ingredientId: line.ingredientId, quantityBase: line.quantityBase, stockLocationId: line.stockLocationId }));
+    const lines = recipeForm.lines.map(line => {
+      const ingredient = activeIngredients.find(item => item.id === line.ingredientId);
+      return { ingredientId: line.ingredientId, quantityBase: String(recipeQuantityToStockUnit(line.quantityRecipe, ingredient?.baseUnit)), stockLocationId: line.stockLocationId };
+    });
     if (!recipeForm.menuItemId || !Number.isFinite(yieldQuantity) || yieldQuantity <= 0 ||
-        lines.some(line => !line.ingredientId || !line.stockLocationId || !Number.isFinite(Number(line.quantityBase)) || Number(line.quantityBase) <= 0) ||
+        recipeForm.lines.some(line => !line.ingredientId || !line.stockLocationId || !Number.isFinite(Number(line.quantityRecipe)) || Number(line.quantityRecipe) <= 0) ||
         new Set(lines.map(line => line.ingredientId)).size !== lines.length) {
       setError('Choose a menu item, unique ingredients, a source stock location for every line, and positive batch yield and ingredient quantities.');
       return;
@@ -1488,7 +1511,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     const saved = await save('/staff/inventory/recipes', 'POST', {
       menuItemId: recipeForm.menuItemId, yieldQuantity: recipeForm.yieldQuantity, notes: recipeForm.notes || null, lines,
     }, 'A new recipe version has been saved. Earlier versions remain in history.');
-    if (saved) setRecipeForm({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '', stockLocationId: '' }] });
+    if (saved) setRecipeForm({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityRecipe: '', stockLocationId: '' }] });
   }
 
   return <div className="inventory-workspace">
@@ -1537,7 +1560,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
               <label>Ingredient<select value={line.ingredientId} onChange={event => updateRecipeLine(index, 'ingredientId', event.target.value)} required>
                 <option value="">Select ingredient</option>{activeIngredients.map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
               </select></label>
-              <label>Ingredient quantity ({ingredient?.baseUnit || 'base unit'})<input type="number" min="0.000000001" step="any" value={line.quantityBase} onChange={event => updateRecipeLine(index, 'quantityBase', event.target.value)} required placeholder={ingredient?.baseUnit === 'KG' ? 'e.g. 0.018' : ingredient?.baseUnit === 'G' ? 'e.g. 18' : ingredient?.baseUnit === 'L' ? 'e.g. 0.25' : ingredient?.baseUnit === 'ML' ? 'e.g. 250' : 'e.g. 1'} /><small className="form-hint">Amount consumed for the recipe yield above. Enter it in this ingredient’s base unit{ingredient?.baseUnit === 'KG' ? ' (for example, 0.018 kg = 18 g)' : ingredient?.baseUnit === 'G' ? ' (for example, 18 g)' : ingredient?.baseUnit === 'L' ? ' (for example, 0.25 L = 250 ml)' : ingredient?.baseUnit === 'ML' ? ' (for example, 250 ml)' : ''}.</small></label>
+              <label>Ingredient quantity ({recipeEntryUnit(ingredient?.baseUnit)})<input type="number" min="0.000000001" step="any" value={line.quantityRecipe} onChange={event => updateRecipeLine(index, 'quantityRecipe', event.target.value)} required placeholder={ingredient?.baseUnit === 'KG' || ingredient?.baseUnit === 'G' ? 'e.g. 18' : ingredient?.baseUnit === 'L' || ingredient?.baseUnit === 'ML' ? 'e.g. 250' : 'e.g. 1'} /><small className="form-hint">Enter this recipe amount in {recipeEntryUnit(ingredient?.baseUnit)}. {ingredient?.baseUnit === 'KG' ? 'It is converted to kilograms for stock records (18 g = 0.018 kg).' : ingredient?.baseUnit === 'G' ? 'Stock records also use grams.' : ingredient?.baseUnit === 'L' ? 'It is converted to litres for stock records (250 ml = 0.25 L).' : ingredient?.baseUnit === 'ML' ? 'Stock records also use millilitres.' : 'Count whole items using each.'}</small></label>
               <label>Source stock location<select value={line.stockLocationId} onChange={event => updateRecipeLine(index, 'stockLocationId', event.target.value)} required disabled={!activeLocations.length}><option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
               <button type="button" className="quiet-button" onClick={() => removeRecipeLine(index)} disabled={recipeForm.lines.length <= 1} aria-label={'Remove ingredient line ' + (index + 1)}>Remove</button>
             </div>;
