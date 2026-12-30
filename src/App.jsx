@@ -1,4 +1,5 @@
 import Dashboard from './Dashboard.jsx';
+import InventoryValuation from './InventoryValuation.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 
@@ -9,7 +10,7 @@ const sections = [
 const copy = {
   overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
   finance: ['MANAGER FINANCE', 'Finance overview & BI', 'Understand sales trends, collected tenders, outstanding balances and daily cash reconciliation.'],
-  inventory: ['STOCK CONTROL', 'Inventory management', 'Manage ingredients, stock movements and versioned recipes; costing remains unavailable until its source records are ready.'],
+  inventory: ['STOCK CONTROL', 'Inventory management', 'Manage stock, supplier costs, recipes and moving-weighted-average inventory valuation.'],
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A live ticket board for the team preparing every order.'],
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
@@ -1342,6 +1343,8 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const recipes = Array.isArray(data?.recipes) ? data.recipes : [];
   const usageAnalysis = data?.usageAnalysis || null;
   const costCoverage = data?.costCoverage || null;
+  const valuationSettings = data?.valuationSettings || null;
+  const valuationBalances = Array.isArray(data?.valuationBalances) ? data.valuationBalances : [];
   const activeIngredients = ingredients.filter(item => item.active);
   const activeLocations = locations.filter(item => item.active);
   const activeIngredientIds = new Set(activeIngredients.map(item => item.id));
@@ -1497,6 +1500,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     </div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
+    <InventoryValuation settings={valuationSettings} balances={valuationBalances} onRefresh={onRefresh} loading={loading} />
     <section className="data-panel">
       <div className="panel-heading"><div><h2>Ingredients</h2><p className="table-panel-subtitle">Base units are the standard units for future receipts, counts and recipe quantities.</p></div><span>{ingredients.length} records</span></div>
       {ingredients.length ? ingredients.map(item => <article className="inventory-master-record" key={item.id}>
@@ -1692,7 +1696,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
       </div>
       <p className="finance-footnote">Theoretical usage is an estimate based on recipe definitions, not an actual stock deduction. Waste and count adjustments are reported separately and are not treated as food cost or profit.</p>
     </section>}
-    <p className="finance-footnote">On-hand quantities are derived from the movement ledger. Purchase prices remain separate records: this increment does not calculate inventory valuation, recipe costs, COGS or profit.</p>
+    <p className="finance-footnote">On-hand quantities are derived from the movement ledger. Inventory value is shown only when supported by the valuation ledger; recipe costs, COGS, margin and profit are not yet calculated.</p>
   </div>;
 }
 
@@ -1769,7 +1773,9 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         toDate: localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       }).toString(), options),
-    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements, menuItems, recipes, usageAnalysis, costCoverage]) => {
+      apiRequest('/staff/inventory/valuation/settings', options),
+      apiRequest('/staff/inventory/valuation/balances', options),
+    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements, menuItems, recipes, usageAnalysis, costCoverage, valuationSettings, valuationBalances]) => {
       const packs = Array.isArray(purchasePacks) ? purchasePacks : [];
       const withPrices = await Promise.all(packs.map(async pack => {
         try {
@@ -1791,6 +1797,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         recipes: Array.isArray(recipes) ? recipes : [],
         usageAnalysis,
         costCoverage,
+        valuationSettings,
+        valuationBalances: Array.isArray(valuationBalances) ? valuationBalances : [],
       };
     });
     else if (section === 'finance') {
