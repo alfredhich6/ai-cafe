@@ -66,11 +66,11 @@ export default function InventoryRecipeCostEstimates({ locations = [], menuItems
 
   return <section className="data-panel inventory-recipe-cost-panel">
     <div className="panel-heading">
-      <div><h2>Recipe cost estimates</h2><p className="table-panel-subtitle">Current theoretical ingredient cost using moving weighted average at one selected stock location. These are estimates, not actual sale COGS or profit.</p></div>
+      <div><h2>Recipe cost estimates</h2><p className="table-panel-subtitle">Current theoretical ingredient cost using moving weighted average at each recipe line's assigned stock location. The selected fallback applies only to older recipe lines without a location.</p></div>
       <span>{rows.length} menu items</span>
     </div>
     <div className="inventory-recipe-cost-controls">
-      <label>Stock location
+      <label>Fallback for unassigned legacy lines
         <select value={selectedLocationId} onChange={event => setLocationId(event.target.value)} disabled={loading || activeLocations.length === 0}>
           {activeLocations.length ? activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>) : <option value="">No active locations</option>}
         </select>
@@ -102,7 +102,7 @@ export default function InventoryRecipeCostEstimates({ locations = [], menuItems
               <summary>Ingredient cost breakdown ({recipeLines.length})</summary>
               <div className="inventory-recipe-cost-lines">
                 {recipeLines.map(line => <div className="inventory-recipe-cost-line" key={line.ingredientId}>
-                  <div><strong>{line.ingredientName}</strong><small>{quantity(line.recipeQuantityBase, line.baseUnit)} per batch · on hand {quantity(line.onHand, line.baseUnit)}</small></div>
+                  <div><strong>{line.ingredientName}</strong><small>Source: {line.stockLocationName || 'Selected fallback location'} · {quantity(line.recipeQuantityBase, line.baseUnit)} per batch · on hand {quantity(line.onHand, line.baseUnit)}</small></div>
                   <div><strong>{line.valuationStatus === 'VALUED' ? amount(line.estimatedLineCost, currency) : 'Uncosted'}</strong><small>{line.valuationStatus === 'VALUED' ? amount(line.averageUnitCost, currency) + ' / ' + line.baseUnit : line.valuationStatus}</small></div>
                 </div>)}
               </div>
