@@ -1363,6 +1363,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const movements = Array.isArray(data?.movements) ? data.movements : [];
   const menuItems = Array.isArray(data?.menuItems) ? data.menuItems : [];
   const recipes = Array.isArray(data?.recipes) ? data.recipes : [];
+  const usageAnalysis = data?.usageAnalysis || null;
   const activeIngredients = ingredients.filter(item => item.active);
   const activeLocations = locations.filter(item => item.active);
   const activeIngredientIds = new Set(activeIngredients.map(item => item.id));
@@ -1640,6 +1641,27 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         </article>;
       })}</div> : <p className="panel-empty">Stock movements will appear here after the first delivery, transfer, waste entry or count.</p>}
     </section>
+    {usageAnalysis && <section className="data-panel inventory-usage-panel">
+      <div className="panel-heading"><div><h2>Theoretical usage & stock variance</h2><p className="table-panel-subtitle">Last 30 business days · {usageAnalysis.fromDate} to {usageAnalysis.toDate} · {usageAnalysis.timeZone}</p></div></div>
+      <div className="inventory-usage-metrics">
+        <div><strong>{usageAnalysis.completedOrderCount}</strong><span>Completed orders</span></div>
+        <div><strong>{usageAnalysis.recipeMappedUnits}</strong><span>Menu units with recipe snapshots</span></div>
+        <div><strong>{usageAnalysis.unmappedMenuItemUnits}</strong><span>Units without a recipe snapshot</span></div>
+      </div>
+      {usageAnalysis.unmappedMenuItemUnits > 0 && <p className="inventory-usage-warning" role="status">{usageAnalysis.unmappedMenuItemUnits} sold menu units cannot be included in theoretical usage because no recipe revision was attached when those orders were placed. Historical orders are not backfilled.</p>}
+      <div className="inventory-usage-columns">
+        <div><h3>Theoretical ingredient usage</h3><p className="table-panel-subtitle">Estimated from completed sales and the recipe version captured when each order was placed.</p>
+          {usageAnalysis.theoreticalUsage?.length ? usageAnalysis.theoreticalUsage.map(row => <article className="inventory-usage-row" key={row.ingredientId}><div><strong>{row.ingredientName}</strong><small>{row.sourceCount} recipe-line contributions</small></div><strong>{Number(row.quantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</strong></article>) : <p className="panel-empty">No recipe-backed completed sales in this period.</p>}
+        </div>
+        <div><h3>Recorded waste</h3><p className="table-panel-subtitle">Waste events recorded in the movement ledger, shown as positive quantities.</p>
+          {usageAnalysis.recordedWaste?.length ? usageAnalysis.recordedWaste.map(row => <article className="inventory-usage-row" key={row.ingredientId}><div><strong>{row.ingredientName}</strong><small>{row.sourceCount} waste entries</small></div><strong>{Number(row.quantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</strong></article>) : <p className="panel-empty">No waste entries recorded in this period.</p>}
+        </div>
+        <div><h3>Stock-count adjustments</h3><p className="table-panel-subtitle">Net signed adjustment: positive means counted stock exceeded the ledger; negative means a shortage.</p>
+          {usageAnalysis.countAdjustments?.length ? usageAnalysis.countAdjustments.map(row => <article className="inventory-usage-row" key={row.ingredientId}><div><strong>{row.ingredientName}</strong><small>{row.sourceCount} count adjustments</small></div><strong className={Number(row.quantityBase) < 0 ? 'inventory-quantity-negative' : 'inventory-quantity-positive'}>{Number(row.quantityBase) > 0 ? '+' : ''}{Number(row.quantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</strong></article>) : <p className="panel-empty">No stock-count adjustments recorded in this period.</p>}
+        </div>
+      </div>
+      <p className="finance-footnote">Theoretical usage is an estimate based on recipe definitions, not an actual stock deduction. Waste and count adjustments are reported separately and are not treated as food cost or profit.</p>
+    </section>}
     <p className="finance-footnote">On-hand quantities are derived from the movement ledger. Purchase prices remain separate records: this increment does not calculate inventory valuation, recipe costs, COGS or profit.</p>
   </div>;
 }
