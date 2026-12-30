@@ -315,7 +315,7 @@ function StaffOrderEntry({ onCreated }) {
   </form>;
 }
 
-function OrderList({ orders, tables = [], onStatus, onComplete, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
@@ -360,6 +360,7 @@ function OrderList({ orders, tables = [], onStatus, onComplete, busyId, kitchen 
             : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
       </div>
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
+        {order.status === 'COMPLETED' && order.inventoryCostingStatus === 'PENDING' && order.inventoryCostingRetryable && canManageCosting && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRetryCosting(order.id)}>{busyId === order.id ? 'Retrying…' : 'Retry inventory costing'}</button>}
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
     </article>)}</div> : <div className="workspace-empty"><div className="empty-mark">⌕</div><p className="eyebrow">{orders.length ? 'NO MATCHES' : 'LIVE ORDER QUEUE'}</p><h2>{orders.length ? 'No orders match these filters' : 'No orders yet'}</h2><p>{orders.length ? 'Try another search term or choose a different status.' : 'Customer orders will appear here as soon as they are submitted.'}</p>{orders.length > 0 && <button className="quiet-button" onClick={() => { setQuery(''); setFilter(kitchen ? 'ACTIVE' : 'ALL'); }}>Clear filters</button>}</div>}
@@ -2001,6 +2002,26 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }
   }
 
+  async function retryInventoryCosting(id) {
+    setBusyId(id);
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      const result = await apiRequest(`/staff/orders/${encodeURIComponent(id)}/inventory-costing/retry`, {
+        method: 'POST', credentials: 'include',
+        headers: { [csrf.headerName]: csrf.token },
+      });
+      setNotice(result.inventoryCostingStatus === 'POSTED'
+        ? 'Inventory costing posted successfully and stock was deducted.'
+        : `Inventory costing is still pending: ${result.inventoryCostingNote || 'Review the recipe, stock and valuation.'}`);
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setNotice(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function submitOrderCompletion(event) {
     event.preventDefault();
     if (!completionOrder) return;
@@ -2105,7 +2126,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
