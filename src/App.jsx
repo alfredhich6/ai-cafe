@@ -1371,7 +1371,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const activePacks = purchasePacks.filter(item => item.active && activeIngredientIds.has(item.ingredientId) && activeSupplierIds.has(item.supplierId));
   const [packForm, setPackForm] = useState({ ingredientId: '', supplierId: '', packLabel: '', packQuantity: '1', packUnit: 'KG' });
   const [priceForms, setPriceForms] = useState({});
-  const [receiptForm, setReceiptForm] = useState({ purchasePackId: '', locationId: '', packCount: '1', reference: '' });
+  const [receiptForm, setReceiptForm] = useState({ purchasePackId: '', purchasePriceId: '', locationId: '', packCount: '1', reference: '' });
   const [wasteForm, setWasteForm] = useState({ ingredientId: '', locationId: '', quantityBase: '', reason: '', reference: '' });
   const [transferForm, setTransferForm] = useState({ ingredientId: '', sourceLocationId: '', destinationLocationId: '', quantityBase: '', reason: '', reference: '' });
   const [countForm, setCountForm] = useState({ ingredientId: '', locationId: '', countedQuantityBase: '0', reason: '' });
@@ -1381,6 +1381,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const selectedReceiptPack = activePacks.find(pack => pack.id === receiptForm.purchasePackId);
 
   async function save(path, method, payload, success) {
     setBusy(path); setError(''); setNotice('');
@@ -1436,6 +1437,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     event.preventDefault();
     const saved = await save('/staff/inventory/receipts', 'POST', {
       requestId: crypto.randomUUID(), purchasePackId: receiptForm.purchasePackId,
+      purchasePriceId: receiptForm.purchasePriceId || null,
       locationId: receiptForm.locationId, packCount: Number(receiptForm.packCount),
       reference: receiptForm.reference || null,
     }, 'Delivery received and added to stock.');
@@ -1575,9 +1577,13 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     <div className="inventory-stock-grid">
       <form className="manager-form inventory-stock-form" onSubmit={receiveStock}>
         <div className="panel-heading"><h2>Receive delivery</h2><span>Stock in</span></div>
-        <label>Supplier purchase pack<select value={receiptForm.purchasePackId} onChange={event => setReceiptForm(current => ({ ...current, purchasePackId: event.target.value }))} required>
+        <label>Supplier purchase pack<select value={receiptForm.purchasePackId} onChange={event => setReceiptForm(current => ({ ...current, purchasePackId: event.target.value, purchasePriceId: '' }))} required>
           <option value="">Select a purchase pack</option>{activePacks.map(pack => <option key={pack.id} value={pack.id}>{pack.ingredientName} · {pack.supplierName} · {pack.packLabel}</option>)}
         </select></label>
+        <label>Supplier price record (optional)<select value={receiptForm.purchasePriceId} onChange={event => setReceiptForm(current => ({ ...current, purchasePriceId: event.target.value }))} disabled={!selectedReceiptPack?.prices?.length}>
+          <option value="">No price linked</option>{(selectedReceiptPack?.prices || []).map(price => <option key={price.id} value={price.id}>{price.currency} {money(price.pricePerPack)} per pack · {price.effectiveDate}{price.invoiceReference ? ' · ' + price.invoiceReference : ''}</option>)}
+        </select></label>
+        <small className="form-hint">Link the exact supplier price record used for this delivery. If the invoice price differs, add a new price-history entry first. Receipts can still be recorded without a price.</small>
         <label>Storage location<select value={receiptForm.locationId} onChange={event => setReceiptForm(current => ({ ...current, locationId: event.target.value }))} required>
           <option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
         </select></label>
@@ -1637,6 +1643,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         return <article className="inventory-movement-row" key={movement.id}>
           <div><strong>{label} · {movement.ingredientName}</strong><small>{movement.locationName} · {new Date(movement.recordedAt).toLocaleString()} · by {movement.recordedBy}</small>
             <small>{movement.reason || movement.reference || (movement.purchasePackLabel ? movement.purchasePackLabel + ' · ' + movement.supplierName : '')}{movement.countedQuantityBase != null ? ' · Counted: ' + Number(movement.countedQuantityBase).toLocaleString() + ' ' + movement.baseUnit : ''}</small>
+            {movement.purchasePriceId && <small>Cost source: {movement.purchasePriceCurrency} {money(movement.purchasePricePerPack)} per pack · effective {movement.purchasePriceEffectiveDate}{movement.purchasePriceInvoiceReference ? ' · ' + movement.purchasePriceInvoiceReference : ''}</small>}
           </div><strong className={amount < 0 ? 'inventory-quantity-negative' : 'inventory-quantity-positive'}>{amountLabel}</strong>
         </article>;
       })}</div> : <p className="panel-empty">Stock movements will appear here after the first delivery, transfer, waste entry or count.</p>}
