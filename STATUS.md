@@ -297,7 +297,7 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Backend PR #61 merged as `e37469f82f3babff0405da7b8d3150d4f7cfdf35`; frontend PR #74 merged as `0b5c5efb6e5d9da597c13f0c0e76a8f6c694e706`. Exact-head CI runs #52729656150 (backend) and #52730156692 (frontend) passed. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
 
 
-## Completed-order ingredient COGS display — implementation in review (2026-12-30)
-- Frontend branch `feature/order-completion-cogs-ui` displays recipe-based ingredient COGS on completed staff order cards when the backend returns `POSTED`.
+## Completed-order ingredient COGS display — merged (2026-12-30)
+- Frontend PR #76 merged as `822284368046c25bae3af118ee880e3a6cff1171`; exact-head CI run #52733311623 passed. The frontend displays recipe-based ingredient COGS on completed staff order cards when the backend returns `POSTED`.
 - Completed orders with missing recipe/location, insufficient stock, or unsynchronized valuation display `PENDING` and the backend reason; no cost is displayed when unavailable. Historical orders remain `NOT_ASSESSED`. A Manager can retry only recoverable stock/valuation blockers after correcting them.
-- Backend dependency: backend PR #63. Frontend CI pending. No production deployment. Local browser verification remains outstanding.
+- Backend PR #63 merged as `bc1d99bcd6b94e65b73ee9153f10794bf923afd7`; frontend PR #76 merged as `822284368046c25bae3af118ee880e3a6cff1171`. Post-merge CI is running. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
