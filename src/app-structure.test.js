@@ -527,3 +527,17 @@ test('new recipe versions assign a source stock location to each ingredient line
   assert.match(recipeCostEstimates, /line\.stockLocationName \|\| 'Selected fallback location'/);
   assert.match(recipeCostEstimates, /at each recipe line's assigned stock location/);
 });
+
+
+test('shows actual recipe-based ingredient COGS and safe pending status on completed staff orders', () => {
+  assert.match(app, /order\.inventoryCostingStatus === 'POSTED'/);
+  assert.match(app, /Ingredient COGS recorded/);
+  assert.match(app, /order\.inventoryCogsAmount/);
+  assert.match(app, /order\.inventoryCogsCurrency/);
+  assert.match(app, /order\.inventoryCostingStatus === 'PENDING'/);
+  assert.match(app, /Ingredient costing pending/);
+  assert.match(app, /no partial stock deduction/);
+  assert.match(app, /Historical order or no costing result is available/);
+  assert.match(styles, /\.order-costing-posted/);
+  assert.match(styles, /\.order-costing-pending/);
+});
