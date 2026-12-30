@@ -1985,7 +1985,9 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       });
       setNotice(result.inventoryCostingStatus === 'POSTED'
         ? 'Inventory costing posted successfully and stock was deducted.'
-        : `Inventory costing is still pending: ${result.inventoryCostingNote || 'Review the recipe, stock and valuation.'}`);
+        : result.inventoryCostingStatus === 'PARTIALLY_COSTED'
+          ? `Inventory costing was partially recorded: ${result.inventoryCostingNote || 'Some stock or recipe coverage is incomplete.'}`
+          : `Inventory costing is still pending: ${result.inventoryCostingNote || 'Review the recipe, stock and valuation.'}`);
       setRefresh(value => value + 1);
     } catch (error) {
       setNotice(messageFor(error));
