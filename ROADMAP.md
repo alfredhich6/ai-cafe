@@ -249,3 +249,12 @@ The secure trusted-terminal prerequisite is implemented in both repositories. Re
 - [ ] Manager Finance supplier and expense UI, including payment-history drill-down (frontend PR #47; CI verification pending).
 - [ ] Later: receipt/invoice attachments, supplier credits, purchase-order matching, currency-aware AP aging, expense analytics and journal posting. These require their own data model, permissions, audit and accounting rules.
 - **Not claimed yet:** profit/COGS, tax filings, formal accounts payable aging, or general-ledger statements. The current expense register is a source-record workflow only.
+
+
+## Inventory delivery notes — 2026-12-30
+The first inventory increment establishes ingredient and stock-location master records only. Next increments should proceed in this order:
+1. Unit conversion definitions and supplier purchase-price history (retain the original purchase unit, pack size, currency, supplier and effective date; do not overwrite historical prices).
+2. Append-only stock receipts and inventory movements (receiving, transfer, waste, count and controlled adjustment), with source references, actor, timestamps, idempotency and transactional quantity updates.
+3. Recipe/BOM definitions with ingredient quantities in canonical base units, yields and menu-item links.
+4. Theoretical usage from completed sales, actual stock-count variance and waste analysis.
+5. Inventory valuation and COGS only after a documented costing method and sufficient stock/cost history are available. No unsupported profit or margin figures.
