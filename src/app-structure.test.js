@@ -510,7 +510,7 @@ test('Manager inventory shows location-based recipe cost estimates without imply
   assert.match(recipeCostEstimates, /estimatedBatchCost/);
   assert.match(recipeCostEstimates, /estimatedCostPerMenuUnit/);
   assert.match(recipeCostEstimates, /Ingredient cost breakdown/);
-  assert.match(recipeCostEstimates, /not actual sale COGS or profit/);
+  assert.match(recipeCostEstimates, /not sale COGS or profit/);
   assert.match(recipeCostEstimates, /does not deduct stock/);
   assert.match(styles, /\.inventory-recipe-cost-card/);
   assert.match(styles, /\.inventory-recipe-cost-summary/);
