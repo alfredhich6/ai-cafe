@@ -438,6 +438,11 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes('quantityBase: wasteForm.quantityBase'));
   assert.ok(app.includes('quantityBase: transferForm.quantityBase'));
   assert.ok(app.includes('countedQuantityBase: countForm.countedQuantityBase'));
+  assert.ok(app.includes('const selectedReceiptPrice ='));
+  assert.ok(app.includes('receiptNeedsFx'));
+  assert.ok(app.includes('exchangeRateToBase: receiptNeedsFx ? receiptForm.exchangeRateToBase : null'));
+  assert.ok(app.includes('Exchange-rate source / note'));
+  assert.ok(app.includes('No exchange rate is fetched automatically.'));
   assert.ok(app.includes('function receiveStock(event)'));
   assert.ok(app.includes('function recordWaste(event)'));
   assert.ok(app.includes('function transferStock(event)'));
