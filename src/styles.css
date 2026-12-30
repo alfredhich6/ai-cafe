@@ -690,3 +690,90 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .finance-cogs-coverage span{font-size:10px;color:#788176}
 .finance-cogs-totals,.finance-cogs-daily{display:grid;gap:10px}
 @media(max-width:520px){.finance-cogs-coverage{grid-template-columns:1fr}}
+
+
+/* Inventory form controls: keep supplier, receipt, recipe and stock selectors visually consistent. */
+.inventory-workspace .expense-entry-grid>label{
+  display:grid;
+  align-content:start;
+  gap:7px;
+  min-width:0;
+  color:#535d53;
+  font-size:11px;
+  font-weight:600;
+  line-height:1.4;
+}
+.inventory-workspace .expense-entry-grid input,
+.inventory-workspace .expense-entry-grid select,
+.inventory-workspace .expense-entry-grid textarea,
+.inventory-workspace .inventory-recipe-line input,
+.inventory-workspace .inventory-recipe-line select,
+.inventory-workspace .inventory-stock-form input,
+.inventory-workspace .inventory-stock-form select{
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  padding:9px 11px;
+  border:1px solid #d5ddd2;
+  border-radius:6px;
+  background-color:#fff;
+  color:#283329;
+  font:inherit;
+  font-size:12px;
+  line-height:1.35;
+  box-shadow:0 1px 2px rgba(34,48,35,.04);
+}
+.inventory-workspace .expense-entry-grid select,
+.inventory-workspace .inventory-recipe-line select,
+.inventory-workspace .inventory-stock-form select{
+  padding-right:34px;
+  cursor:pointer;
+}
+.inventory-workspace .expense-entry-grid input:focus,
+.inventory-workspace .expense-entry-grid select:focus,
+.inventory-workspace .expense-entry-grid textarea:focus,
+.inventory-workspace .inventory-recipe-line input:focus,
+.inventory-workspace .inventory-recipe-line select:focus,
+.inventory-workspace .inventory-stock-form input:focus,
+.inventory-workspace .inventory-stock-form select:focus{
+  border-color:#6f9275;
+  outline:3px solid rgba(88,126,94,.14);
+  outline-offset:1px;
+}
+.inventory-workspace .expense-entry-grid button.action-button,
+.inventory-workspace .expense-entry-grid button.quiet-button,
+.inventory-workspace .inventory-recipe-lines .panel-heading button,
+.inventory-workspace .inventory-recipe-line button,
+.inventory-workspace .inventory-valuation-row button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:38px;
+  padding:9px 14px;
+  border-radius:6px;
+  line-height:1.25;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+.inventory-workspace .expense-entry-grid>.action-button{
+  align-self:end;
+}
+.inventory-workspace .inventory-valuation-row button{
+  min-width:76px;
+}
+.inventory-workspace button:focus-visible{
+  outline:3px solid rgba(88,126,94,.28);
+  outline-offset:2px;
+}
+.inventory-workspace input:disabled,
+.inventory-workspace select:disabled,
+.inventory-workspace button:disabled{
+  cursor:not-allowed;
+}
+@media(max-width:600px){
+  .inventory-workspace .expense-entry-grid button.action-button,
+  .inventory-workspace .expense-entry-grid button.quiet-button{
+    width:100%;
+  }
+}
