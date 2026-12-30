@@ -107,11 +107,11 @@ export default function InventoryRecipeCostEstimates({ locations = [], menuItems
                 </div>)}
               </div>
             </details>}
-            {row.status === 'INCOMPLETE_COST' && <p className="finance-footnote">At least one ingredient at this location has no synchronized moving-average cost. A batch or per-unit total is intentionally withheld.</p>}
+            {row.status === 'INCOMPLETE_COST' && <p className="finance-footnote">At least one ingredient at its assigned or fallback location has no synchronized moving-average cost. A batch or per-unit total is intentionally withheld.</p>}
             {row.status === 'NO_RECIPE' && <p className="finance-footnote">Add a recipe version above to calculate a theoretical ingredient cost.</p>}
           </article>;
         })}
-      </div> : <p className="panel-empty">No menu items or recipe estimates were returned for this location.</p>}
+      </div> : <p className="panel-empty">No menu items or recipe estimates were returned for the selected fallback location.</p>}
     <p className="finance-footnote">The estimate uses the latest recipe version and current stock valuation. It does not deduct stock, prove that a full batch can be produced, allocate ingredient cost to completed orders, or calculate COGS, margin or profit.</p>
   </section>;
 }
