@@ -303,7 +303,16 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Backend PR #63 merged as `bc1d99bcd6b94e65b73ee9153f10794bf923afd7`; frontend PR #76 merged as `822284368046c25bae3af118ee880e3a6cff1171`. Post-merge CI is running. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
 
 
-## Actual ingredient COGS Finance UI — implementation in review (2026-12-30)
-- Frontend branch `feature/finance-actual-cogs-report-ui` adds actual ingredient COGS totals grouped by currency, daily date/currency breakdown, posted/pending/not-assessed coverage, and order-level COGS status in Finance detail.
-- CSV export now includes costing status, COGS amount/currency and pending reason. It never combines currencies.
-- Backend dependency: backend branch `feature/finance-actual-cogs-report`. Frontend CI pending. No production deployment.
+## Actual ingredient COGS Finance UI — merged (2026-12-30)
+- Frontend PR #78 merged to `main` as `29a40d72db69a353f0c41d5d9cd2d48393a0eb1a`.
+- Finance displays actual ingredient COGS totals grouped by currency, daily date/currency breakdown, posted/pending/not-assessed coverage, and order-level costing status.
+- CSV export includes costing status, COGS amount/currency and pending reason. It never combines currencies.
+- Backend dependency PR #65 is merged as `8259230645a23707ee691cf543a72cd06a04c7d9`. CI passed for the merged frontend/backend changes. Local browser verification against the Windows SQLite backend remains outstanding; no production deployment.
+
+## Inventory and Purchasing completion pass — in progress (2026-12-30)
+- The agreed Inventory scope is implemented across the backend and Manager UI: ingredient and location master data; supplier purchase packs and append-only price history; stock receiving with optional exact price-record linkage; transfers, waste and physical counts; append-only movement and valuation ledgers; moving weighted average per ingredient/location; EUR initial base currency with audited manual currency revaluation; versioned recipes with source locations; theoretical usage and recipe-cost estimates; completed-order stock issues and actual ingredient COGS; Finance reporting.
+- Current code review found stale guidance that incorrectly said recipe cost/COGS were not calculated, frontend request payloads converting precise decimal quantity/price strings through JavaScript `Number`, and no Manager UI for the manual FX details required to value foreign-currency receipts. The completion branch corrects the guidance, preserves decimal strings for pack quantities/prices and stock operations, and adds required manual exchange-rate/date/source fields when a linked supplier price is in a currency different from the current valuation base. Numeric validation remains; the backend continues to enforce BigDecimal precision and business rules.
+- Branch: `feature/inventory-purchasing-completion`. Frontend CI and local browser verification are pending.
+- Purchasing currently records supplier pack definitions, supplier price history and received deliveries. A formal purchase-order approval lifecycle and invoice-to-receipt matching are not currently implemented in the agreed Inventory product scope; do not imply they exist.
+- Completion still requires a real Windows SQLite end-to-end pass: supplier/pack setup; priced and unpriced receipts; manual foreign-currency rate; opening valuation; weighted-average recalculation; waste; value-conserving transfers; count shortages/gains and evidence; recipe estimates; completed-order stock issue; pending-cost retry; COGS Finance drill-down and CSV export. Verify that migrations apply to a fresh database and an existing database without destructive changes.
+- No production database migration, deployment or separate Tables preview-branch change.

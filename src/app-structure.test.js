@@ -432,6 +432,17 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes("save('/staff/inventory/waste', 'POST'"));
   assert.ok(app.includes("save('/staff/inventory/transfers', 'POST'"));
   assert.ok(app.includes("save('/staff/inventory/counts', 'POST'"));
+  assert.ok(app.includes('packQuantity: packForm.packQuantity'));
+  assert.ok(app.includes('pricePerPack: form.pricePerPack'));
+  assert.ok(app.includes('packCount: receiptForm.packCount'));
+  assert.ok(app.includes('quantityBase: wasteForm.quantityBase'));
+  assert.ok(app.includes('quantityBase: transferForm.quantityBase'));
+  assert.ok(app.includes('countedQuantityBase: countForm.countedQuantityBase'));
+  assert.ok(app.includes('const selectedReceiptPrice ='));
+  assert.ok(app.includes('receiptNeedsFx'));
+  assert.ok(app.includes('exchangeRateToBase: receiptNeedsFx ? receiptForm.exchangeRateToBase : null'));
+  assert.ok(app.includes('Exchange-rate source / note'));
+  assert.ok(app.includes('No exchange rate is fetched automatically.'));
   assert.ok(app.includes('function receiveStock(event)'));
   assert.ok(app.includes('function recordWaste(event)'));
   assert.ok(app.includes('function transferStock(event)'));
@@ -439,7 +450,7 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes('Stock on hand'));
   assert.ok(app.includes('Movement history'));
   assert.ok(app.includes('crypto.randomUUID()'));
-  assert.ok(app.includes('Inventory value is shown only when supported by the valuation ledger; recipe costs, COGS, margin and profit are not yet calculated.'));
+  assert.ok(app.includes('Inventory value and moving-average cost are shown only for synchronized, evidence-backed balances. Recipe costs are current theoretical estimates; actual ingredient COGS is posted from eligible completed-order stock issues.'));
   assert.match(styles, /\.inventory-master-grid/);
   assert.match(styles, /\.inventory-master-record/);
   assert.match(styles, /\.inventory-stock-grid/);
