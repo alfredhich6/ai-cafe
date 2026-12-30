@@ -172,3 +172,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Supported ingredient base units in this foundation: G, KG, ML, L and EACH. These are canonical base units; purchase-unit conversions are not yet implemented.
 - This is setup data only. No stock quantities, stock movements, supplier purchase prices, inventory valuation, recipe BOM, COGS or profit are calculated.
 - Frontend CI and backend PR CI are pending. No production deployment.
+
+
+## Inventory purchase units and supplier price history — backend merged; frontend implementation in review
+- Backend PR #30 merged to `main` as `3bb79d77c38430eec88be5fd91ac84002a6bc8e7`; backend CI run #155 passed after fixing integration-test cleanup order.
+- Added Manager-only supplier-specific purchase packs linked to ingredients and suppliers, with validated conversion to canonical base units (G/KG, ML/L, EACH).
+- Added append-only supplier price history with ISO currency, effective date, invoice reference, actor and timestamp. New prices do not overwrite historical entries.
+- SQLite V10 and PostgreSQL V16 migrations preserve existing records. Recording a price does not create stock on hand, valuation, COGS or profit.
+- Frontend PR for Inventory purchase pack creation and price history is being prepared; local browser verification remains separate. No production deployment.
