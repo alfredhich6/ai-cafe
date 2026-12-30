@@ -204,11 +204,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Remaining: real-browser verification against the local SQLite backend. This is separate from CI/merge and no production server changes are authorized.
 
 
-## Recipe and bill-of-materials management — in review (2026-12-30)
+## Recipe and bill-of-materials management — merged 2026-12-30
 
-- Backend branch `feature/recipe-bom-management` adds Manager-only versioned recipe APIs and SQLite V12/PostgreSQL V18 forward migrations; frontend consumes those endpoints.
-- Inventory now loads existing menu items and recipe revisions. Manager can link a menu item to a recipe, enter a batch yield, add ingredient lines in each ingredient's canonical base unit, and review saved versions.
-- Saving a revised recipe creates a new version; earlier versions remain visible and unchanged.
-- Decimal quantity text is sent without converting it through JavaScript floating-point arithmetic.
-- This is recipe definition only. It does not deduct stock, calculate theoretical usage, allocate purchase prices, calculate food cost/COGS/margin/profit or create production batches.
-- Frontend and backend CI are pending. Browser testing against the local SQLite backend remains separate. No production deployment.
+- Backend PR #33 merged as `2d46dcf098bb80c9d59cfe3d563b86ddc93a4187`; backend PR CI run #162 passed.
+- Frontend PR #53 merged as `f581808e026fc4e98f41704c2cf0137f8426aaf6`; frontend PR CI run #142 passed API-client tests and the Vite production build.
+- Manager Inventory loads menu items and saved recipe versions. Managers can create a menu-item recipe with batch yield, preparation notes and ingredient quantities in each ingredient's canonical base unit.
+- Saving a revision preserves previous versions and their lines. Decimal quantity text is sent without converting through JavaScript floating-point arithmetic.
+- Recipe definition only: no stock deduction, theoretical usage, purchase-price allocation, food cost/COGS/margin/profit or production batches.
+- Local browser testing against SQLite remains separate from CI/merge. No production backend deployment.
