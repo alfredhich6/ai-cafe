@@ -454,7 +454,7 @@ test('Manager Inventory exposes real moving-weighted-average valuation and openi
   assert.ok(valuation.includes("valuationStatus === 'UNVALUED'"));
   assert.ok(valuation.includes("valuationStatus === 'OUT_OF_SYNC'"));
   assert.ok(valuation.includes('crypto.randomUUID()'));
-  assert.ok(valuation.includes('No estimated value is shown'));
+  assert.ok(valuation.includes('no estimated value is shown'));
   assert.match(styles, /\\.inventory-valuation-summary/);
   assert.match(styles, /\\.inventory-valuation-events/);
 });
