@@ -20,6 +20,8 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
   const [eventsError, setEventsError] = useState('');
   const [reloadEvents, setReloadEvents] = useState(0);
   const [opening, setOpening] = useState({ confirmedQuantity: '', totalValue: '', reference: '', reason: '' });
+  const [evidenceForm, setEvidenceForm] = useState({ sourceCurrency: '', sourceAmount: '', exchangeRateToBase: '', exchangeRateDate: localToday(), exchangeRateSource: '', reference: '', reason: '' });
+  const [evidenceBusy, setEvidenceBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -82,6 +84,16 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
   }, [reloadCurrencyHistory]);
 
   useEffect(() => {
+    if (selected?.valuationStatus === 'OUT_OF_SYNC' && Number(selected.unvaluedQuantity) > 0) {
+      setEvidenceForm(current => ({
+        ...current,
+        sourceCurrency: settings?.baseCurrency || current.sourceCurrency || 'EUR',
+        exchangeRateDate: current.exchangeRateDate || localToday(),
+      }));
+    }
+  }, [selected?.ingredientId, selected?.locationId, selected?.onHand, selected?.unvaluedQuantity, selected?.valuationStatus, settings?.baseCurrency]);
+
+  useEffect(() => {
     if (selected?.valuationStatus === 'UNVALUED') {
       setOpening(current => ({ ...current, confirmedQuantity: String(selected.onHand ?? '0') }));
     }
@@ -120,6 +132,54 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
       setError(messageFor(requestError));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function recordCountGainEvidence(event) {
+    event.preventDefault();
+    if (!selected || selected.valuationStatus !== 'OUT_OF_SYNC' || Number(selected.unvaluedQuantity) <= 0) return;
+    const sourceCurrency = evidenceForm.sourceCurrency.trim().toUpperCase();
+    const sourceAmount = Number(evidenceForm.sourceAmount);
+    const foreign = sourceCurrency !== settings?.baseCurrency;
+    if (!/^[A-Z]{3}$/.test(sourceCurrency) || !Number.isFinite(sourceAmount) || sourceAmount <= 0
+        || !evidenceForm.reason.trim() || (foreign && (!Number.isFinite(Number(evidenceForm.exchangeRateToBase))
+          || Number(evidenceForm.exchangeRateToBase) <= 0 || !evidenceForm.exchangeRateDate || !evidenceForm.exchangeRateSource.trim()))) {
+      setError('Enter the evidence currency, positive evidence amount and reason. Foreign-currency evidence also needs a positive rate, date and source note.');
+      return;
+    }
+    setEvidenceBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/inventory/valuation/evidence-adjustment', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({
+          requestId: crypto.randomUUID(),
+          ingredientId: selected.ingredientId,
+          locationId: selected.locationId,
+          expectedBaseCurrency: settings.baseCurrency,
+          confirmedOnHandQuantity: String(selected.onHand),
+          sourceCurrency,
+          sourceAmount: evidenceForm.sourceAmount,
+          ...(foreign ? {
+            exchangeRateToBase: evidenceForm.exchangeRateToBase,
+            exchangeRateDate: evidenceForm.exchangeRateDate,
+            exchangeRateSource: evidenceForm.exchangeRateSource.trim(),
+          } : {}),
+          reference: evidenceForm.reference.trim() || null,
+          reason: evidenceForm.reason.trim(),
+        }),
+      });
+      setNotice(`Cost evidence recorded for the additional ${qty(selected.unvaluedQuantity, selected.baseUnit)}. The existing valued quantity was not repriced.`);
+      setEvidenceForm({ sourceCurrency: settings.baseCurrency, sourceAmount: '', exchangeRateToBase: '', exchangeRateDate: localToday(), exchangeRateSource: '', reference: '', reason: '' });
+      onRefresh();
+      setReloadEvents(value => value + 1);
+    } catch (requestError) {
+      setError(messageFor(requestError));
+    } finally {
+      setEvidenceBusy(false);
     }
   }
 
@@ -186,6 +246,7 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
     TRANSFER_OUT: 'Transfer out',
     TRANSFER_IN: 'Transfer in',
     COUNT_ADJUSTMENT: 'Stock-count adjustment',
+    COUNT_GAIN_VALUATION: 'Evidence-backed count-gain valuation',
     BASE_CURRENCY_REVALUATION: 'Base-currency revaluation',
   })[type] || type;
 
@@ -247,9 +308,23 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
         <label>Reference<input maxLength={100} value={opening.reference} onChange={event => setOpening(current => ({ ...current, reference: event.target.value }))} placeholder="Invoice, stocktake or valuation reference" /></label>
         <label>Reason / evidence<input maxLength={500} value={opening.reason} onChange={event => setOpening(current => ({ ...current, reason: event.target.value }))} required placeholder="Explain the source of the opening value" /></label>
         <button className="action-button" type="submit" disabled={busy || loading || !opening.reason.trim() || opening.totalValue === ''}>{busy ? 'Recording…' : 'Record opening valuation'}</button>
-      </form> : selected.valuationStatus === 'OUT_OF_SYNC'
-        ? <p className="inventory-valuation-warning">This balance cannot be valued from the current ledger state. Review its stock movements and valuation history before making any correction. Opening valuation is unavailable because a valuation record already exists.</p>
-        : <div className="inventory-valuation-current"><div><span>Inventory value</span><strong>{money(selected.inventoryValue, selected.currency)}</strong></div><div><span>Moving average cost</span><strong>{money(selected.averageUnitCost, selected.currency)} / {selected.baseUnit}</strong></div></div>}
+      </form> : selected.valuationStatus === 'OUT_OF_SYNC' && Number(selected.unvaluedQuantity) > 0
+        ? <form className="inventory-evidence-form" onSubmit={recordCountGainEvidence}>
+          <div><h4>Value additional counted stock</h4><p className="table-panel-subtitle">Known valued quantity: {qty(selected.valuedQuantity, selected.baseUnit)}. Additional unvalued quantity: <strong>{qty(selected.unvaluedQuantity, selected.baseUnit)}</strong>. This evidence applies only to the additional quantity; the existing inventory value and average cost are not rewritten.</p></div>
+          <label>Evidence currency (ISO code)<input value={evidenceForm.sourceCurrency} maxLength={3} onChange={event => setEvidenceForm(current => ({ ...current, sourceCurrency: event.target.value.toUpperCase().replace(/[^A-Z]/g, '') }))} placeholder="e.g. EUR" required /></label>
+          <label>Evidence amount ({evidenceForm.sourceCurrency || 'currency'})<input type="number" min="0.000000001" step="0.000000001" value={evidenceForm.sourceAmount} onChange={event => setEvidenceForm(current => ({ ...current, sourceAmount: event.target.value }))} required /></label>
+          {evidenceForm.sourceCurrency && evidenceForm.sourceCurrency !== settings?.baseCurrency ? <>
+            <label>Rate: {settings?.baseCurrency} per 1 {evidenceForm.sourceCurrency}<input type="number" min="0.000000000001" step="0.000000000001" value={evidenceForm.exchangeRateToBase} onChange={event => setEvidenceForm(current => ({ ...current, exchangeRateToBase: event.target.value }))} required /></label>
+            <label>Exchange-rate date<input type="date" value={evidenceForm.exchangeRateDate} max={localToday()} onChange={event => setEvidenceForm(current => ({ ...current, exchangeRateDate: event.target.value }))} required /></label>
+            <label className="evidence-wide">Rate source / evidence<input value={evidenceForm.exchangeRateSource} maxLength={200} onChange={event => setEvidenceForm(current => ({ ...current, exchangeRateSource: event.target.value }))} required placeholder="Documented bank or invoice conversion source" /></label>
+          </> : <p className="table-panel-subtitle evidence-wide">The current base currency uses an exact 1:1 identity rate. No FX rate is fetched automatically.</p>}
+          <label>Reference<input value={evidenceForm.reference} maxLength={100} onChange={event => setEvidenceForm(current => ({ ...current, reference: event.target.value }))} placeholder="Invoice or stocktake reference" /></label>
+          <label className="evidence-wide">Reason / cost evidence<input value={evidenceForm.reason} maxLength={500} onChange={event => setEvidenceForm(current => ({ ...current, reason: event.target.value }))} required placeholder="Explain the evidence supporting this additional stock value" /></label>
+          <button className="action-button evidence-wide" type="submit" disabled={evidenceBusy || loading || !evidenceForm.sourceCurrency || !evidenceForm.sourceAmount || !evidenceForm.reason.trim()}>{evidenceBusy ? 'Recording evidence…' : 'Record cost evidence for additional stock'}</button>
+        </form>
+        : selected.valuationStatus === 'OUT_OF_SYNC'
+          ? <p className="inventory-valuation-warning">The physical quantity is below the previously valued quantity, so an additional-stock cost entry is not appropriate. Review the stock movement ledger and reconcile the quantity first.</p>
+          : <div className="inventory-valuation-current"><div><span>Inventory value</span><strong>{money(selected.inventoryValue, selected.currency)}</strong></div><div><span>Moving average cost</span><strong>{money(selected.averageUnitCost, selected.currency)} / {selected.baseUnit}</strong></div></div>}
       {error && <p className="inline-error" role="alert">{error}</p>}
       {notice && <p className="notice-message" role="status">{notice}</p>}
       <div className="inventory-valuation-history">

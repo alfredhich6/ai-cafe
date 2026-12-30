@@ -274,3 +274,10 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Frontend PR #68 merged; exact-head CI run #52723843179 passed. The merged UI adds a Manager form to the Inventory valuation panel for changing the base currency using the manually verified new-currency-per-old-currency rate, rate date, source note, reason and explicit confirmation.
 - It displays the audited currency-change history and labels the per-balance `BASE_CURRENCY_REVALUATION` events. The UI warns that unvalued/out-of-sync stock blocks conversion and that historical supplier records are unchanged.
 - Backend PR #50 is merged with the audited conversion API and event history. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
+
+
+## Manager evidence form for additional counted stock — merged (2026-12-30)
+- Frontend branch `feature/inventory-count-gain-evidence-ui` adds an evidence form to the Inventory valuation detail panel when an out-of-sync balance has a positive additional unvalued quantity.
+- The form shows the known valued quantity and the additional unvalued quantity. It captures source currency/amount, reason and reference; foreign-currency evidence additionally requires a manually supplied rate, date and source note.
+- The form submits the live on-hand quantity and expected base currency, and the backend validates both under the stock/settings locks. The UI explains that existing valued stock and its moving average are not repriced.
+- Backend PR #56 is merged. Frontend PR #70 contains this UI; its CI is being rerun after the documentation update. No production deployment.
