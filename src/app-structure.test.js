@@ -392,6 +392,11 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes("apiRequest('/staff/menu/items', options)"));
   assert.ok(app.includes("apiRequest('/staff/inventory/recipes', options)"));
   assert.ok(app.includes("apiRequest('/staff/inventory/usage-analysis?'"));
+  assert.ok(app.includes("apiRequest('/staff/inventory/cost-coverage?'"));
+  assert.ok(app.includes('costCoverage'));
+  assert.ok(app.includes('Supplier price coverage'));
+  assert.ok(app.includes('Observed purchase price per base unit'));
+  assert.ok(app.includes('No currency conversion is applied'));
   assert.ok(app.includes('fromDate: shiftIsoDate(localBusinessDate'));
   assert.ok(app.includes('timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone'));
   assert.ok(app.includes("save('/staff/inventory/recipes', 'POST'"));
@@ -412,6 +417,8 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.match(styles, /\.inventory-recipe-record/);
   assert.match(styles, /\.inventory-usage-columns/);
   assert.match(styles, /\.inventory-usage-warning/);
+  assert.match(styles, /\.inventory-cost-coverage-row/);
+  assert.match(styles, /\.inventory-cost-currency-list/);
   assert.ok(app.includes("save('/staff/inventory/receipts', 'POST'"));
   assert.ok(app.includes('purchasePriceId: receiptForm.purchasePriceId || null'));
   assert.ok(app.includes('Supplier price record (optional)'));

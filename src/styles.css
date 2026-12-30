@@ -576,3 +576,17 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-usage-row>strong{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 @media(max-width:900px){.inventory-usage-columns{grid-template-columns:1fr 1fr}.inventory-usage-columns>div:last-child{grid-column:1/-1}}
 @media(max-width:620px){.inventory-usage-metrics{grid-template-columns:1fr}.inventory-usage-columns{grid-template-columns:1fr}.inventory-usage-columns>div:last-child{grid-column:auto}}
+
+
+.inventory-cost-coverage-panel{margin-top:18px}
+.inventory-cost-coverage-list{display:grid;gap:12px;margin-top:12px}
+.inventory-cost-coverage-row{padding:14px 0;border-top:1px solid var(--line,#e6e0d7)}
+.inventory-cost-coverage-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.inventory-cost-coverage-heading>div{display:grid;gap:4px;min-width:0}
+.inventory-cost-coverage-heading small,.inventory-cost-coverage-row small{color:var(--muted,#756f68);font-size:11px}
+.inventory-cost-coverage-heading>strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.inventory-cost-coverage-quantities{display:flex;flex-wrap:wrap;gap:14px;margin-top:9px;color:var(--muted,#756f68);font-size:12px}
+.inventory-cost-currency-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+.inventory-cost-currency-list>div{display:grid;gap:5px;padding:10px;border:1px solid var(--line,#e6e0d7);border-radius:10px}
+.inventory-cost-currency-list strong{font-size:13px;font-variant-numeric:tabular-nums}
+.inventory-cost-currency-list small{line-height:1.45}
