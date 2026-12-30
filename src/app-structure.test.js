@@ -196,7 +196,7 @@ test('renders a live operational overview with real order and table metrics', as
 
 
 test('Orders retain searchable management and capture payment inside Complete order', () => {
-  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onComplete, busyId/);
+  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId/);
   assert.match(app, /Table \$\{tables\.find\(table => table\.id === order\.tableId\)\?\.label/);
   assert.match(app, /Table not assigned/);
   assert.match(app, /apiRequest\('\/staff\/tables'/);
