@@ -232,3 +232,20 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Price linkage is optional. Existing receipts remain unpriced; no historical price is inferred.
 - This preserves cost provenance only. No cost is allocated to stock and no inventory valuation, costing method, recipe cost, COGS, margin or profit is calculated.
 - No production backend deployment.
+## Receipt-to-supplier-price linkage — merged 2026-12-30
+
+- Backend PR #37 merged as `40beec65c30bc5cd6a074b890c1a3ea1e9803c18`; backend PR CI run #174 passed.
+- Frontend PR #57 merged as `bd928165c7cde21d8d79cc900f7de918b9bea43a`; frontend PR CI run #157 passed API-client tests and the Vite production build.
+- Manager Inventory's Receive delivery form can attach the exact supplier price-history record used for a delivery. The movement history shows its currency, price per pack, effective date and invoice reference.
+- Price linkage is optional. Existing receipts remain unpriced; no historical price is inferred.
+- This preserves cost provenance only. No cost is allocated to stock and no inventory valuation, costing method, recipe cost, COGS, margin or profit is calculated.
+- No production backend deployment.
+
+
+## Inventory receipt price coverage — in review (2026-12-30)
+
+- Backend branch `feature/inventory-cost-coverage` adds a Manager-only receipt price coverage report; frontend loads the last 30 business days in the browser's IANA time zone.
+- Inventory shows deliveries and received quantities with/without supplier price links, by ingredient and storage location.
+- Observed weighted purchase price per base unit is shown separately for each ISO currency. No cross-currency conversion or combined amount is presented.
+- Historical unpriced receipts remain visibly unpriced; no source price is inferred or backfilled.
+- This is a readiness/purchase-price report only, not current-stock valuation, FIFO/weighted-average inventory cost, recipe costing, COGS, margin or profit. CI pending. No production deployment.
