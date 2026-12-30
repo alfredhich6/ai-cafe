@@ -38,6 +38,21 @@ Build the café application in this product order. Each area must use real persi
 
 ### Product principles and accounting boundaries
 
+### Cross-cutting requirement: independently usable modules and progressive completeness
+
+Every module must be independently usable wherever its business workflow permits. Orders, sales reporting, kitchen operations, and tender recording must continue when a café does not use Inventory, supplier purchasing, tax configuration, expenses, labor, or advanced accounting. Missing optional data may limit dependent calculations, but must never erase valid sales or block unrelated operations.
+
+- Sales and recorded collections remain reportable without ingredient tracking.
+- Ingredient COGS and **ingredient contribution** are shown only with clear coverage. Ingredient contribution means net sales less actual ingredient COGS; it is not net profit. Never substitute zero for untracked costs or label partial contribution as complete.
+- Tax configuration is optional for general sales operations. Without configured tax rules, tax is “Not configured/Not assessed”, never an assumed zero rate or a guessed statutory rate.
+- Expenses, labor, tips, discounts/refunds, and accounting records are independent inputs. Their absence makes only dependent reports incomplete.
+- Reports, charts, APIs, and exports must distinguish genuine zero from Not configured, Not tracked, Not assessed, Pending, Partial, and Unavailable. Show period, currency, formulas, and coverage.
+- Later activation must not silently rewrite history. Historical enrichment requires explicit, evidence-backed and auditable action.
+- Add integration tests proving that orders, completion, tender recording, sales reports, and dashboards still work with Inventory and Tax unconfigured, as well as tests for partially configured data and module-service failures.
+
+This requirement applies to all roadmap items and must be included in the acceptance criteria for Inventory completion and every subsequent financial milestone. The detailed product policy is in [PRODUCT_GUIDE.md](PRODUCT_GUIDE.md), under “Optional modules and progressive completeness”.
+
+
 - **No online payment gateway.** Do not integrate Stripe, PayPal, or card processing. Card payments happen on the café's external terminal; cash and other offline tenders are collected by staff.
 - **Keep the existing order lifecycle.** Do not add a separate customer payment workflow or make payment collection a gateway transaction. Payment confirmation should be captured as part of the existing staff **Complete order** action (or its confirmation step): confirm amount received and tender type, then complete the order. The order's operational status remains the existing lifecycle; financial tender details are separate recorded facts, not invented order statuses.
 - Completion must not silently imply money was received. The completion action must explicitly capture paid / not paid, amount collected, tender method, and any permitted split tender. If a manager completes an unpaid order, retain a visible outstanding balance and include it in receivables/unpaid-order reporting.
