@@ -9,7 +9,7 @@ const sections = [
 const copy = {
   overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
   finance: ['MANAGER FINANCE', 'Finance overview & BI', 'Understand sales trends, collected tenders, outstanding balances and daily cash reconciliation.'],
-  inventory: ['STOCK CONTROL', 'Inventory foundations', 'Set up ingredients and storage locations before recording stock movements and recipe costs.'],
+  inventory: ['STOCK CONTROL', 'Inventory management', 'Manage ingredients, stock movements and versioned recipes; costing remains unavailable until its source records are ready.'],
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A live ticket board for the team preparing every order.'],
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
