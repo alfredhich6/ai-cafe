@@ -295,3 +295,9 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Saved recipe history displays the assigned source location; older recipe versions are labeled as legacy/unassigned and are not modified.
 - Recipe cost estimates identify the source location for each ingredient. The selected fallback location is used only for legacy lines without a saved location.
 - Backend PR #61 merged as `e37469f82f3babff0405da7b8d3150d4f7cfdf35`; frontend PR #74 merged as `0b5c5efb6e5d9da597c13f0c0e76a8f6c694e706`. Exact-head CI runs #52729656150 (backend) and #52730156692 (frontend) passed. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
+
+
+## Completed-order ingredient COGS display — implementation in review (2026-12-30)
+- Frontend branch `feature/order-completion-cogs-ui` displays recipe-based ingredient COGS on completed staff order cards when the backend returns `POSTED`.
+- Completed orders with missing recipe/location, insufficient stock, or unsynchronized valuation display `PENDING` and the backend reason; no cost is displayed when unavailable. Historical orders remain `NOT_ASSESSED`.
+- Backend dependency: backend PR #63. Frontend CI pending. No production deployment. Local browser verification remains outstanding.
