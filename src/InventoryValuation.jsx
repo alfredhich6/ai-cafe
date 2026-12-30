@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from './lib/api.js';
 
+function localToday() {
+  const date = new Date();
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+
 function messageFor(error) {
   if (error?.status === 401) return 'Please sign in with your café staff account to access this area.';
   if (error?.status === 403) return 'Your account does not have permission to access this area.';
@@ -18,6 +23,15 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [currencyChanges, setCurrencyChanges] = useState([]);
+  const [currencyHistoryLoading, setCurrencyHistoryLoading] = useState(false);
+  const [currencyHistoryError, setCurrencyHistoryError] = useState('');
+  const [reloadCurrencyHistory, setReloadCurrencyHistory] = useState(0);
+  const [currencyForm, setCurrencyForm] = useState({ newCurrency: '', exchangeRateToNewBase: '', exchangeRateDate: localToday(), exchangeRateSource: '', reason: '' });
+  const [currencyConfirmed, setCurrencyConfirmed] = useState(false);
+  const [currencyBusy, setCurrencyBusy] = useState(false);
+  const [currencyError, setCurrencyError] = useState('');
+  const [currencyNotice, setCurrencyNotice] = useState('');
   const selected = balances.find(row => row.ingredientId + ':' + row.locationId === selectedKey) || null;
   const valued = balances.filter(row => row.valuationStatus === 'VALUED').length;
   const unvalued = balances.filter(row => row.valuationStatus === 'UNVALUED').length;
@@ -50,6 +64,22 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
     });
     return () => controller.abort();
   }, [selectedKey, reloadEvents, selected?.ingredientId, selected?.locationId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setCurrencyHistoryLoading(true);
+    setCurrencyHistoryError('');
+    apiRequest('/staff/inventory/valuation/currency-changes', {
+      signal: controller.signal, credentials: 'include',
+    }).then(result => {
+      if (!controller.signal.aborted) setCurrencyChanges(Array.isArray(result) ? result : []);
+    }).catch(requestError => {
+      if (!controller.signal.aborted) setCurrencyHistoryError(messageFor(requestError));
+    }).finally(() => {
+      if (!controller.signal.aborted) setCurrencyHistoryLoading(false);
+    });
+    return () => controller.abort();
+  }, [reloadCurrencyHistory]);
 
   useEffect(() => {
     if (selected?.valuationStatus === 'UNVALUED') {
@@ -93,6 +123,53 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
     }
   }
 
+  async function changeBaseCurrency(event) {
+    event.preventDefault();
+    const target = currencyForm.newCurrency.trim().toUpperCase();
+    const rate = Number(currencyForm.exchangeRateToNewBase);
+    if (!/^[A-Z]{3}$/.test(target) || target === settings?.baseCurrency
+        || !Number.isFinite(rate) || rate <= 0 || !currencyForm.exchangeRateDate
+        || !currencyForm.exchangeRateSource.trim() || !currencyForm.reason.trim() || !currencyConfirmed) {
+      setCurrencyError('Enter a different three-letter currency, a positive rate, rate date, source, reason and explicit confirmation.');
+      return;
+    }
+    const blocked = balances.some(row =>
+      (Number(row.onHand) > 0 && row.valuationStatus !== 'VALUED') || row.valuationStatus === 'OUT_OF_SYNC');
+    if (blocked) {
+      setCurrencyError('Resolve every unvalued or out-of-sync on-hand balance before changing the base currency.');
+      return;
+    }
+    setCurrencyBusy(true);
+    setCurrencyError('');
+    setCurrencyNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      const result = await apiRequest('/staff/inventory/valuation/base-currency', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({
+          requestId: crypto.randomUUID(),
+          expectedCurrentCurrency: settings.baseCurrency,
+          newCurrency: target,
+          exchangeRateToNewBase: currencyForm.exchangeRateToNewBase,
+          exchangeRateDate: currencyForm.exchangeRateDate,
+          exchangeRateSource: currencyForm.exchangeRateSource.trim(),
+          reason: currencyForm.reason.trim(),
+        }),
+      });
+      setCurrencyNotice(`Base currency changed from ${result.fromCurrency} to ${result.toCurrency}. ${result.revaluedBalanceCount} stock balance(s) were revalued. Historical supplier records remain unchanged.`);
+      setCurrencyForm({ newCurrency: '', exchangeRateToNewBase: '', exchangeRateDate: localToday(), exchangeRateSource: '', reason: '' });
+      setCurrencyConfirmed(false);
+      onRefresh();
+      setReloadCurrencyHistory(value => value + 1);
+      setReloadEvents(value => value + 1);
+    } catch (requestError) {
+      setCurrencyError(messageFor(requestError));
+    } finally {
+      setCurrencyBusy(false);
+    }
+  }
+
   const qty = (value, unit) => {
     const n = Number(value);
     return (Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 6 }) : '—') + (unit ? ' ' + unit : '');
@@ -109,7 +186,7 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
     TRANSFER_OUT: 'Transfer out',
     TRANSFER_IN: 'Transfer in',
     COUNT_ADJUSTMENT: 'Stock-count adjustment',
-    CURRENCY_REVALUATION: 'Base-currency revaluation',
+    BASE_CURRENCY_REVALUATION: 'Base-currency revaluation',
   })[type] || type;
 
   return <section className="data-panel inventory-valuation-panel">
@@ -121,6 +198,30 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
       <div><strong>{unvalued}</strong><span>Unvalued stock balances</span></div>
       <div><strong>{outOfSync}</strong><span>Balances needing review</span></div>
     </div>
+    <section className="inventory-currency-change">
+      <div><h3>Change base currency</h3><p className="table-panel-subtitle">EUR was the initial base currency, not a permanent restriction. Enter the manually verified rate as <strong>new currency units for 1 {settings?.baseCurrency || 'current base unit'}</strong>. No exchange rate is fetched automatically.</p></div>
+      <p className="inventory-valuation-warning">This converts every currently valued ingredient/location balance in one transaction. Historical supplier invoices and prior valuation events keep their original currencies. The change is blocked while any on-hand stock is unvalued or out of sync.</p>
+      <form className="inventory-currency-change-form" onSubmit={changeBaseCurrency}>
+        <label>New base currency (ISO code)<input value={currencyForm.newCurrency} maxLength={3} autoCapitalize="characters" onChange={event => setCurrencyForm(current => ({ ...current, newCurrency: event.target.value.toUpperCase().replace(/[^A-Z]/g, '') }))} placeholder="e.g. USD" required /></label>
+        <label>Rate: new currency per 1 {settings?.baseCurrency || 'current currency'}<input type="number" min="0.000000000001" step="0.000000000001" value={currencyForm.exchangeRateToNewBase} onChange={event => setCurrencyForm(current => ({ ...current, exchangeRateToNewBase: event.target.value }))} placeholder="e.g. 1.10" required /></label>
+        <label>Exchange-rate date<input type="date" value={currencyForm.exchangeRateDate} max={localToday()} onChange={event => setCurrencyForm(current => ({ ...current, exchangeRateDate: event.target.value }))} required /></label>
+        <label>Rate source / evidence<input value={currencyForm.exchangeRateSource} maxLength={200} onChange={event => setCurrencyForm(current => ({ ...current, exchangeRateSource: event.target.value }))} placeholder="Approved bank rate, statement or documented source" required /></label>
+        <label className="currency-reason">Reason for changing the café base currency<input value={currencyForm.reason} maxLength={500} onChange={event => setCurrencyForm(current => ({ ...current, reason: event.target.value }))} placeholder="Explain why the reporting currency is changing" required /></label>
+        <label className="currency-confirm"><input type="checkbox" checked={currencyConfirmed} onChange={event => setCurrencyConfirmed(event.target.checked)} /> I checked the exchange rate and understand that current valued stock will be converted.</label>
+        <button className="action-button" type="submit" disabled={currencyBusy || loading || currencyHistoryLoading || !currencyConfirmed || !settings?.baseCurrency || !currencyForm.newCurrency || !currencyForm.exchangeRateToNewBase || !currencyForm.exchangeRateSource.trim() || !currencyForm.reason.trim()}>{currencyBusy ? 'Revaluing…' : 'Change base currency'}</button>
+      </form>
+      {currencyError && <p className="inline-error" role="alert">{currencyError}</p>}
+      {currencyNotice && <p className="notice-message" role="status">{currencyNotice}</p>}
+      <div className="inventory-currency-history">
+        <div className="panel-heading"><div><h4>Base-currency change history</h4><p className="table-panel-subtitle">Audited changes, newest first.</p></div><button type="button" className="quiet-button" onClick={() => setReloadCurrencyHistory(value => value + 1)} disabled={currencyHistoryLoading}>Refresh</button></div>
+        {currencyHistoryLoading ? <p className="panel-empty" role="status">Loading currency history…</p>
+          : currencyHistoryError ? <p className="inline-error" role="alert">{currencyHistoryError}</p>
+          : currencyChanges.length ? currencyChanges.map(item => <article className="inventory-currency-history-row" key={item.requestId}>
+            <div><strong>{item.fromCurrency} → {item.toCurrency}</strong><small>1 {item.fromCurrency} = {item.exchangeRateToNewBase} {item.toCurrency} · rate date {item.exchangeRateDate}</small><small>{item.exchangeRateSource} · {item.reason}</small><small>Effective {new Date(item.effectiveAt).toLocaleString()} · recorded by {item.recordedBy}</small></div>
+            <span>{item.revaluedBalanceCount} balance(s)</span>
+          </article>) : <p className="panel-empty">No base-currency changes have been recorded.</p>}
+      </div>
+    </section>
     {outOfSync > 0 && <p className="inventory-valuation-warning" role="status">{outOfSync} balance(s) are out of sync. Their value and average unit cost are hidden until the discrepancy is resolved; no estimated value is shown.</p>}
     <div className="inventory-valuation-table">
       <div className="inventory-valuation-table-head"><span>Ingredient / location</span><span>On hand</span><span>Inventory value</span><span>Average unit cost</span><span>Status</span><span>History</span></div>
