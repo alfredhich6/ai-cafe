@@ -915,6 +915,8 @@ function FinanceWorkspace({
   const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
   const daily = Array.isArray(overview?.daily) ? overview.daily : [];
   const orderRows = Array.isArray(overview?.orders) ? overview.orders : [];
+  const cogsTotalsByCurrency = Array.isArray(overview?.cogsTotalsByCurrency) ? overview.cogsTotalsByCurrency : [];
+  const dailyCogs = Array.isArray(overview?.dailyCogs) ? overview.dailyCogs : [];
   const [openingCash, setOpeningCash] = useState('0.00');
   const [timeZoneDraft, setTimeZoneDraft] = useState(timeZone);
   const [countedCash, setCountedCash] = useState('');
@@ -1051,8 +1053,8 @@ function FinanceWorkspace({
       ['Generated at (UTC)', generatedAt],
       ['Applied filters', 'search=' + detailQuery, 'paymentStatus=' + detailStatus, 'tender=' + selectedTender, 'businessDate=' + (selectedDay || 'all')],
       [],
-      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance'],
-      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance]),
+      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
+      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
     ];
     const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1114,6 +1116,30 @@ function FinanceWorkspace({
       </section>
     </div>
 
+    <section className="data-panel finance-bi-panel finance-cogs-analysis">
+      <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based stock issue cost recorded when completed orders were fulfilled.</p></div><span>{overview?.cogsPostedOrderCount ?? 0} costed orders</span></div>
+      <div className="finance-cogs-coverage" aria-label="Ingredient costing coverage">
+        <div><strong>{overview?.cogsPostedOrderCount ?? 0}</strong><span>Posted COGS</span></div>
+        <div><strong>{overview?.cogsPendingOrderCount ?? 0}</strong><span>Pending review</span></div>
+        <div><strong>{overview?.cogsNotAssessedOrderCount ?? 0}</strong><span>Not assessed</span></div>
+      </div>
+      {cogsTotalsByCurrency.length ? <div className="finance-cogs-totals">
+        <div className="finance-subheading"><h3>Recorded COGS by currency</h3><span>No currency conversion</span></div>
+        <div className="finance-table-wrap"><table className="finance-table">
+          <thead><tr><th>Currency</th><th>Orders with posted COGS</th><th>Ingredient COGS</th></tr></thead>
+          <tbody>{cogsTotalsByCurrency.map(row => <tr key={row.currency}><td>{row.currency}</td><td>{row.orderCount}</td><td>{money(row.amount)} {row.currency}</td></tr>)}</tbody>
+        </table></div>
+      </div> : <p className="panel-empty">No completed orders have a posted ingredient COGS amount in this period.</p>}
+      {dailyCogs.length > 0 && <div className="finance-cogs-daily">
+        <div className="finance-subheading"><h3>Daily ingredient COGS</h3><span>{dailyCogs.length} date/currency rows</span></div>
+        <div className="finance-table-wrap"><table className="finance-table">
+          <thead><tr><th>Business date</th><th>Currency</th><th>Costed orders</th><th>Ingredient COGS</th></tr></thead>
+          <tbody>{dailyCogs.map((row, index) => <tr key={row.businessDate + ':' + row.currency + ':' + index}><td>{row.businessDate}</td><td>{row.currency}</td><td>{row.orderCount}</td><td>{money(row.amount)} {row.currency}</td></tr>)}</tbody>
+        </table></div>
+      </div>}
+      <p className="finance-footnote">Only orders with a successfully posted sale issue are included. Pending and historical NOT_ASSESSED orders are counted separately and excluded from COGS totals. Values stay in the currency recorded at completion; no exchange rates are inferred. This covers recipe ingredients only—not labor, packaging, waste not attributed to orders, overhead or profit.</p>
+    </section>
+
     <section className="data-panel finance-bi-panel finance-sales-analysis">
       <div className="panel-heading"><div><h2>Sales and menu intelligence</h2><p className="table-panel-subtitle">Completed sales grouped by the category and item snapshots captured when each order was placed.</p></div><span>{salesAnalysis?.unitsSold ?? 0} units sold</span></div>
       <div className="finance-sales-grid">
@@ -1153,9 +1179,9 @@ function FinanceWorkspace({
       <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Gross {money(filteredTotal)}</span><span>Collected {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span></div>
       {filteredRows.length ? <div className="finance-table-wrap"><table className="finance-table finance-order-table">
         <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
-        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
+        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.publicId}>
-          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
+          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{row.inventoryCostingStatus === 'POSTED' && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No completed orders match these filters.</p>}
       <div className="finance-pagination"><span>Page {Math.min(page + 1, pageCount)} of {pageCount}</span><div><button className="quiet-button" type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))}>Previous</button><button className="quiet-button" type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))}>Next</button></div></div>

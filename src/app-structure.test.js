@@ -541,3 +541,19 @@ test('shows actual recipe-based ingredient COGS and safe pending status on compl
   assert.match(styles, /\.order-costing-posted/);
   assert.match(styles, /\.order-costing-pending/);
 });
+
+
+test('Finance reports posted ingredient COGS separately by currency and exposes pending coverage', () => {
+  assert.match(app, /Actual ingredient COGS/);
+  assert.match(app, /cogsTotalsByCurrency/);
+  assert.match(app, /dailyCogs/);
+  assert.match(app, /cogsPostedOrderCount/);
+  assert.match(app, /cogsPendingOrderCount/);
+  assert.match(app, /cogsNotAssessedOrderCount/);
+  assert.match(app, /No currency conversion/);
+  assert.match(app, /inventoryCostingStatus/);
+  assert.match(app, /Ingredient COGS/);
+  assert.match(app, /COGS currency/);
+  assert.match(app, /not labor, packaging/);
+  assert.match(styles, /\.finance-cogs-coverage/);
+});

@@ -322,3 +322,9 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [x] Offer Manager-only retry for recoverable pending costing; never allow staff or customers to trigger it.
 - [x] Keep historical orders NOT_ASSESSED rather than backfilling costs.
 - Backend dependency: backend PR #63.
+
+
+## Actual COGS reporting UI
+- [ ] Show actual posted ingredient COGS by currency and business date in Finance; distinguish pending and historical not-assessed orders.
+- [ ] Include order-level COGS status/amount/currency and costing note in the filtered CSV export.
+- Backend dependency: backend branch `feature/finance-actual-cogs-report`.
