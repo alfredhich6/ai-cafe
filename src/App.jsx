@@ -1643,7 +1643,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
       apiRequest('/staff/inventory/ingredients', options), apiRequest('/staff/inventory/locations', options),
       apiRequest('/staff/finance/suppliers', options), apiRequest('/staff/inventory/purchase-packs', options),
       apiRequest('/staff/inventory/balances', options), apiRequest('/staff/inventory/movements', options),
-    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements]) => {
+      apiRequest('/staff/menu/items', options), apiRequest('/staff/inventory/recipes', options),
+    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements, menuItems, recipes]) => {
       const packs = Array.isArray(purchasePacks) ? purchasePacks : [];
       const withPrices = await Promise.all(packs.map(async pack => {
         try {
@@ -1661,6 +1662,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         purchasePacks: withPrices,
         balances: Array.isArray(balances) ? balances : [],
         movements: Array.isArray(movements) ? movements : [],
+        menuItems: Array.isArray(menuItems) ? menuItems : [],
+        recipes: Array.isArray(recipes) ? recipes : [],
       };
     });
     else if (section === 'finance') {
