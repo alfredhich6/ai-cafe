@@ -681,3 +681,12 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-recipe-cost-line>div:last-child{text-align:right}
 @media(max-width:700px){.inventory-recipe-cost-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.inventory-recipe-cost-controls{align-items:stretch;flex-direction:column}.inventory-recipe-cost-controls label{width:100%}.inventory-recipe-cost-heading{flex-direction:column}.inventory-recipe-cost-line{flex-direction:column}.inventory-recipe-cost-line>div:last-child{text-align:left}.inventory-recipe-cost-summary{grid-template-columns:1fr 1fr}}
+
+
+.finance-cogs-analysis{display:grid;gap:16px}
+.finance-cogs-coverage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.finance-cogs-coverage>div{display:grid;gap:5px;padding:13px;border:1px solid #e8ece5;background:#fafbf8}
+.finance-cogs-coverage strong{font-size:20px;color:#283129}
+.finance-cogs-coverage span{font-size:10px;color:#788176}
+.finance-cogs-totals,.finance-cogs-daily{display:grid;gap:10px}
+@media(max-width:520px){.finance-cogs-coverage{grid-template-columns:1fr}}
