@@ -1363,7 +1363,9 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const movements = Array.isArray(data?.movements) ? data.movements : [];
   const activeIngredients = ingredients.filter(item => item.active);
   const activeLocations = locations.filter(item => item.active);
-  const activePacks = purchasePacks.filter(item => item.active && item.ingredientActive !== false);
+  const activeIngredientIds = new Set(activeIngredients.map(item => item.id));
+  const activeSupplierIds = new Set(suppliers.map(item => item.id));
+  const activePacks = purchasePacks.filter(item => item.active && activeIngredientIds.has(item.ingredientId) && activeSupplierIds.has(item.supplierId));
   const [packForm, setPackForm] = useState({ ingredientId: '', supplierId: '', packLabel: '', packQuantity: '1', packUnit: 'KG' });
   const [priceForms, setPriceForms] = useState({});
   const [receiptForm, setReceiptForm] = useState({ purchasePackId: '', locationId: '', packCount: '1', reference: '' });
