@@ -1636,14 +1636,14 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         <label>Supplier price record (optional)<select value={receiptForm.purchasePriceId} onChange={event => setReceiptForm(current => ({ ...current, purchasePriceId: event.target.value, exchangeRateToBase: '', exchangeRateDate: '', exchangeRateSource: '' }))} disabled={!selectedReceiptPack?.prices?.length}>
           <option value="">No price linked</option>{(selectedReceiptPack?.prices || []).map(price => <option key={price.id} value={price.id}>{price.currency} {money(price.pricePerPack)} per pack · {price.effectiveDate}{price.invoiceReference ? ' · ' + price.invoiceReference : ''}</option>)}
         </select></label>
-        <small className="form-hint">Link the exact supplier price record used for this delivery. If the invoice price differs, add a new price-history entry first. Receipts can still be recorded without a price.
+        <small className="form-hint">Link the exact supplier price record used for this delivery. If the invoice price differs, add a new price-history entry first. Receipts can still be recorded without a price.</small>
         {receiptNeedsFx && <>
           <p className="form-hint">This price is in {selectedReceiptPrice.currency}; the current inventory valuation base is {receiptBaseCurrency}. Enter the verified number of {receiptBaseCurrency} per 1 {selectedReceiptPrice.currency}. No exchange rate is fetched automatically.</p>
           <label>Exchange rate ({receiptBaseCurrency} per 1 {selectedReceiptPrice.currency})<input type="number" min="0.000000000001" step="0.000000000001" value={receiptForm.exchangeRateToBase} onChange={event => setReceiptForm(current => ({ ...current, exchangeRateToBase: event.target.value }))} required /></label>
           <label>Exchange-rate date<input type="date" value={receiptForm.exchangeRateDate} onChange={event => setReceiptForm(current => ({ ...current, exchangeRateDate: event.target.value }))} required /></label>
           <label>Exchange-rate source / note<input value={receiptForm.exchangeRateSource} onChange={event => setReceiptForm(current => ({ ...current, exchangeRateSource: event.target.value }))} maxLength={200} required placeholder="Documented bank or invoice conversion source" /></label>
         </>}
-        {selectedReceiptPrice && !receiptNeedsFx && <small className="form-hint">The supplier price is already in {receiptBaseCurrency}; the backend records the exact 1:1 identity rate.</small>}</small>
+        {selectedReceiptPrice && !receiptNeedsFx && <small className="form-hint">The supplier price is already in {receiptBaseCurrency}; the backend records the exact 1:1 identity rate.</small>}
         <label>Storage location<select value={receiptForm.locationId} onChange={event => setReceiptForm(current => ({ ...current, locationId: event.target.value }))} required>
           <option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
         </select></label>
