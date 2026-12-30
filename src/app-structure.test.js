@@ -396,6 +396,8 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes('costCoverage'));
   assert.ok(app.includes('Supplier price coverage'));
   assert.ok(app.includes('Observed purchase price per base unit'));
+  assert.ok(app.includes('receiptPriceCoveragePercent'));
+  assert.ok(app.includes('Deliveries linked to a price'));
   assert.ok(app.includes('No currency conversion is applied'));
   assert.ok(app.includes('fromDate: shiftIsoDate(localBusinessDate'));
   assert.ok(app.includes('timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone'));
