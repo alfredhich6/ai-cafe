@@ -480,7 +480,7 @@ test('Manager Inventory can value only the additional counted quantity using cos
   assert.ok(valuation.includes('COUNT_GAIN_VALUATION'));
   assert.ok(valuation.includes('the existing inventory value and average cost are not rewritten'));
   assert.ok(valuation.includes('No FX rate is fetched automatically.'));
-  assert.match(styles, /\\.inventory-evidence-form/);
+  assert.match(styles, /\.inventory-evidence-form/);
 });
 
 test('staff sign-in fallback renders only its own form and cannot reference inventory state', () => {
