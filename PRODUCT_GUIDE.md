@@ -210,6 +210,31 @@ Statutory accounting, tax filing, payroll compliance, and official financial sta
 
 ## 5. Shared product rules
 
+### Optional modules and progressive completeness
+
+**A café must be able to operate successfully without enabling or maintaining every module.** Modules are complementary, not hard prerequisites for unrelated workflows. A café may use Orders, Menu, and Payments without using ingredient inventory, supplier purchasing, tax configuration, expense tracking, labor tracking, or other advanced finance features.
+
+Apply these rules across the product:
+
+- **Core sales must stand alone.** A missing or unused Inventory, Tax, Expenses, Labor, or Accounting module must not prevent valid menu sales, order submission, kitchen work, order completion, or recording a tender. Optional-module failures must not take down unrelated workflows.
+- **Never turn missing data into zero.** “Not configured”, “not tracked”, “not assessed”, “pending”, “partially covered”, “unavailable”, and a genuine numeric zero are different states. Preserve those distinctions in APIs, calculations, charts, exports, and UI.
+- **Show the information that is genuinely available.** For every period, sales reports should still show valid sales/order information and recorded collections even when ingredient costs, taxes, expenses, or labor are not configured. Reports must disclose which components are absent.
+- **Separate sales from collections.** Sales value is derived from valid sales records under the configured sales definition. Money collected is derived only from recorded tender events. An order total or completed order is not proof of payment.
+- **Separate contribution from profit.** When ingredient costing is fully covered, show **ingredient contribution** as net sales less actual ingredient COGS, with its period, currency, and coverage. This is not net profit: it excludes any other unmodeled costs such as labor, rent, utilities, packaging, fees, and taxes as applicable. Do not call it “pure income”, “net profit”, or complete profit.
+- **Handle incomplete ingredient tracking honestly.** If Inventory is not configured or the café does not track ingredients, show sales and collections normally and label ingredient COGS/contribution as “Not tracked” or “Not configured”. Do not record zero COGS or claim 100% margin. If Inventory is configured but only some sold items have complete recipe and valuation data, show the measured coverage and known posted COGS separately; do not present a partial amount as total COGS or complete contribution.
+- **Treat tax as optional configuration, not a sales prerequisite.** If tax rules are not configured, allow normal sales and tender recording while labeling tax calculations/reports “Not configured” or “Not assessed”. Never silently assume a zero rate, invent a jurisdictional rate, or claim tax compliance. Once configured, apply the effective tax rules to the appropriate transactions and preserve the tax basis/rate used for historical records.
+- **Apply the same approach to every optional financial dimension.** Discounts/refunds, tips, expenses, supplier bills, labor, budgets, and accounting may be introduced independently. Missing inputs must make only the dependent metric incomplete; they must not erase or block unrelated sales, order, or tender facts.
+- **Make report completeness visible.** Every KPI, chart, table, and export must state its period and currency and expose relevant data coverage/completeness. Use explicit states such as Complete, Partial, Not configured, Not tracked, Pending, and Unavailable. A dashboard may show sales while showing cost/profit cards as incomplete.
+- **Keep calculations auditable.** Document each metric's formula, source records, inclusion rules, and coverage denominator. Never combine currencies without a recorded conversion. Corrections and later configuration must not silently rewrite historical transactions.
+- **Do not backfill by assumption.** Enabling a module later affects new records according to its effective date. Historical records may be enriched only through explicit, evidence-backed, auditable adjustments or migrations; never infer past ingredient usage, tax, tenders, or expenses.
+
+Examples:
+- A café with no ingredient tracking can still see sales trends and recorded cash/card-terminal collections. Ingredient COGS and ingredient contribution are marked not tracked.
+- A café tracking recipes and stock for only 8 of 10 sold menu items can see the 8-item measured cost and an explicit 80% recipe/cost coverage, but cannot be shown a complete total margin.
+- A café without tax configuration can continue taking orders; the tax report states that tax is not configured rather than treating tax as zero.
+- A café that records sales but does not enter expenses can see sales and ingredient contribution where supported, while operating profit remains incomplete.
+
+
 - **One source of truth:** orders, payments, tables, stock movements, recipes, expenses, and financial events must be persisted in their owning backend domains.
 - **No invented data:** never fill missing records, costs, tax rates, exchange rates, staff hours, or financial totals with mock or guessed values.
 - **Clear data quality:** show loading, empty, unavailable, stale, error, incomplete, estimated, and actual states where relevant.
