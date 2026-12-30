@@ -283,8 +283,8 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Backend PR #56 merged; frontend PR #70 merged with exact-head CI run #52726644433 passing. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
 
 
-## Manager recipe cost estimate view — implementation in review (2026-12-30)
+## Manager recipe cost estimate view — merged (2026-12-30)
 - Branch `feature/recipe-cost-estimates-manager-ui` adds a Manager Inventory panel for current theoretical recipe cost by selected active stock location.
 - The panel displays estimated batch and per-menu-unit cost only for fully valued, synchronized recipe lines. Incomplete recipes show line-level valuation status and coverage, without a fabricated total; menu items without recipes are identified separately.
 - The detail breakdown shows recipe quantities, current on-hand quantities, current moving-average unit cost and line cost. The UI clearly distinguishes estimates from actual sale COGS, margin or profit.
-- Backend endpoint is under review in backend PR #59. Frontend CI is pending. Local browser verification remains outstanding. No production deployment.
+- Backend PR #59 merged as `204b704f981a1a62067d43bc343c9a40f696851a`; frontend PR #72 merged as `ed1c16166bc2cb23b1f5475dfe4fe56c3a980d87`. Exact-head CI runs #52728315841 (backend) and #52728429263 (frontend) passed. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
