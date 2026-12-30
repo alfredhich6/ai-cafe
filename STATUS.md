@@ -224,10 +224,10 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Local browser verification against SQLite remains separate from CI/merge. No production backend deployment.
 
 
-## Receipt-to-supplier-price linkage — in review (2026-12-30)
+## Receipt-to-supplier-price linkage — merged 2026-12-30
 
-- The Inventory receipt form can attach the exact supplier price-history record to a delivery. The selected currency, pack price and invoice reference are visible in immutable movement history.
-- Existing receipts and receipts without a price remain supported; unpriced receipts are explicitly not cost-linked.
-- Backend branch `feature/receipt-price-linkage` adds a nullable FK from stock movements to append-only supplier price records, validates that the price belongs to the selected purchase pack, rejects future-effective prices, and includes the price ID in idempotency fingerprints.
-- SQLite V14/PostgreSQL V20 forward migrations preserve existing stock movements.
-- This is source linkage only; it does not calculate inventory valuation, recipe cost, COGS, margin or profit. CI pending. No production deployment.
+- Backend PR #37 merged as `40beec65c30bc5cd6a074b890c1a3ea1e9803c18`; backend PR CI run #174 passed.
+- Frontend PR #57 merged as `bd928165c7cde21d8d79cc900f7de918b9bea43a`; frontend PR CI run #157 passed API-client tests and the Vite production build.
+- The Inventory receipt form can attach the exact supplier price-history record used for a delivery. Movement history displays the linked currency, price per pack, effective date and invoice reference.
+- Receipts without a price remain supported; existing stock movements are preserved without inferred price links.
+- This is source-price traceability only; it does not calculate inventory valuation, recipe cost, COGS, margin or profit. Local SQLite browser verification remains separate. No production backend deployment.
