@@ -1481,15 +1481,15 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   async function createRecipe(event) {
     event.preventDefault();
     const yieldQuantity = Number(recipeForm.yieldQuantity);
-    const lines = recipeForm.lines.map(line => ({ ingredientId: line.ingredientId, quantityBase: Number(line.quantityBase) }));
+    const lines = recipeForm.lines.map(line => ({ ingredientId: line.ingredientId, quantityBase: line.quantityBase }));
     if (!recipeForm.menuItemId || !Number.isFinite(yieldQuantity) || yieldQuantity <= 0 ||
-        lines.some(line => !line.ingredientId || !Number.isFinite(line.quantityBase) || line.quantityBase <= 0) ||
+        lines.some(line => !line.ingredientId || !Number.isFinite(Number(line.quantityBase)) || Number(line.quantityBase) <= 0) ||
         new Set(lines.map(line => line.ingredientId)).size !== lines.length) {
       setError('Choose a menu item and unique ingredients, then enter positive batch yield and ingredient quantities.');
       return;
     }
     const saved = await save('/staff/inventory/recipes', 'POST', {
-      menuItemId: recipeForm.menuItemId, yieldQuantity, notes: recipeForm.notes || null, lines,
+      menuItemId: recipeForm.menuItemId, yieldQuantity: recipeForm.yieldQuantity, notes: recipeForm.notes || null, lines,
     }, 'A new recipe version has been saved. Earlier versions remain in history.');
     if (saved) setRecipeForm({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '' }] });
   }
