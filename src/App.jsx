@@ -364,7 +364,7 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
           ? <><strong>Ingredient COGS recorded</strong><span>{money(order.inventoryCogsAmount)} {order.inventoryCogsCurrency || ''} · recipe-based stock issue</span></>
           : order.inventoryCostingStatus === 'PENDING'
             ? <><strong>Ingredient costing pending</strong><span>{order.inventoryCostingNote || 'Stock or valuation needs review. No ingredients were deducted.'} · no partial stock deduction</span></>
-            : <><strong>Ingredient costing not assessed</strong><span>Historical order or no costing result is available.</span></>}
+            : <><strong>Ingredient costing not assessed</strong><span>{order.inventoryCostingNote || 'Historical order or no costing result is available.'}</span></>}
       </div>}
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
         {order.status === 'COMPLETED' && order.inventoryCostingStatus === 'PENDING' && order.inventoryCostingRetryable && canManageCosting && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRetryCosting(order.id)}>{busyId === order.id ? 'Retrying…' : 'Retry inventory costing'}</button>}
