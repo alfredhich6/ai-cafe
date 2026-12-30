@@ -301,3 +301,9 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Frontend PR #76 merged as `822284368046c25bae3af118ee880e3a6cff1171`; exact-head CI run #52733311623 passed. The frontend displays recipe-based ingredient COGS on completed staff order cards when the backend returns `POSTED`.
 - Completed orders with missing recipe/location, insufficient stock, or unsynchronized valuation display `PENDING` and the backend reason; no cost is displayed when unavailable. Historical orders remain `NOT_ASSESSED`. A Manager can retry only recoverable stock/valuation blockers after correcting them.
 - Backend PR #63 merged as `bc1d99bcd6b94e65b73ee9153f10794bf923afd7`; frontend PR #76 merged as `822284368046c25bae3af118ee880e3a6cff1171`. Post-merge CI is running. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
+
+
+## Actual ingredient COGS Finance UI — implementation in review (2026-12-30)
+- Frontend branch `feature/finance-actual-cogs-report-ui` adds actual ingredient COGS totals grouped by currency, daily date/currency breakdown, posted/pending/not-assessed coverage, and order-level COGS status in Finance detail.
+- CSV export now includes costing status, COGS amount/currency and pending reason. It never combines currencies.
+- Backend dependency: backend branch `feature/finance-actual-cogs-report`. Frontend CI pending. No production deployment.
