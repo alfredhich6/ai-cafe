@@ -1741,7 +1741,12 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         toDate: localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       }).toString(), options),
-    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements, menuItems, recipes, usageAnalysis]) => {
+      apiRequest('/staff/inventory/cost-coverage?' + new URLSearchParams({
+        fromDate: shiftIsoDate(localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'), -29),
+        toDate: localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      }).toString(), options),
+    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements, menuItems, recipes, usageAnalysis, costCoverage]) => {
       const packs = Array.isArray(purchasePacks) ? purchasePacks : [];
       const withPrices = await Promise.all(packs.map(async pack => {
         try {
@@ -1762,6 +1767,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         menuItems: Array.isArray(menuItems) ? menuItems : [],
         recipes: Array.isArray(recipes) ? recipes : [],
         usageAnalysis,
+        costCoverage,
       };
     });
     else if (section === 'finance') {
