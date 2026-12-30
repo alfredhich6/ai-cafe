@@ -1364,6 +1364,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const menuItems = Array.isArray(data?.menuItems) ? data.menuItems : [];
   const recipes = Array.isArray(data?.recipes) ? data.recipes : [];
   const usageAnalysis = data?.usageAnalysis || null;
+  const costCoverage = data?.costCoverage || null;
   const activeIngredients = ingredients.filter(item => item.active);
   const activeLocations = locations.filter(item => item.active);
   const activeIngredientIds = new Set(activeIngredients.map(item => item.id));
@@ -1648,6 +1649,28 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         </article>;
       })}</div> : <p className="panel-empty">Stock movements will appear here after the first delivery, transfer, waste entry or count.</p>}
     </section>
+    {costCoverage && <section className="data-panel inventory-cost-coverage-panel">
+      <div className="panel-heading"><div><h2>Supplier price coverage</h2><p className="table-panel-subtitle">Last 30 business days · {costCoverage.fromDate} to {costCoverage.toDate} · {costCoverage.timeZone}</p></div></div>
+      <div className="inventory-usage-metrics">
+        <div><strong>{costCoverage.receiptCount}</strong><span>Recorded deliveries</span></div>
+        <div><strong>{costCoverage.pricedReceiptCount}</strong><span>Deliveries linked to a price</span></div>
+        <div><strong>{Number(costCoverage.priceCoveragePercent || 0).toFixed(1)}%</strong><span>Received quantity with price source</span></div>
+      </div>
+      {costCoverage.unpricedReceiptCount > 0 && <p className="inventory-usage-warning" role="status">{costCoverage.unpricedReceiptCount} deliveries ({Number(costCoverage.unpricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} base units) have no linked supplier price. No price is inferred for those receipts.</p>}
+      {costCoverage.ingredients?.length ? <div className="inventory-cost-coverage-list">
+        {costCoverage.ingredients.map(row => <article className="inventory-cost-coverage-row" key={row.ingredientId + ':' + row.locationId}>
+          <div className="inventory-cost-coverage-heading"><div><strong>{row.ingredientName}</strong><small>{row.locationName} · {row.totalReceiptCount} deliveries · {Number(row.priceCoveragePercent).toFixed(1)}% quantity priced</small></div>
+            <strong>{Number(row.totalQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</strong>
+          </div>
+          <div className="inventory-cost-coverage-quantities"><span>Priced: {Number(row.pricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</span><span>Unpriced: {Number(row.unpricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</span></div>
+          {row.currencies?.length ? <div className="inventory-cost-currency-list">{row.currencies.map(currency => <div key={currency.currency}>
+            <strong>{currency.currency} {Number(currency.observedWeightedPurchasePricePerBaseUnit).toLocaleString(undefined, { maximumFractionDigits: 8 })} / {row.baseUnit}</strong>
+            <small>{currency.receiptCount} priced deliveries · {Number(currency.pricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit} · latest effective {currency.latestPriceEffectiveDate}</small>
+          </div>)}</div> : <p className="panel-empty">No supplier price is linked to deliveries for this ingredient at this location.</p>}
+        </article>)}
+      </div> : <p className="panel-empty">No deliveries were recorded in this period.</p>}
+      <p className="finance-footnote">Observed purchase price per base unit is a quantity-weighted summary of linked receipts, shown separately by currency. It is not the value of current stock and does not calculate inventory valuation, recipe cost, COGS, margin or profit. No currency conversion is applied.</p>
+    </section>}
     {usageAnalysis && <section className="data-panel inventory-usage-panel">
       <div className="panel-heading"><div><h2>Theoretical usage & stock variance</h2><p className="table-panel-subtitle">Last 30 business days · {usageAnalysis.fromDate} to {usageAnalysis.toDate} · {usageAnalysis.timeZone}</p></div></div>
       <div className="inventory-usage-metrics">
