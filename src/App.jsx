@@ -1498,7 +1498,10 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   async function createRecipe(event) {
     event.preventDefault();
     const yieldQuantity = Number(recipeForm.yieldQuantity);
-    const lines = recipeForm.lines.map(line => {\n      const ingredient = activeIngredients.find(item => item.id === line.ingredientId);\n      return { ingredientId: line.ingredientId, quantityBase: String(recipeQuantityToStockUnit(line.quantityRecipe, ingredient?.baseUnit)), stockLocationId: line.stockLocationId };\n    });
+    const lines = recipeForm.lines.map(line => {
+      const ingredient = activeIngredients.find(item => item.id === line.ingredientId);
+      return { ingredientId: line.ingredientId, quantityBase: String(recipeQuantityToStockUnit(line.quantityRecipe, ingredient?.baseUnit)), stockLocationId: line.stockLocationId };
+    });
     if (!recipeForm.menuItemId || !Number.isFinite(yieldQuantity) || yieldQuantity <= 0 ||
         lines.some(line => !line.ingredientId || !line.stockLocationId || !Number.isFinite(Number(line.quantityRecipe)) || Number(line.quantityRecipe) <= 0) ||
         new Set(lines.map(line => line.ingredientId)).size !== lines.length) {
