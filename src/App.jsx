@@ -11,7 +11,7 @@ const sections = [
 const copy = {
   overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
   finance: ['MANAGER FINANCE', 'Finance overview & BI', 'Understand sales trends, collected tenders, outstanding balances and daily cash reconciliation.'],
-  inventory: ['STOCK CONTROL', 'Inventory management', 'Manage stock, supplier costs, recipes and moving-weighted-average inventory valuation.'],
+  inventory: ['STOCK CONTROL', 'Inventory management', 'Track ingredients, stock movements, recipes and evidence-backed moving-weighted-average valuation without requiring Purchasing.'],
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A live ticket board for the team preparing every order.'],
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
@@ -1370,24 +1370,16 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading 
 function InventoryManagement({ data, onRefresh, loading = false }) {
   const ingredients = Array.isArray(data?.ingredients) ? data.ingredients : [];
   const locations = Array.isArray(data?.locations) ? data.locations : [];
-  const suppliers = Array.isArray(data?.suppliers) ? data.suppliers.filter(item => item.active !== false) : [];
-  const purchasePacks = Array.isArray(data?.purchasePacks) ? data.purchasePacks : [];
   const balances = Array.isArray(data?.balances) ? data.balances : [];
   const movements = Array.isArray(data?.movements) ? data.movements : [];
   const menuItems = Array.isArray(data?.menuItems) ? data.menuItems : [];
   const recipes = Array.isArray(data?.recipes) ? data.recipes : [];
   const usageAnalysis = data?.usageAnalysis || null;
-  const costCoverage = data?.costCoverage || null;
   const valuationSettings = data?.valuationSettings || null;
   const valuationBalances = Array.isArray(data?.valuationBalances) ? data.valuationBalances : [];
   const activeIngredients = ingredients.filter(item => item.active);
   const activeLocations = locations.filter(item => item.active);
-  const activeIngredientIds = new Set(activeIngredients.map(item => item.id));
-  const activeSupplierIds = new Set(suppliers.map(item => item.id));
-  const activePacks = purchasePacks.filter(item => item.active && activeIngredientIds.has(item.ingredientId) && activeSupplierIds.has(item.supplierId));
-  const [packForm, setPackForm] = useState({ ingredientId: '', supplierId: '', packLabel: '', packQuantity: '1', packUnit: 'KG' });
-  const [priceForms, setPriceForms] = useState({});
-  const [receiptForm, setReceiptForm] = useState({ purchasePackId: '', purchasePriceId: '', locationId: '', packCount: '1', reference: '', exchangeRateToBase: '', exchangeRateDate: '', exchangeRateSource: '' });
+  const [receiptForm, setReceiptForm] = useState({ ingredientId: '', locationId: '', quantityBase: '', totalValue: '', reference: '', reason: '' });
   const [wasteForm, setWasteForm] = useState({ ingredientId: '', locationId: '', quantityBase: '', reason: '', reference: '' });
   const [transferForm, setTransferForm] = useState({ ingredientId: '', sourceLocationId: '', destinationLocationId: '', quantityBase: '', reason: '', reference: '' });
   const [countForm, setCountForm] = useState({ ingredientId: '', locationId: '', countedQuantityBase: '0', reason: '' });
@@ -1397,10 +1389,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const selectedReceiptPack = activePacks.find(pack => pack.id === receiptForm.purchasePackId);
-  const selectedReceiptPrice = (selectedReceiptPack?.prices || []).find(price => price.id === receiptForm.purchasePriceId) || null;
   const receiptBaseCurrency = valuationSettings?.baseCurrency || 'EUR';
-  const receiptNeedsFx = Boolean(selectedReceiptPrice && selectedReceiptPrice.currency !== receiptBaseCurrency);
 
   async function save(path, method, payload, success) {
     setBusy(path); setError(''); setNotice('');
@@ -1430,44 +1419,24 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     const saved = await save('/staff/inventory/locations', 'POST', locationForm, 'Storage location saved.');
     if (saved) setLocationForm({ name: '', description: '' });
   }
-  async function createPurchasePack(event) {
-    event.preventDefault();
-    const saved = await save('/staff/inventory/purchase-packs', 'POST', {
-      ...packForm, packQuantity: packForm.packQuantity,
-    }, 'Supplier purchase pack saved.');
-    if (saved) setPackForm({ ingredientId: '', supplierId: '', packLabel: '', packQuantity: '1', packUnit: 'KG' });
-  }
-  async function recordPurchasePrice(event, pack) {
-    event.preventDefault();
-    const form = priceForms[pack.id] || {};
-    const amount = Number(form.pricePerPack);
-    if (!Number.isFinite(amount) || amount <= 0 || !form.effectiveDate || !/^[A-Za-z]{3}$/.test(form.currency || '')) {
-      setError('Enter a positive price, a three-letter currency code and an effective date.');
-      return;
-    }
-    const saved = await save('/staff/inventory/purchase-packs/' + encodeURIComponent(pack.id) + '/prices', 'POST', {
-      currency: form.currency.toUpperCase(), pricePerPack: form.pricePerPack, effectiveDate: form.effectiveDate,
-      invoiceReference: form.invoiceReference || null, notes: form.notes || null,
-    }, 'Supplier price added to history.');
-    if (saved) setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], pricePerPack: '', invoiceReference: '', notes: '' } }));
-  }
-
   async function receiveStock(event) {
     event.preventDefault();
-    if (receiptNeedsFx && (!Number.isFinite(Number(receiptForm.exchangeRateToBase)) || Number(receiptForm.exchangeRateToBase) <= 0 || !receiptForm.exchangeRateDate || !receiptForm.exchangeRateSource.trim())) {
-      setError('A foreign-currency priced delivery needs a positive manually verified exchange rate, rate date and source note.');
+    const quantity = Number(receiptForm.quantityBase);
+    const totalValue = receiptForm.totalValue.trim() === '' ? null : Number(receiptForm.totalValue);
+    if (!Number.isFinite(quantity) || quantity <= 0 ||
+        (totalValue !== null && (!Number.isFinite(totalValue) || totalValue <= 0))) {
+      setError('Enter a positive quantity and, when known, a positive total receipt value.');
       return;
     }
-    const saved = await save('/staff/inventory/receipts', 'POST', {
-      requestId: crypto.randomUUID(), purchasePackId: receiptForm.purchasePackId,
-      purchasePriceId: receiptForm.purchasePriceId || null,
-      locationId: receiptForm.locationId, packCount: receiptForm.packCount,
-      reference: receiptForm.reference || null,
-      exchangeRateToBase: receiptNeedsFx ? receiptForm.exchangeRateToBase : null,
-      exchangeRateDate: receiptNeedsFx ? receiptForm.exchangeRateDate : null,
-      exchangeRateSource: receiptNeedsFx ? receiptForm.exchangeRateSource.trim() : null,
-    }, 'Delivery received and added to stock.');
-    if (saved) setReceiptForm(current => ({ ...current, packCount: '1', reference: '', exchangeRateToBase: '', exchangeRateDate: '', exchangeRateSource: '' }));
+    const unitCostBase = totalValue === null ? null : (totalValue / quantity).toFixed(9);
+    const saved = await save('/staff/inventory/manual-receipts', 'POST', {
+      requestId: crypto.randomUUID(), ingredientId: receiptForm.ingredientId,
+      locationId: receiptForm.locationId, quantityBase: receiptForm.quantityBase,
+      unitCostBase, reference: receiptForm.reference || null, reason: receiptForm.reason,
+    }, totalValue === null
+      ? 'Physical stock received. Cost remains unvalued until reliable cost evidence is entered.'
+      : 'Stock received and its documented cost added to moving weighted-average valuation.');
+    if (saved) setReceiptForm(current => ({ ...current, quantityBase: '', totalValue: '', reference: '', reason: '' }));
   }
   async function recordWaste(event) {
     event.preventDefault();
@@ -1553,29 +1522,6 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         <button className="quiet-button" disabled={Boolean(busy) || loading} onClick={() => save('/staff/inventory/ingredients/' + encodeURIComponent(item.id) + '/active', 'PATCH', { active: !item.active }, item.active ? 'Ingredient deactivated.' : 'Ingredient activated.')}>{item.active ? 'Deactivate' : 'Activate'}</button>
       </article>) : <p className="panel-empty">No ingredients have been created yet.</p>}
     </section>
-    <section className="data-panel">
-      <div className="panel-heading"><div><h2>Supplier purchase packs</h2><p className="table-panel-subtitle">Define how each supplier sells an ingredient. Quantities are converted to the ingredient’s base unit. Price entries are append-only, preserving the previous supplier prices.</p></div><span>{purchasePacks.length} packs</span></div>
-      {suppliers.length === 0 && <p className="finance-footnote">Add an active supplier in Finance → Suppliers before creating a purchase pack.</p>}
-      <form className="expense-entry-grid" onSubmit={createPurchasePack}>
-        <label>Ingredient<select required value={packForm.ingredientId} onChange={event => setPackForm(current => ({ ...current, ingredientId: event.target.value }))}><option value="">Choose ingredient</option>{ingredients.filter(item => item.active !== false).map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}</select></label>
-        <label>Supplier<select required value={packForm.supplierId} onChange={event => setPackForm(current => ({ ...current, supplierId: event.target.value }))}><option value="">Choose supplier</option>{suppliers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-        <label>Pack label<input required maxLength={120} value={packForm.packLabel} onChange={event => setPackForm(current => ({ ...current, packLabel: event.target.value }))} placeholder="e.g. 10 kg bag" /></label>
-        <label>Pack quantity<input required type="number" min="0.000001" step="0.000001" value={packForm.packQuantity} onChange={event => setPackForm(current => ({ ...current, packQuantity: event.target.value }))} /></label>
-        <label>Purchase unit<select value={packForm.packUnit} onChange={event => setPackForm(current => ({ ...current, packUnit: event.target.value }))}>{['G','KG','ML','L','EACH'].map(unit => <option key={unit} value={unit}>{unit}</option>)}</select></label>
-        <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !ingredients.length || !suppliers.length || !packForm.ingredientId || !packForm.supplierId || !packForm.packLabel.trim()}>Save purchase pack</button>
-      </form>
-      {purchasePacks.map(pack => <article className="inventory-pack-card" key={pack.id}>
-        <div className="panel-heading"><div><h3>{pack.ingredientName} · {pack.packLabel}</h3><p className="table-panel-subtitle">{pack.supplierName} · {pack.packQuantity} {pack.packUnit} = {pack.baseQuantity} {pack.baseUnit}</p></div><span>{pack.active ? 'Active' : 'Inactive'}</span></div>
-        <form className="expense-entry-grid" onSubmit={event => recordPurchasePrice(event, pack)}>
-          <label>Price<input type="number" min="0.0001" step="0.0001" required value={priceForms[pack.id]?.pricePerPack || ''} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], pricePerPack: event.target.value } }))} /></label>
-          <label>Currency<input required maxLength={3} minLength={3} value={priceForms[pack.id]?.currency || 'EUR'} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], currency: event.target.value.toUpperCase() } }))} /></label>
-          <label>Effective date<input type="date" required value={priceForms[pack.id]?.effectiveDate || ''} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], effectiveDate: event.target.value } }))} /></label>
-          <label>Invoice reference<input maxLength={100} value={priceForms[pack.id]?.invoiceReference || ''} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], invoiceReference: event.target.value } }))} /></label>
-          <button className="quiet-button" type="submit" disabled={Boolean(busy) || loading || !pack.active}>Add price history</button>
-        </form>
-        {(Array.isArray(pack.prices) ? pack.prices : []).map(price => <p className="finance-footnote" key={price.id}>{price.effectiveDate}: {price.currency} {price.pricePerPack} · {price.invoiceReference || 'No invoice reference'} · recorded by {price.recordedBy}</p>)}
-      </article>)}
-    </section>
     <section className="data-panel inventory-recipe-panel">
       <div className="panel-heading"><div><h2>Recipes & bill of materials</h2><p className="table-panel-subtitle">Link a menu item to the ingredients used in one batch. Ingredient quantities use each ingredient's canonical base unit.</p></div><span>{recipes.length} saved versions</span></div>
       <form className="manager-form inventory-recipe-form" onSubmit={createRecipe}>
@@ -1629,28 +1575,22 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     </section>
     <div className="inventory-stock-grid">
       <form className="manager-form inventory-stock-form" onSubmit={receiveStock}>
-        <div className="panel-heading"><h2>Receive delivery</h2><span>Stock in</span></div>
-        <label>Supplier purchase pack<select value={receiptForm.purchasePackId} onChange={event => setReceiptForm(current => ({ ...current, purchasePackId: event.target.value, purchasePriceId: '', exchangeRateToBase: '', exchangeRateDate: '', exchangeRateSource: '' }))} required>
-          <option value="">Select a purchase pack</option>{activePacks.map(pack => <option key={pack.id} value={pack.id}>{pack.ingredientName} · {pack.supplierName} · {pack.packLabel}</option>)}
+        <div className="panel-heading"><h2>Receive stock manually</h2><span>Stock in</span></div>
+        <p className="form-hint">Record ingredients bought or received outside this application. No supplier, purchase pack or purchase order is required.</p>
+        <label>Ingredient<select value={receiptForm.ingredientId} onChange={event => setReceiptForm(current => ({ ...current, ingredientId: event.target.value }))} required>
+          <option value="">Select ingredient</option>{activeIngredients.map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
         </select></label>
-        <label>Supplier price record (optional)<select value={receiptForm.purchasePriceId} onChange={event => setReceiptForm(current => ({ ...current, purchasePriceId: event.target.value, exchangeRateToBase: '', exchangeRateDate: '', exchangeRateSource: '' }))} disabled={!selectedReceiptPack?.prices?.length}>
-          <option value="">No price linked</option>{(selectedReceiptPack?.prices || []).map(price => <option key={price.id} value={price.id}>{price.currency} {money(price.pricePerPack)} per pack · {price.effectiveDate}{price.invoiceReference ? ' · ' + price.invoiceReference : ''}</option>)}
-        </select></label>
-        <small className="form-hint">Link the exact supplier price record used for this delivery. If the invoice price differs, add a new price-history entry first. Receipts can still be recorded without a price.</small>
-        {receiptNeedsFx && <>
-          <p className="form-hint">This price is in {selectedReceiptPrice.currency}; the current inventory valuation base is {receiptBaseCurrency}. Enter the verified number of {receiptBaseCurrency} per 1 {selectedReceiptPrice.currency}. No exchange rate is fetched automatically.</p>
-          <label>Exchange rate ({receiptBaseCurrency} per 1 {selectedReceiptPrice.currency})<input type="number" min="0.000000000001" step="0.000000000001" value={receiptForm.exchangeRateToBase} onChange={event => setReceiptForm(current => ({ ...current, exchangeRateToBase: event.target.value }))} required /></label>
-          <label>Exchange-rate date<input type="date" value={receiptForm.exchangeRateDate} onChange={event => setReceiptForm(current => ({ ...current, exchangeRateDate: event.target.value }))} required /></label>
-          <label>Exchange-rate source / note<input value={receiptForm.exchangeRateSource} onChange={event => setReceiptForm(current => ({ ...current, exchangeRateSource: event.target.value }))} maxLength={200} required placeholder="Documented bank or invoice conversion source" /></label>
-        </>}
-        {selectedReceiptPrice && !receiptNeedsFx && <small className="form-hint">The supplier price is already in {receiptBaseCurrency}; the backend records the exact 1:1 identity rate.</small>}
         <label>Storage location<select value={receiptForm.locationId} onChange={event => setReceiptForm(current => ({ ...current, locationId: event.target.value }))} required>
           <option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
         </select></label>
-        <label>Number of packs<input type="number" min="0.000001" step="0.000001" value={receiptForm.packCount} onChange={event => setReceiptForm(current => ({ ...current, packCount: event.target.value }))} required /></label>
-        <label>Delivery / invoice reference<input value={receiptForm.reference} onChange={event => setReceiptForm(current => ({ ...current, reference: event.target.value }))} maxLength={100} placeholder="Optional reference" /></label>
-        <button className="action-button" disabled={Boolean(busy) || loading || !activePacks.length || !activeLocations.length}>{busy === '/staff/inventory/receipts' ? 'Recording…' : 'Receive stock'}</button>
-        {!activePacks.length && <small className="form-hint">Create an active supplier purchase pack first.</small>}
+        <label>Quantity received ({activeIngredients.find(item => item.id === receiptForm.ingredientId)?.baseUnit || 'base unit'})<input type="number" min="0.000001" step="any" value={receiptForm.quantityBase} onChange={event => setReceiptForm(current => ({ ...current, quantityBase: event.target.value }))} required /></label>
+        <label>Total receipt value ({receiptBaseCurrency}, optional)<input type="number" min="0.000001" step="0.000001" value={receiptForm.totalValue} onChange={event => setReceiptForm(current => ({ ...current, totalValue: event.target.value }))} placeholder="Leave blank if cost is unknown" /></label>
+        <small className="form-hint">Enter the documented total cost in the current inventory base currency. If omitted, physical stock is recorded but no cost is invented and valuation remains incomplete.</small>
+        <label>Reference<input value={receiptForm.reference} onChange={event => setReceiptForm(current => ({ ...current, reference: event.target.value }))} maxLength={100} placeholder="Optional receipt or note reference" /></label>
+        <label>Reason / note<input value={receiptForm.reason} onChange={event => setReceiptForm(current => ({ ...current, reason: event.target.value }))} maxLength={500} required placeholder="e.g. Manually recorded delivery" /></label>
+        <button className="action-button" disabled={Boolean(busy) || loading || !activeIngredients.length || !activeLocations.length || !receiptForm.ingredientId || !receiptForm.locationId || !receiptForm.quantityBase || !receiptForm.reason.trim()}>{busy === '/staff/inventory/manual-receipts' ? 'Recording…' : 'Receive stock'}</button>
+        {!activeIngredients.length && <small className="form-hint">Create an active ingredient first.</small>}
+        {!activeLocations.length && <small className="form-hint">Create an active stock location first.</small>}
       </form>
       <form className="manager-form inventory-stock-form" onSubmit={recordWaste}>
         <div className="panel-heading"><h2>Record waste</h2><span>Stock out</span></div>
@@ -1708,28 +1648,6 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         </article>;
       })}</div> : <p className="panel-empty">Stock movements will appear here after the first delivery, transfer, waste entry or count.</p>}
     </section>
-    {costCoverage && <section className="data-panel inventory-cost-coverage-panel">
-      <div className="panel-heading"><div><h2>Supplier price coverage</h2><p className="table-panel-subtitle">Last 30 business days · {costCoverage.fromDate} to {costCoverage.toDate} · {costCoverage.timeZone}</p></div></div>
-      <div className="inventory-usage-metrics">
-        <div><strong>{costCoverage.receiptCount}</strong><span>Recorded deliveries</span></div>
-        <div><strong>{costCoverage.pricedReceiptCount}</strong><span>Deliveries linked to a price</span></div>
-        <div><strong>{Number(costCoverage.receiptPriceCoveragePercent || 0).toFixed(1)}%</strong><span>Deliveries linked to a price</span></div>
-      </div>
-      {costCoverage.unpricedReceiptCount > 0 && <p className="inventory-usage-warning" role="status">{costCoverage.unpricedReceiptCount} deliveries have no linked supplier price. No price is inferred for those receipts.</p>}
-      {costCoverage.ingredients?.length ? <div className="inventory-cost-coverage-list">
-        {costCoverage.ingredients.map(row => <article className="inventory-cost-coverage-row" key={row.ingredientId + ':' + row.locationId}>
-          <div className="inventory-cost-coverage-heading"><div><strong>{row.ingredientName}</strong><small>{row.locationName} · {row.totalReceiptCount} deliveries · {Number(row.priceCoveragePercent).toFixed(1)}% quantity priced</small></div>
-            <strong>{Number(row.totalQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</strong>
-          </div>
-          <div className="inventory-cost-coverage-quantities"><span>Priced: {Number(row.pricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</span><span>Unpriced: {Number(row.unpricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit}</span></div>
-          {row.currencies?.length ? <div className="inventory-cost-currency-list">{row.currencies.map(currency => <div key={currency.currency}>
-            <strong>{currency.currency} {Number(currency.observedWeightedPurchasePricePerBaseUnit).toLocaleString(undefined, { maximumFractionDigits: 8 })} / {row.baseUnit}</strong>
-            <small>{currency.receiptCount} priced deliveries · {Number(currency.pricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {row.baseUnit} · latest effective {currency.latestPriceEffectiveDate}</small>
-          </div>)}</div> : <p className="panel-empty">No supplier price is linked to deliveries for this ingredient at this location.</p>}
-        </article>)}
-      </div> : <p className="panel-empty">No deliveries were recorded in this period.</p>}
-      <p className="finance-footnote">Observed purchase price per base unit is a quantity-weighted summary of linked receipts, shown separately by currency. It is not the value of current stock and does not calculate inventory valuation, recipe cost, COGS, margin or profit. No currency conversion is applied.</p>
-    </section>}
     {usageAnalysis && <section className="data-panel inventory-usage-panel">
       <div className="panel-heading"><div><h2>Theoretical usage & stock variance</h2><p className="table-panel-subtitle">Last 30 business days · {usageAnalysis.fromDate} to {usageAnalysis.toDate} · {usageAnalysis.timeZone}</p></div></div>
       <div className="inventory-usage-metrics">
@@ -1815,7 +1733,6 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
     else if (section === 'inventory') load = Promise.all([
       apiRequest('/staff/inventory/ingredients', options), apiRequest('/staff/inventory/locations', options),
-      apiRequest('/staff/finance/suppliers', options), apiRequest('/staff/inventory/purchase-packs', options),
       apiRequest('/staff/inventory/balances', options), apiRequest('/staff/inventory/movements', options),
       apiRequest('/staff/menu/items', options), apiRequest('/staff/inventory/recipes', options),
       apiRequest('/staff/inventory/usage-analysis?' + new URLSearchParams({
@@ -1823,39 +1740,19 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         toDate: localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       }).toString(), options),
-      apiRequest('/staff/inventory/cost-coverage?' + new URLSearchParams({
-        fromDate: shiftIsoDate(localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'), -29),
-        toDate: localBusinessDate(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      }).toString(), options),
       apiRequest('/staff/inventory/valuation/settings', options),
       apiRequest('/staff/inventory/valuation/balances', options),
-    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements, menuItems, recipes, usageAnalysis, costCoverage, valuationSettings, valuationBalances]) => {
-      const packs = Array.isArray(purchasePacks) ? purchasePacks : [];
-      const withPrices = await Promise.all(packs.map(async pack => {
-        try {
-          const prices = await apiRequest('/staff/inventory/purchase-packs/' + encodeURIComponent(pack.id) + '/prices', options);
-          return { ...pack, prices: Array.isArray(prices) ? prices : [] };
-        } catch (error) {
-          if (error?.name === 'AbortError') throw error;
-          return { ...pack, prices: [], priceLoadError: messageFor(error) };
-        }
-      }));
-      return {
-        ingredients: Array.isArray(ingredients) ? ingredients : [],
-        locations: Array.isArray(locations) ? locations : [],
-        suppliers: Array.isArray(suppliers) ? suppliers : [],
-        purchasePacks: withPrices,
-        balances: Array.isArray(balances) ? balances : [],
-        movements: Array.isArray(movements) ? movements : [],
-        menuItems: Array.isArray(menuItems) ? menuItems : [],
-        recipes: Array.isArray(recipes) ? recipes : [],
-        usageAnalysis,
-        costCoverage,
-        valuationSettings,
-        valuationBalances: Array.isArray(valuationBalances) ? valuationBalances : [],
-      };
-    });
+    ]).then(([ingredients, locations, balances, movements, menuItems, recipes, usageAnalysis, valuationSettings, valuationBalances]) => ({
+      ingredients: Array.isArray(ingredients) ? ingredients : [],
+      locations: Array.isArray(locations) ? locations : [],
+      balances: Array.isArray(balances) ? balances : [],
+      movements: Array.isArray(movements) ? movements : [],
+      menuItems: Array.isArray(menuItems) ? menuItems : [],
+      recipes: Array.isArray(recipes) ? recipes : [],
+      usageAnalysis,
+      valuationSettings,
+      valuationBalances: Array.isArray(valuationBalances) ? valuationBalances : [],
+    }));
     else if (section === 'finance') {
       const days = inclusiveIsoDays(financeFromDate, financeToDate);
       const comparisonFrom = shiftIsoDate(financeFromDate, -days);
