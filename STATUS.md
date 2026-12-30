@@ -281,3 +281,10 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - The form shows the known valued quantity and the additional unvalued quantity. It captures source currency/amount, reason and reference; foreign-currency evidence additionally requires a manually supplied rate, date and source note.
 - The form submits the live on-hand quantity and expected base currency, and the backend validates both under the stock/settings locks. The UI explains that existing valued stock and its moving average are not repriced.
 - Backend PR #56 merged; frontend PR #70 merged with exact-head CI run #52726644433 passing. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
+
+
+## Manager recipe cost estimate view — implementation in review (2026-12-30)
+- Branch `feature/recipe-cost-estimates-manager-ui` adds a Manager Inventory panel for current theoretical recipe cost by selected active stock location.
+- The panel displays estimated batch and per-menu-unit cost only for fully valued, synchronized recipe lines. Incomplete recipes show line-level valuation status and coverage, without a fabricated total; menu items without recipes are identified separately.
+- The detail breakdown shows recipe quantities, current on-hand quantities, current moving-average unit cost and line cost. The UI clearly distinguishes estimates from actual sale COGS, margin or profit.
+- Backend endpoint is under review in backend PR #59. Frontend CI is pending. Local browser verification remains outstanding. No production deployment.
