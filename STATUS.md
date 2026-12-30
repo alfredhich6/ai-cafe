@@ -270,7 +270,7 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Frontend PR #67 merged; exact-head CI run #52720679217 passed. The post-merge frontend workflow also passed. Local browser verification against the Windows SQLite backend remains outstanding. No production database migration or deployment.
 
 
-## Manager base-currency controls — implementation in review (2026-12-30)
-- Frontend branch `feature/inventory-base-currency-ui` adds a Manager form to the Inventory valuation panel for changing the base currency using the manually verified new-currency-per-old-currency rate, rate date, source note, reason and explicit confirmation.
+## Manager base-currency controls — merged (2026-12-30)
+- Frontend PR #68 merged; exact-head CI run #52723843179 passed. The merged UI adds a Manager form to the Inventory valuation panel for changing the base currency using the manually verified new-currency-per-old-currency rate, rate date, source note, reason and explicit confirmation.
 - It displays the audited currency-change history and labels the per-balance `BASE_CURRENCY_REVALUATION` events. The UI warns that unvalued/out-of-sync stock blocks conversion and that historical supplier records are unchanged.
-- The backend endpoint is being implemented in backend PR #50. Frontend CI is pending; do not merge until the backend contract is merged and CI passes. No production deployment.
+- Backend PR #50 is merged with the audited conversion API and event history. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
