@@ -1654,9 +1654,9 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
       <div className="inventory-usage-metrics">
         <div><strong>{costCoverage.receiptCount}</strong><span>Recorded deliveries</span></div>
         <div><strong>{costCoverage.pricedReceiptCount}</strong><span>Deliveries linked to a price</span></div>
-        <div><strong>{Number(costCoverage.priceCoveragePercent || 0).toFixed(1)}%</strong><span>Received quantity with price source</span></div>
+        <div><strong>{Number(costCoverage.receiptPriceCoveragePercent || 0).toFixed(1)}%</strong><span>Deliveries linked to a price</span></div>
       </div>
-      {costCoverage.unpricedReceiptCount > 0 && <p className="inventory-usage-warning" role="status">{costCoverage.unpricedReceiptCount} deliveries ({Number(costCoverage.unpricedQuantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} base units) have no linked supplier price. No price is inferred for those receipts.</p>}
+      {costCoverage.unpricedReceiptCount > 0 && <p className="inventory-usage-warning" role="status">{costCoverage.unpricedReceiptCount} deliveries have no linked supplier price. No price is inferred for those receipts.</p>}
       {costCoverage.ingredients?.length ? <div className="inventory-cost-coverage-list">
         {costCoverage.ingredients.map(row => <article className="inventory-cost-coverage-row" key={row.ingredientId + ':' + row.locationId}>
           <div className="inventory-cost-coverage-heading"><div><strong>{row.ingredientName}</strong><small>{row.locationName} · {row.totalReceiptCount} deliveries · {Number(row.priceCoveragePercent).toFixed(1)}% quantity priced</small></div>
