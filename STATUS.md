@@ -331,4 +331,4 @@ Next implementation work should begin with the first Accounting/BI increment in 
 ## Optional inventory module — clear order costing status (2026-12-30)
 - Completed order cards now display the backend's explanatory note when ingredient costing is `NOT_ASSESSED`, including when the café does not track inventory ingredients. Older records without a note retain a neutral historical fallback.
 - Added a frontend structure regression test for the explanation. This keeps sales/order completion usable without requiring inventory setup and avoids presenting an unconfigured costing module as a failure.
-- Frontend CI must pass before merge. No backend behavior, database, or separate Tables preview branch changed in this frontend increment.
+- Frontend PR #81 merged to `main` as `0f19385a3011d960ce1b0bd3f4153f6e405e8c53`; exact-head CI run #52744359163 passed API-client/structure tests and the Vite production build. No database or separate Tables preview-branch changes.
