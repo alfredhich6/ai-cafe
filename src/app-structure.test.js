@@ -389,6 +389,18 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes("'/staff/inventory/locations/' + encodeURIComponent(item.id) + '/active'"));
   assert.ok(app.includes("apiRequest('/staff/inventory/balances', options)"));
   assert.ok(app.includes("apiRequest('/staff/inventory/movements', options)"));
+  assert.ok(app.includes("apiRequest('/staff/menu/items', options)"));
+  assert.ok(app.includes("apiRequest('/staff/inventory/recipes', options)"));
+  assert.ok(app.includes("save('/staff/inventory/recipes', 'POST'"));
+  assert.ok(app.includes('function createRecipe(event)'));
+  assert.ok(app.includes('function addRecipeLine()'));
+  assert.ok(app.includes('Recipes & bill of materials'));
+  assert.ok(app.includes('Saved recipe versions'));
+  assert.ok(app.includes('Earlier versions remain in history'));
+  assert.ok(app.includes('does not deduct stock, calculate theoretical usage'));
+  assert.ok(app.includes("yieldUnit || 'EACH'"));
+  assert.match(styles, /\.inventory-recipe-form/);
+  assert.match(styles, /\.inventory-recipe-record/);
   assert.ok(app.includes("save('/staff/inventory/receipts', 'POST'"));
   assert.ok(app.includes("save('/staff/inventory/waste', 'POST'"));
   assert.ok(app.includes("save('/staff/inventory/transfers', 'POST'"));
