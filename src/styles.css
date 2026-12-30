@@ -559,3 +559,20 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-recipe-record-heading small,.inventory-recipe-record-heading>span{color:var(--muted,#756f68);font-size:11px}
 .inventory-recipe-record ul{display:flex;flex-wrap:wrap;gap:8px 22px;padding-left:18px;margin:10px 0}
 @media(max-width:700px){.inventory-recipe-form{grid-template-columns:1fr}.inventory-recipe-form>label:nth-child(3),.inventory-recipe-lines,.inventory-recipe-form>.action-button,.inventory-recipe-form>.form-hint{grid-column:1}.inventory-recipe-line{grid-template-columns:1fr 1fr}.inventory-recipe-line button{justify-self:start}.inventory-recipe-record-heading{flex-direction:column;gap:6px}}
+
+
+.inventory-usage-panel{margin-top:18px}
+.inventory-usage-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.inventory-usage-metrics>div{display:grid;gap:4px;padding:13px;border:1px solid var(--line,#e6e0d7);border-radius:12px}
+.inventory-usage-metrics strong{font-size:22px;font-variant-numeric:tabular-nums}
+.inventory-usage-metrics span{font-size:11px;color:var(--muted,#756f68)}
+.inventory-usage-warning{padding:12px;border:1px solid #d7a85d;border-radius:10px;color:#815a19;background:rgba(215,168,93,.1);font-size:12px;line-height:1.5}
+.inventory-usage-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.inventory-usage-columns>div{min-width:0}
+.inventory-usage-columns h3{margin:0 0 6px;font-size:14px}
+.inventory-usage-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line,#e6e0d7)}
+.inventory-usage-row>div{display:grid;gap:4px;min-width:0}
+.inventory-usage-row small{color:var(--muted,#756f68);font-size:11px}
+.inventory-usage-row>strong{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+@media(max-width:900px){.inventory-usage-columns{grid-template-columns:1fr 1fr}.inventory-usage-columns>div:last-child{grid-column:1/-1}}
+@media(max-width:620px){.inventory-usage-metrics{grid-template-columns:1fr}.inventory-usage-columns{grid-template-columns:1fr}.inventory-usage-columns>div:last-child{grid-column:auto}}
