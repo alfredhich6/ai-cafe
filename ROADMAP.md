@@ -193,7 +193,7 @@ Do not attempt to implement every accounting capability in one large change. Eac
 ### Current delivery handoff — Inventory and Purchasing
 - The core inventory and recipe-costing implementation described in item 6 is now merged across the backend and frontend. The remaining work is precision/UI hardening and end-to-end verification against the Windows SQLite database; see `STATUS.md`.
 - Purchasing currently covers supplier purchase packs, append-only supplier price history, receipt recording and receipt-to-price traceability. Formal purchase-order approvals and invoice-to-receipt matching are not currently part of the agreed Inventory scope.
-- Once Inventory and Purchasing passes its completion checks, continue the next financial coding milestones in this order: **Discounts and Refunds → Tax and Tips → Profitability Reporting → Expenses integration → Accounting and Financial Statements → Labor Costs → Financial Forecasting and Alerts**. These remain future work and should not be mixed into the current inventory completion branch.
+- Once Inventory and Purchasing passes its completion checks, continue the next financial coding milestones in this order: **Discounts and Refunds → Tax and Tips → Profitability Reporting → Expenses integration → Accounting and Financial Statements → Labor Costs → Financial Forecasting and Alerts**. These remain future work and should be started only after the Inventory completion checks pass.
 
 ## Product-wide quality requirements
 
