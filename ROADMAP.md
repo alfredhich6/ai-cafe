@@ -289,6 +289,12 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [x] Backend moving-weighted-average valuation foundation and opening valuation (backend PR #46).
 - [x] Priced supplier receipt valuation with Manager-entered foreign-currency rate provenance (backend PR #47).
 - [x] Waste, transfers and physical count valuation with no guessed cost for unvalued/out-of-sync balances (backend PR #48).
-- [ ] Manager Inventory valuation UI and audit/drill-down (frontend branch `feature/inventory-valuation-ui`; CI pending).
-- [ ] Controlled, effective-dated base-currency revaluation. EUR is the initial base currency, not a permanent restriction; preserve all historical source currencies, rates and valuation snapshots.
+- [x] Manager Inventory valuation UI and audit/drill-down (frontend PR #67; CI passed).
+- [ ] Controlled, effective-dated base-currency revaluation. Backend PR #50 and frontend branch `feature/inventory-base-currency-ui` are in review; EUR is the initial base currency, not a permanent restriction. Preserve all historical source currencies, rates and valuation snapshots.
 - No recipe cost, COGS, margin or profit is claimed by this increment.
+
+
+## Base-currency control UI — implementation in review
+- [ ] Complete Manager form and audit-history integration with backend PR #50.
+- The form requires a manual rate, effective rate date, source/evidence, reason and explicit confirmation. It is disabled when the loaded balance list contains unvalued on-hand stock or out-of-sync balances; the backend remains authoritative.
+- Historical receipt events and supplier invoice records remain unchanged. No automatic FX lookup.

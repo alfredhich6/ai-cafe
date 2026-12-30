@@ -628,3 +628,18 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-valuation-event small{color:var(--muted,#756f68);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:900px){.inventory-valuation-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.inventory-valuation-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-opening-form,.inventory-valuation-current{grid-template-columns:1fr}.inventory-opening-form>div:first-child,.inventory-opening-form .action-button{grid-column:1}.inventory-valuation-detail{padding:12px}.inventory-valuation-event{flex-direction:column;gap:8px}.inventory-valuation-event>div:last-child{text-align:left}}
+
+.inventory-currency-change{display:grid;gap:12px;margin:18px 0;padding:16px;border:1px solid var(--line,#e6e0d7);border-radius:12px;background:#fbfcfa}
+.inventory-currency-change h3,.inventory-currency-history h4{margin:0;font-size:15px}
+.inventory-currency-change-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inventory-currency-change-form label{display:grid;gap:6px;min-width:0;color:var(--muted,#756f68);font-size:11px;font-weight:700}
+.inventory-currency-change-form input:not([type=checkbox]){width:100%;min-width:0;min-height:38px;padding:9px 10px;border:1px solid #dfe5dc;border-radius:5px;background:#fff;color:#354034;font:inherit;font-size:12px}
+.inventory-currency-change-form .currency-reason,.inventory-currency-change-form .currency-confirm,.inventory-currency-change-form .action-button{grid-column:1/-1}
+.inventory-currency-change-form .currency-confirm{display:flex;align-items:flex-start;gap:8px;color:#494f46;font-weight:500;line-height:1.5}
+.inventory-currency-change-form .currency-confirm input{margin-top:2px;flex:0 0 auto}
+.inventory-currency-history{display:grid;gap:8px;margin-top:8px}
+.inventory-currency-history-row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line,#e6e0d7)}
+.inventory-currency-history-row>div{display:grid;gap:4px;min-width:0}
+.inventory-currency-history-row small{color:var(--muted,#756f68);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.inventory-currency-history-row>span{white-space:nowrap;font-size:12px;font-weight:700}
+@media(max-width:620px){.inventory-currency-change{padding:12px}.inventory-currency-change-form{grid-template-columns:1fr}.inventory-currency-change-form .currency-reason,.inventory-currency-change-form .currency-confirm,.inventory-currency-change-form .action-button{grid-column:1}.inventory-currency-history-row{flex-direction:column;gap:8px}}
