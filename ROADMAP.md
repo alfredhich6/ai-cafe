@@ -337,11 +337,14 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 
 
 ## Recipe-based COGS at order completion
-- [x] Show actual ingredient COGS and currency on completed orders only when backend costing status is POSTED.
-- [x] Clearly display PENDING and its reason when stock/valuation is incomplete; never show an invented cost or imply partial deduction.
-- [x] Offer Manager-only retry for recoverable pending costing; never allow staff or customers to trigger it.
+- [x] Show actual ingredient COGS for fully costed completed orders.
+- [x] Issue recipe-tracked items independently when another sold item has no recipe; mark the order PARTIALLY_COSTED.
+- [x] On stock shortage, issue only available stock down to zero; never create negative stock or cost the missing quantity.
+- [x] Physically issue available unvalued stock while excluding its unknown cost from COGS and explaining the valuation gap.
+- [x] Show costing coverage and partial COGS in completed orders and Finance reporting.
 - [x] Keep historical orders NOT_ASSESSED rather than backfilling costs.
-- Backend dependency: backend PR #63.
+- Manager retry remains limited to eligible legacy PENDING records; partial issues are not replayed.
+- Backend dependency: backend PR #63 and partial-costing follow-up.
 
 
 ## Actual COGS reporting UI
