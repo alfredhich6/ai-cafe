@@ -262,4 +262,4 @@ The first two inventory foundations are implemented and merged:
 6. [x] Link each supplier receipt to its exact append-only supplier price record (backend PR #37; frontend PR #57; SQLite V14/PostgreSQL V20; optional source linkage, existing unpriced receipts remain valid; both merged with CI passing).
 7. [ ] Inventory valuation and COGS only after selecting and documenting a costing method (e.g. moving weighted average or FIFO), handling currency/tax/landed-cost policy, and validating opening balances and historical coverage. No unsupported profit or margin figures.
 
-The stock-movement increment currently tracks quantities only. The receipt-price link is in review and will preserve source price provenance; it does not yet allocate cost to inventory. No inventory valuation, FIFO/weighted-average costing, recipe costing, COGS, margin or profit is claimed.
+Stock movements track quantities and preserve the exact supplier-price source for priced receipts. The source link does not allocate cost to inventory. No inventory valuation, FIFO/weighted-average costing, recipe costing, COGS, margin or profit is claimed.
