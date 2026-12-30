@@ -309,3 +309,8 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [x] Add a Manager Inventory panel to select an active stock location and view the latest recipe version's current theoretical cost estimate (frontend PR #72; backend PR #59).
 - [x] Display batch/per-menu-unit cost only when all ingredient valuations are synchronized; show line-level missing valuation status and coverage otherwise.
 - [ ] Keep estimate distinct from actual sale COGS, margin and profit. Backend dependency: PR #59.
+
+
+## Recipe ingredient source-location UI
+- [ ] Require a source stock location for every ingredient line in newly created recipe versions; show existing unassigned versions as legacy without changing them (frontend branch `feature/recipe-source-location-ui-clean`; in review).
+- [ ] Show each saved line's source location in recipe history and cost breakdown. Backend dependency: PR #61.
