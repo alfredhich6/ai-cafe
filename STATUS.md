@@ -299,5 +299,5 @@ Next implementation work should begin with the first Accounting/BI increment in 
 
 ## Completed-order ingredient COGS display — implementation in review (2026-12-30)
 - Frontend branch `feature/order-completion-cogs-ui` displays recipe-based ingredient COGS on completed staff order cards when the backend returns `POSTED`.
-- Completed orders with missing recipe/location, insufficient stock, or unsynchronized valuation display `PENDING` and the backend reason; no cost is displayed when unavailable. Historical orders remain `NOT_ASSESSED`.
+- Completed orders with missing recipe/location, insufficient stock, or unsynchronized valuation display `PENDING` and the backend reason; no cost is displayed when unavailable. Historical orders remain `NOT_ASSESSED`. A Manager can retry only recoverable stock/valuation blockers after correcting them.
 - Backend dependency: backend PR #63. Frontend CI pending. No production deployment. Local browser verification remains outstanding.
