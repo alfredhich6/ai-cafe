@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const app = await readFile(new URL('./App.jsx', import.meta.url), 'utf8');
 const styles = await readFile(new URL('./styles.css', import.meta.url), 'utf8');
+const valuation = await readFile(new URL('./InventoryValuation.jsx', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
   assert.match(app, /href="#main-content">Skip to content/);
@@ -442,6 +443,20 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.match(styles, /\.inventory-master-record/);
   assert.match(styles, /\.inventory-stock-grid/);
   assert.match(styles, /\.inventory-movement-row/);
+});
+
+test('Manager Inventory exposes real moving-weighted-average valuation and opening audit controls', () => {
+  assert.ok(app.includes("apiRequest('/staff/inventory/valuation/settings', options)"));
+  assert.ok(app.includes("apiRequest('/staff/inventory/valuation/balances', options)"));
+  assert.ok(app.includes('<InventoryValuation settings={valuationSettings}'));
+  assert.ok(valuation.includes("'/staff/inventory/valuation/events?'"));
+  assert.ok(valuation.includes("'/staff/inventory/valuation/opening'"));
+  assert.ok(valuation.includes("valuationStatus === 'UNVALUED'"));
+  assert.ok(valuation.includes("valuationStatus === 'OUT_OF_SYNC'"));
+  assert.ok(valuation.includes('crypto.randomUUID()'));
+  assert.ok(valuation.includes('No estimated value is shown'));
+  assert.match(styles, /\\.inventory-valuation-summary/);
+  assert.match(styles, /\\.inventory-valuation-events/);
 });
 
 test('staff sign-in fallback renders only its own form and cannot reference inventory state', () => {
