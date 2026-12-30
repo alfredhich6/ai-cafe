@@ -1430,7 +1430,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   async function createPurchasePack(event) {
     event.preventDefault();
     const saved = await save('/staff/inventory/purchase-packs', 'POST', {
-      ...packForm, packQuantity: Number(packForm.packQuantity),
+      ...packForm, packQuantity: packForm.packQuantity,
     }, 'Supplier purchase pack saved.');
     if (saved) setPackForm({ ingredientId: '', supplierId: '', packLabel: '', packQuantity: '1', packUnit: 'KG' });
   }
@@ -1443,7 +1443,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
       return;
     }
     const saved = await save('/staff/inventory/purchase-packs/' + encodeURIComponent(pack.id) + '/prices', 'POST', {
-      currency: form.currency.toUpperCase(), pricePerPack: amount, effectiveDate: form.effectiveDate,
+      currency: form.currency.toUpperCase(), pricePerPack: form.pricePerPack, effectiveDate: form.effectiveDate,
       invoiceReference: form.invoiceReference || null, notes: form.notes || null,
     }, 'Supplier price added to history.');
     if (saved) setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], pricePerPack: '', invoiceReference: '', notes: '' } }));
@@ -1454,7 +1454,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     const saved = await save('/staff/inventory/receipts', 'POST', {
       requestId: crypto.randomUUID(), purchasePackId: receiptForm.purchasePackId,
       purchasePriceId: receiptForm.purchasePriceId || null,
-      locationId: receiptForm.locationId, packCount: Number(receiptForm.packCount),
+      locationId: receiptForm.locationId, packCount: receiptForm.packCount,
       reference: receiptForm.reference || null,
     }, 'Delivery received and added to stock.');
     if (saved) setReceiptForm(current => ({ ...current, packCount: '1', reference: '' }));
@@ -1463,7 +1463,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     event.preventDefault();
     const saved = await save('/staff/inventory/waste', 'POST', {
       requestId: crypto.randomUUID(), ingredientId: wasteForm.ingredientId,
-      locationId: wasteForm.locationId, quantityBase: Number(wasteForm.quantityBase),
+      locationId: wasteForm.locationId, quantityBase: wasteForm.quantityBase,
       reason: wasteForm.reason, reference: wasteForm.reference || null,
     }, 'Waste recorded and stock balance updated.');
     if (saved) setWasteForm(current => ({ ...current, quantityBase: '', reason: '', reference: '' }));
@@ -1473,7 +1473,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     const saved = await save('/staff/inventory/transfers', 'POST', {
       requestId: crypto.randomUUID(), ingredientId: transferForm.ingredientId,
       sourceLocationId: transferForm.sourceLocationId, destinationLocationId: transferForm.destinationLocationId,
-      quantityBase: Number(transferForm.quantityBase), reason: transferForm.reason,
+      quantityBase: transferForm.quantityBase, reason: transferForm.reason,
       reference: transferForm.reference || null,
     }, 'Stock transfer recorded at both locations.');
     if (saved) setTransferForm(current => ({ ...current, quantityBase: '', reason: '', reference: '' }));
@@ -1482,7 +1482,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     event.preventDefault();
     const saved = await save('/staff/inventory/counts', 'POST', {
       requestId: crypto.randomUUID(), ingredientId: countForm.ingredientId,
-      locationId: countForm.locationId, countedQuantityBase: Number(countForm.countedQuantityBase),
+      locationId: countForm.locationId, countedQuantityBase: countForm.countedQuantityBase,
       reason: countForm.reason,
     }, 'Physical count recorded; any variance was posted as an adjustment.');
     if (saved) setCountForm(current => ({ ...current, reason: '' }));
@@ -1734,7 +1734,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
       </div>
       <p className="finance-footnote">Theoretical usage is an estimate based on recipe definitions, not an actual stock deduction. Waste and count adjustments are reported separately and are not treated as food cost or profit.</p>
     </section>}
-    <p className="finance-footnote">On-hand quantities are derived from the movement ledger. Inventory value is shown only when supported by the valuation ledger; recipe costs, COGS, margin and profit are not yet calculated.</p>
+    <p className="finance-footnote">On-hand quantities are derived from the stock movement ledger. Inventory value and moving-average cost are shown only for synchronized, evidence-backed balances. Recipe costs are current theoretical estimates; actual ingredient COGS is posted from eligible completed-order stock issues. Neither figure is a complete profit calculation.</p>
   </div>;
 }
 
