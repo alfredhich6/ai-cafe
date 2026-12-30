@@ -214,11 +214,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Local browser testing against SQLite remains separate from CI/merge. No production backend deployment.
 
 
-## Inventory theoretical usage and variance analysis — in review (2026-12-30)
+## Inventory theoretical usage and variance analysis — merged 2026-12-30
 
-- Backend branch `feature/inventory-usage-analysis` adds recipe revision snapshots to new order lines and a Manager-only usage-analysis endpoint; frontend consumes the endpoint.
-- Inventory loads a 30-business-day report using the browser's IANA time zone. It shows theoretical ingredient usage from completed orders, recorded waste, signed stock-count adjustments and counts of sold menu units without a recipe snapshot.
-- Order lines retain the recipe revision that existed when the order was placed. Older orders and items without a recipe remain visibly unmapped; the UI does not backfill history.
-- Theoretical usage is calculated by dividing each recipe batch quantity by its yield and multiplying by the sold menu-item quantity.
+- Backend PR #35 merged as `6b4c039de8037719aa0af7ca5f7b566892e24f0b`; backend PR CI run #167 passed.
+- Frontend PR #55 merged as `48b8bc6e4e71090dbb1d06a3c3fbf6250d3576c7`; frontend PR CI run #146 passed API-client tests and the Vite production build.
+- New order lines retain the recipe revision that existed when the order was placed. Older orders and items without a recipe remain visibly unmapped; history is not backfilled.
+- Manager Inventory displays a 30-business-day report using the browser's IANA time zone: theoretical ingredient usage from completed sales, recorded waste, signed stock-count adjustments by location, and unmapped menu units.
 - Waste and count adjustments are shown separately from theoretical usage. No stock is deducted and no purchase costs, valuation, food cost, COGS, margin or profit are calculated.
-- Frontend and backend CI pending. Browser verification against local SQLite remains separate. No production deployment.
+- Local browser verification against SQLite remains separate from CI/merge. No production backend deployment.
