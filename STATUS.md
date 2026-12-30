@@ -234,10 +234,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - No production backend deployment.
 
 
-## Inventory receipt price coverage — in review (2026-12-30)
+## Inventory receipt price coverage — merged 2026-12-30
 
-- Backend branch `feature/inventory-cost-coverage` adds a Manager-only receipt price coverage report; frontend loads the last 30 business days in the browser's IANA time zone.
-- Inventory shows deliveries and received quantities with/without supplier price links, by ingredient and storage location.
-- Observed weighted purchase price per base unit is shown separately for each ISO currency. No cross-currency conversion or combined amount is presented.
+- Backend PR #40 merged as `8594bb993ba2b85614a0e23f834538660f2ed9fe`; backend CI run #186 passed.
+- Frontend PR #61 merged to `main` as `117ea77509ee4b8fe88cb5eaa7d0b7cfc63bb00f`; frontend CI run #164 passed on exact PR head `3204affb93260abc4f49957cc90b50d9e6b9624d`.
+- Manager Inventory displays last-30-business-day priced/unpriced delivery counts and quantity coverage by ingredient and stock location, plus observed weighted purchase price per base unit separately by currency.
+- Overall coverage is delivery-count based; quantity coverage is only compared within the same ingredient/location and canonical unit. No incompatible units or currencies are aggregated.
 - Historical unpriced receipts remain visibly unpriced; no source price is inferred or backfilled.
-- This is a readiness/purchase-price report only, not current-stock valuation, FIFO/weighted-average inventory cost, recipe costing, COGS, margin or profit. CI pending. No production deployment.
+- This is a readiness/purchase-price report only, not current-stock valuation, FIFO/weighted-average inventory cost, recipe costing, COGS, margin or profit. No production deployment.
