@@ -264,3 +264,12 @@ The first two inventory foundations are implemented and merged:
 8. [ ] Inventory valuation and COGS only after selecting and documenting a costing method (e.g. moving weighted average or FIFO), defining base currency/tax/landed-cost and opening-balance policy, and validating historical coverage. No unsupported profit or margin figures.
 
 The stock-movement ledger tracks quantities and preserves the exact supplier-price source for priced receipts. The receipt price coverage report is implemented; it does not allocate cost to inventory. No inventory valuation, FIFO/weighted-average costing, recipe costing, COGS, margin or profit is claimed.
+
+
+## Costing policy decisions — 2026-12-30
+
+- Selected costing method: moving weighted average (not FIFO).
+- Initial inventory valuation base currency: EUR.
+- Base currency is configurable for future changes, but a change must be a controlled, auditable revaluation. It must not rewrite source invoice currencies, historic exchange rates or prior-period valuation snapshots.
+- Foreign-currency receipts must capture a Manager-entered exchange rate and the resulting base-currency cost at receipt time. No automatic FX lookup or inferred conversion.
+- Valuation is not yet implemented. Existing unpriced receipts and stock quantities must remain explicitly unvalued until a documented opening-cost process is applied; never invent cost or profit.
