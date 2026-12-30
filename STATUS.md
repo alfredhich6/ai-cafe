@@ -351,4 +351,6 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Physical stock is still issued when its valuation is unvalued or out of sync; only the supported valued quantity contributes to COGS. The order is marked `PARTIALLY_COSTED` with an explanation.
 - Fully recipe-covered, fully available and fully valued orders remain `POSTED`. Orders with no recipe tracking remain `NOT_ASSESSED`.
 - Finance reporting distinguishes fully posted, partially costed, pending and not-assessed orders; currency totals include only recorded valued COGS.
-- Backend and frontend PRs are under test. Local Windows SQLite verification is required before considering this behavior complete.
+- Backend PR #68 merged as `9db42ceef0fd64b596e2777f35eb65434b30aa0b`; Backend CI run #52764259054 passed.
+- Frontend PR #86 merged as `f1260a86ac69af98ce751589e98adbbf7f35f91d`; Frontend CI run #52764174217 passed API-client/structure tests and the Vite production build.
+- Local Windows SQLite verification remains required before considering this behavior complete.
