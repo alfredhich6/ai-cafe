@@ -548,7 +548,7 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-recipe-lines{grid-column:1/-1;border-top:1px solid var(--line,#e6e0d7);padding-top:12px}
 .inventory-recipe-lines .panel-heading{align-items:center}
 .inventory-recipe-lines .panel-heading h3,.inventory-recipe-history .panel-heading h3{margin:0;font-size:14px}
-.inventory-recipe-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:12px;padding:10px 0;border-top:1px solid var(--line,#e6e0d7)}
+.inventory-recipe-line{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:12px;padding:10px 0;border-top:1px solid var(--line,#e6e0d7)}
 .inventory-recipe-line label{min-width:0}
 .inventory-recipe-line input,.inventory-recipe-line select{width:100%;min-width:0}
 .inventory-recipe-form>.action-button,.inventory-recipe-form>.form-hint{grid-column:1/-1;justify-self:start}
@@ -558,7 +558,7 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-recipe-record-heading>div{display:grid;gap:4px}
 .inventory-recipe-record-heading small,.inventory-recipe-record-heading>span{color:var(--muted,#756f68);font-size:11px}
 .inventory-recipe-record ul{display:flex;flex-wrap:wrap;gap:8px 22px;padding-left:18px;margin:10px 0}
-@media(max-width:700px){.inventory-recipe-form{grid-template-columns:1fr}.inventory-recipe-form>label:nth-child(3),.inventory-recipe-lines,.inventory-recipe-form>.action-button,.inventory-recipe-form>.form-hint{grid-column:1}.inventory-recipe-line{grid-template-columns:1fr 1fr}.inventory-recipe-line button{justify-self:start}.inventory-recipe-record-heading{flex-direction:column;gap:6px}}
+@media(max-width:700px){.inventory-recipe-form{grid-template-columns:1fr}.inventory-recipe-form>label:nth-child(3),.inventory-recipe-lines,.inventory-recipe-form>.action-button,.inventory-recipe-form>.form-hint{grid-column:1}.inventory-recipe-line{grid-template-columns:1fr 1fr}.inventory-recipe-line button{grid-column:1/-1;justify-self:start}.inventory-recipe-record-heading{flex-direction:column;gap:6px}}
 
 
 .inventory-usage-panel{margin-top:18px}
