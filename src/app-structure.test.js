@@ -397,7 +397,7 @@ test('Manager Inventory works independently without Purchasing or supplier recor
   assert.ok(app.includes("save('/staff/inventory/manual-receipts', 'POST'"));
   assert.ok(app.includes('Receive stock manually'));
   assert.ok(app.includes('No supplier, purchase pack or purchase order is required.'));
-  assert.ok(app.includes('unitCostBase'));
+  assert.ok(app.includes('totalValue: totalValue === null ? null : receiptForm.totalValue'));
   assert.ok(app.includes('Cost remains unvalued until reliable cost evidence is entered.'));
   assert.ok(app.includes("save('/staff/inventory/waste', 'POST'"));
   assert.ok(app.includes("save('/staff/inventory/transfers', 'POST'"));
