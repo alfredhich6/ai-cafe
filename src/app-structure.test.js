@@ -443,3 +443,17 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.match(styles, /\.inventory-stock-grid/);
   assert.match(styles, /\.inventory-movement-row/);
 });
+
+test('staff sign-in fallback renders only its own form and cannot reference inventory state', () => {
+  const start = app.indexOf('function StaffLogin');
+  const end = app.indexOf('function StaffOrderEntry', start);
+  assert.ok(start >= 0 && end > start, 'StaffLogin component boundaries exist');
+  const login = app.slice(start, end);
+  assert.match(login, /className="login-panel"/);
+  assert.match(login, /onLogin\(username, password\)/);
+  assert.doesNotMatch(login, /purchasePacks|packForm|priceForms|createPurchasePack|recordPurchasePrice|ingredients|suppliers/);
+  assert.doesNotMatch(login, /<form[^>]*>[\s\S]*<form/);
+  assert.match(app, /const needsLogin = state\.error\?\.status === 401/);
+  assert.match(app, /needsLogin \? setupState\.loading/);
+  assert.match(app, /<StaffLogin onLogin=\{signIn\}/);
+});
