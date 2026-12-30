@@ -242,3 +242,12 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Overall coverage is delivery-count based; quantity coverage is only compared within the same ingredient/location and canonical unit. No incompatible units or currencies are aggregated.
 - Historical unpriced receipts remain visibly unpriced; no source price is inferred or backfilled.
 - This is a readiness/purchase-price report only, not current-stock valuation, FIFO/weighted-average inventory cost, recipe costing, COGS, margin or profit. No production deployment.
+
+
+## Staff workspace white-screen diagnosis — fix in review (2026-12-30)
+
+- Investigated the reported 401 responses from `/api/v1/staff/dashboard` and `/api/v1/staff/terminals/current`. Those 401 responses are expected when the browser has not authenticated or enrolled a trusted staff terminal; staff APIs remain protected.
+- Found the frontend white-screen cause: the `StaffLogin` fallback accidentally contained a duplicate Inventory purchase-pack form. It referenced Inventory-only variables that are not in scope and nested a form inside another form, causing the unauthenticated staff screen to crash while rendering.
+- Branch `fix/staff-workspace-white-screen` removes the misplaced Inventory block and adds regression tests that the login fallback contains only its own form and no Inventory references.
+- The fix does not change backend authentication, terminal cookies, CORS, or endpoint authorization. Required frontend CI and PR review are pending.
+- No production deployment. Local browser verification remains separate.
