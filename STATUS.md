@@ -280,4 +280,4 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Frontend branch `feature/inventory-count-gain-evidence-ui` adds an evidence form to the Inventory valuation detail panel when an out-of-sync balance has a positive additional unvalued quantity.
 - The form shows the known valued quantity and the additional unvalued quantity. It captures source currency/amount, reason and reference; foreign-currency evidence additionally requires a manually supplied rate, date and source note.
 - The form submits the live on-hand quantity and expected base currency, and the backend validates both under the stock/settings locks. The UI explains that existing valued stock and its moving average are not repriced.
-- Backend PR #56 is merged. Frontend PR #70 contains this UI; its CI is being rerun after the documentation update. No production deployment.
+- Backend PR #56 merged; frontend PR #70 merged with exact-head CI run #52726644433 passing. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
