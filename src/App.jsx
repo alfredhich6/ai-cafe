@@ -1,5 +1,6 @@
 import Dashboard from './Dashboard.jsx';
 import InventoryValuation from './InventoryValuation.jsx';
+import InventoryRecipeCostEstimates from './InventoryRecipeCostEstimates.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 
@@ -1566,6 +1567,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
       </div>
       <p className="finance-footnote">Recipe versions are append-only. This setup does not deduct stock, calculate theoretical usage, assign purchase costs, or calculate food cost, COGS or profit.</p>
     </section>
+    <InventoryRecipeCostEstimates locations={locations} menuItems={menuItems} loading={loading} />
     <section className="data-panel">
       <div className="panel-heading"><div><h2>Stock locations</h2><p className="table-panel-subtitle">Examples include the main kitchen, dry store, refrigerator and freezer.</p></div><span>{locations.length} records</span></div>
       {locations.length ? locations.map(item => <article className="inventory-master-record" key={item.id}>
