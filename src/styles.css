@@ -649,3 +649,28 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-evidence-form label{display:grid;gap:6px;min-width:0;color:var(--muted,#756f68);font-size:11px;font-weight:700}
 .inventory-evidence-form input{width:100%;min-width:0;min-height:38px;padding:9px 10px;border:1px solid #dfe5dc;border-radius:5px;background:#fff;color:#354034;font:inherit;font-size:12px}
 @media(max-width:620px){.inventory-evidence-form{grid-template-columns:1fr}.inventory-evidence-form>div:first-child,.inventory-evidence-form .evidence-wide{grid-column:1}}
+
+
+.inventory-recipe-cost-panel{display:grid;gap:14px}
+.inventory-recipe-cost-controls{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inventory-recipe-cost-controls label{display:grid;gap:6px;min-width:min(100%,260px);color:var(--muted,#756f68);font-size:11px;font-weight:700}
+.inventory-recipe-cost-controls select{min-height:38px;padding:8px 10px;border:1px solid #dfe5dc;border-radius:5px;background:#fff;color:#354034;font:inherit;font-size:12px}
+.inventory-recipe-cost-list{display:grid;gap:10px}
+.inventory-recipe-cost-card{padding:14px;border:1px solid #e6e9e3;border-radius:8px;background:#fff}
+.inventory-recipe-cost-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.inventory-recipe-cost-heading>div,.inventory-recipe-cost-line>div{display:grid;gap:4px;min-width:0}
+.inventory-recipe-cost-heading strong,.inventory-recipe-cost-line strong{font-size:13px;color:#303a31}
+.inventory-recipe-cost-heading small,.inventory-recipe-cost-line small{font-size:11px;color:var(--muted,#756f68)}
+.inventory-recipe-cost-status{flex:none;padding:5px 8px;border-radius:20px;background:#f2eee5;color:#695c40;font-size:10px;font-weight:700}
+.inventory-recipe-cost-status.is-complete{background:#e8f2e9;color:#35623c}
+.inventory-recipe-cost-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.inventory-recipe-cost-summary>div{display:grid;gap:5px;padding:10px;border-radius:6px;background:#f7f8f5;min-width:0}
+.inventory-recipe-cost-summary span{font-size:10px;color:var(--muted,#756f68)}
+.inventory-recipe-cost-summary strong{font-size:13px;color:#303a31;overflow-wrap:anywhere}
+.inventory-recipe-cost-details{margin-top:12px;border-top:1px solid #ecefe9;padding-top:10px}
+.inventory-recipe-cost-details summary{cursor:pointer;color:#435344;font-size:11px;font-weight:700}
+.inventory-recipe-cost-lines{display:grid;gap:0;margin-top:8px}
+.inventory-recipe-cost-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f0f1ed}
+.inventory-recipe-cost-line>div:last-child{text-align:right}
+@media(max-width:700px){.inventory-recipe-cost-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.inventory-recipe-cost-controls{align-items:stretch;flex-direction:column}.inventory-recipe-cost-controls label{width:100%}.inventory-recipe-cost-heading{flex-direction:column}.inventory-recipe-cost-line{flex-direction:column}.inventory-recipe-cost-line>div:last-child{text-align:left}.inventory-recipe-cost-summary{grid-template-columns:1fr 1fr}}
