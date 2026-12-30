@@ -290,8 +290,8 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Backend PR #59 merged as `204b704f981a1a62067d43bc343c9a40f696851a`; frontend PR #72 merged as `ed1c16166bc2cb23b1f5475dfe4fe56c3a980d87`. Exact-head CI runs #52728315841 (backend) and #52728429263 (frontend) passed. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.
 
 
-## Recipe ingredient source-location UI — implementation in review (2026-12-30)
+## Recipe ingredient source-location UI — merged (2026-12-30)
 - Branch `feature/recipe-source-location-ui-clean` adds a required active source-location selector to each ingredient line when creating a new recipe version.
 - Saved recipe history displays the assigned source location; older recipe versions are labeled as legacy/unassigned and are not modified.
 - Recipe cost estimates identify the source location for each ingredient. The selected fallback location is used only for legacy lines without a saved location.
-- Backend contract is under review in backend PR #61. Frontend CI is pending. Local browser verification remains outstanding. No production deployment.
+- Backend PR #61 merged as `e37469f82f3babff0405da7b8d3150d4f7cfdf35`; frontend PR #74 merged as `0b5c5efb6e5d9da597c13f0c0e76a8f6c694e706`. Exact-head CI runs #52729656150 (backend) and #52730156692 (frontend) passed. Local browser verification against the Windows SQLite backend remains outstanding. No production deployment.

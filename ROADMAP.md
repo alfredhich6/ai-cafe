@@ -312,5 +312,5 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 
 
 ## Recipe ingredient source-location UI
-- [ ] Require a source stock location for every ingredient line in newly created recipe versions; show existing unassigned versions as legacy without changing them (frontend branch `feature/recipe-source-location-ui-clean`; in review).
-- [ ] Show each saved line's source location in recipe history and cost breakdown. Backend dependency: PR #61.
+- [x] Require a source stock location for every ingredient line in newly created recipe versions; show existing unassigned versions as legacy without changing them (frontend PR #74; backend PR #61).
+- [x] Show each saved line's source location in recipe history and cost breakdown.
