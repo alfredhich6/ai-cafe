@@ -554,6 +554,6 @@ test('Finance reports posted ingredient COGS separately by currency and exposes 
   assert.match(app, /inventoryCostingStatus/);
   assert.match(app, /Ingredient COGS/);
   assert.match(app, /COGS currency/);
-  assert.match(app, /not—labor, packaging/);
+  assert.match(app, /not labor, packaging/);
   assert.match(styles, /\.finance-cogs-coverage/);
 });
