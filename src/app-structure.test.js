@@ -195,6 +195,10 @@ test('renders a live operational overview with real order and table metrics', as
 });
 
 
+test('explains why ingredient costing is not assessed when inventory tracking is not configured', () => {
+  assert.match(app, /<strong>Ingredient costing not assessed<\/strong><span>\{order\.inventoryCostingNote \|\| 'Historical order or no costing result is available\.'\}<\/span>/);
+});
+
 test('Orders retain searchable management and capture payment inside Complete order', () => {
   assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId/);
   assert.match(app, /Table \$\{tables\.find\(table => table\.id === order\.tableId\)\?\.label/);
