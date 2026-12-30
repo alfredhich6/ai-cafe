@@ -244,7 +244,7 @@ Next implementation work should begin with the first Accounting/BI increment in 
 
 ## Inventory receipt price coverage — in review (2026-12-30)
 
-- Backend branch `feature/inventory-cost-coverage` adds a Manager-only receipt price coverage report; frontend loads the last 30 business days in the browser's IANA time zone.
+- Backend branch `feature/inventory-cost-coverage-v2` adds a Manager-only receipt price coverage report; frontend loads the last 30 business days in the browser's IANA time zone.
 - Inventory shows deliveries and received quantities with/without supplier price links, by ingredient and storage location.
 - Observed weighted purchase price per base unit is shown separately for each ISO currency. No cross-currency conversion or combined amount is presented.
 - Historical unpriced receipts remain visibly unpriced; no source price is inferred or backfilled.
