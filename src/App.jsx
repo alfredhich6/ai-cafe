@@ -1517,10 +1517,25 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
     else if (section === 'inventory') load = Promise.all([
       apiRequest('/staff/inventory/ingredients', options), apiRequest('/staff/inventory/locations', options),
-    ]).then(([ingredients, locations]) => ({
-      ingredients: Array.isArray(ingredients) ? ingredients : [],
-      locations: Array.isArray(locations) ? locations : [],
-    }));
+      apiRequest('/staff/finance/suppliers', options), apiRequest('/staff/inventory/purchase-packs', options),
+    ]).then(async ([ingredients, locations, suppliers, purchasePacks]) => {
+      const packs = Array.isArray(purchasePacks) ? purchasePacks : [];
+      const withPrices = await Promise.all(packs.map(async pack => {
+        try {
+          const prices = await apiRequest('/staff/inventory/purchase-packs/' + encodeURIComponent(pack.id) + '/prices', options);
+          return { ...pack, prices: Array.isArray(prices) ? prices : [] };
+        } catch (error) {
+          if (error?.name === 'AbortError') throw error;
+          return { ...pack, prices: [], priceLoadError: messageFor(error) };
+        }
+      }));
+      return {
+        ingredients: Array.isArray(ingredients) ? ingredients : [],
+        locations: Array.isArray(locations) ? locations : [],
+        suppliers: Array.isArray(suppliers) ? suppliers : [],
+        purchasePacks: withPrices,
+      };
+    });
     else if (section === 'finance') {
       const days = inclusiveIsoDays(financeFromDate, financeToDate);
       const comparisonFrom = shiftIsoDate(financeFromDate, -days);
