@@ -259,7 +259,6 @@ The first two inventory foundations are implemented and merged:
 3. [x] Append-only stock receipts and inventory movements (receiving, transfers, waste, physical counts and controlled adjustments), with source references, actor, timestamps, idempotency and transactional quantity updates (backend PR #31; frontend PR #51; both merged with CI passing).
 4. [x] Recipe/BOM definitions with ingredient quantities in canonical base units, yields and menu-item links (backend PR #33; frontend PR #53; versioned and append-only, both merged with CI passing).
 5. [x] Theoretical usage from completed sales, actual stock-count variance and waste analysis (backend PR #35; frontend PR #55; recipe revisions snapshotted on new order lines, legacy unmapped sales explicit, waste/count variance by location; both merged with CI passing).
-6. [ ] Receipt-level cost-source traceability: link deliveries to the exact supplier price-history record without inferring missing prices. Implementation is in review on `feature/receipt-price-linkage` in both repositories.
-7. [ ] Inventory valuation and COGS only after a documented costing method and sufficient stock/cost history are available. No unsupported profit or margin figures.
+6. [ ] Inventory valuation and COGS only after a documented costing method and sufficient stock/cost history are available. No unsupported profit or margin figures.
 
 The stock-movement increment tracks quantities only. Purchase prices are not automatically allocated to receipts, and no inventory valuation, FIFO/weighted-average costing, recipe costing, COGS, margin or profit is claimed.
