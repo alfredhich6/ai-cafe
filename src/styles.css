@@ -512,3 +512,12 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-master-record small{color:var(--muted,#756f68);line-height:1.45}
 .inventory-workspace .manager-form{align-content:start}
 @media(max-width:720px){.inventory-master-grid{grid-template-columns:1fr}.inventory-intro{flex-direction:column}}
+
+.inventory-pack-card{display:grid;gap:12px;margin-top:16px;padding:15px;border:1px solid var(--line,#e6e0d7);background:#fbfcfa}
+.inventory-pack-card h3{margin:0;font-family:var(--font-display,inherit);font-size:16px;font-weight:600}
+.inventory-pack-card .expense-entry-grid{grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+.inventory-pack-card label{display:grid;gap:5px;color:var(--muted,#756f68);font-size:10px;font-weight:700}
+.inventory-pack-card input{width:100%;min-width:0;min-height:36px;padding:8px 10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.inventory-pack-card .quiet-button{min-height:36px}
+@media(max-width:900px){.inventory-pack-card .expense-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.inventory-pack-card{padding:12px}.inventory-pack-card .expense-entry-grid{grid-template-columns:1fr}}
