@@ -316,3 +316,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Purchasing currently records supplier pack definitions, supplier price history and received deliveries. A formal purchase-order approval lifecycle and invoice-to-receipt matching are not currently implemented in the agreed Inventory product scope; do not imply they exist.
 - Completion still requires a real Windows SQLite end-to-end pass: supplier/pack setup; priced and unpriced receipts; manual foreign-currency rate; opening valuation; weighted-average recalculation; waste; value-conserving transfers; count shortages/gains and evidence; recipe estimates; completed-order stock issue; pending-cost retry; COGS Finance drill-down and CSV export. Verify that migrations apply to a fresh database and an existing database without destructive changes.
 - No production database migration, deployment or separate Tables preview-branch change.
+
+
+## Cross-module optionality and progressive completeness — product requirement recorded (2026-12-30)
+
+- Product decision: cafés must be able to use core sales, orders, kitchen, and tender workflows without enabling every optional module. Inventory/ingredient tracking, tax setup, expenses, labor, discounts/refunds, tips, and advanced accounting must not become hidden prerequisites for unrelated operations.
+- Sales and recorded collections remain available when ingredient inventory or tax is not configured. Dependent cost/tax/profit metrics instead show explicit completeness states; missing data is never represented as numeric zero.
+- The intended cost metric is **ingredient contribution = net sales − actual ingredient COGS**, only when the relevant cost coverage is complete. It must not be labeled net profit or “pure income”; other costs may still be missing.
+- Partial recipe/valuation coverage must expose its denominator and known posted costs without presenting them as complete COGS or margin. Tax not configured means “Not configured/Not assessed”, not a zero tax rate.
+- Later module activation must not silently rewrite historical records. Any historical enrichment requires evidence-backed, auditable action.
+- This is a product/architecture requirement now documented in PRODUCT_GUIDE.md and ROADMAP.md. It is **not a claim that all existing APIs, dashboards, or reports already implement these states**. Implementation and regression tests must be checked as part of the Inventory completion pass and subsequent financial milestones.
