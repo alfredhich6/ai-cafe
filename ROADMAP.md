@@ -257,7 +257,7 @@ The first two inventory foundations are implemented and merged:
 1. [x] Ingredient and stock-location master data (backend PR #28; frontend PR #48).
 2. [x] Supplier-specific purchase packs, canonical unit conversion and append-only purchase-price history (backend PR #30; frontend PR #50).
 3. [x] Append-only stock receipts and inventory movements (receiving, transfers, waste, physical counts and controlled adjustments), with source references, actor, timestamps, idempotency and transactional quantity updates (backend PR #31; frontend PR #51; both merged with CI passing).
-4. [ ] Recipe/BOM definitions with ingredient quantities in canonical base units, yields and menu-item links. Implementation is in review on `feature/recipe-bom-management` in both repositories; recipes are versioned and append-only.
+4. [x] Recipe/BOM definitions with ingredient quantities in canonical base units, yields and menu-item links (backend PR #33; frontend PR #53; versioned and append-only, both merged with CI passing).
 5. [ ] Theoretical usage from completed sales, actual stock-count variance and waste analysis.
 6. [ ] Inventory valuation and COGS only after a documented costing method and sufficient stock/cost history are available. No unsupported profit or margin figures.
 
