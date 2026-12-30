@@ -1357,7 +1357,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const [wasteForm, setWasteForm] = useState({ ingredientId: '', locationId: '', quantityBase: '', reason: '', reference: '' });
   const [transferForm, setTransferForm] = useState({ ingredientId: '', sourceLocationId: '', destinationLocationId: '', quantityBase: '', reason: '', reference: '' });
   const [countForm, setCountForm] = useState({ ingredientId: '', locationId: '', countedQuantityBase: '0', reason: '' });
-  const [recipeForm, setRecipeForm] = useState({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '' }] });
+  const [recipeForm, setRecipeForm] = useState({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '', stockLocationId: '' }] });
   const [ingredientForm, setIngredientForm] = useState({ name: '', baseUnit: 'G', notes: '' });
   const [locationForm, setLocationForm] = useState({ name: '', description: '' });
   const [busy, setBusy] = useState('');
@@ -1458,7 +1458,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     setRecipeForm(current => ({ ...current, lines: current.lines.map((line, lineIndex) => lineIndex === index ? { ...line, [field]: value } : line) }));
   }
   function addRecipeLine() {
-    setRecipeForm(current => current.lines.length >= 100 ? current : ({ ...current, lines: [...current.lines, { ingredientId: '', quantityBase: '' }] }));
+    setRecipeForm(current => current.lines.length >= 100 ? current : ({ ...current, lines: [...current.lines, { ingredientId: '', quantityBase: '', stockLocationId: '' }] }));
   }
   function removeRecipeLine(index) {
     setRecipeForm(current => ({ ...current, lines: current.lines.length <= 1 ? current.lines : current.lines.filter((_, lineIndex) => lineIndex !== index) }));
@@ -1466,17 +1466,17 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   async function createRecipe(event) {
     event.preventDefault();
     const yieldQuantity = Number(recipeForm.yieldQuantity);
-    const lines = recipeForm.lines.map(line => ({ ingredientId: line.ingredientId, quantityBase: line.quantityBase }));
+    const lines = recipeForm.lines.map(line => ({ ingredientId: line.ingredientId, quantityBase: line.quantityBase, stockLocationId: line.stockLocationId }));
     if (!recipeForm.menuItemId || !Number.isFinite(yieldQuantity) || yieldQuantity <= 0 ||
-        lines.some(line => !line.ingredientId || !Number.isFinite(Number(line.quantityBase)) || Number(line.quantityBase) <= 0) ||
+        lines.some(line => !line.ingredientId || !line.stockLocationId || !Number.isFinite(Number(line.quantityBase)) || Number(line.quantityBase) <= 0) ||
         new Set(lines.map(line => line.ingredientId)).size !== lines.length) {
-      setError('Choose a menu item and unique ingredients, then enter positive batch yield and ingredient quantities.');
+      setError('Choose a menu item, unique ingredients, a source stock location for every line, and positive batch yield and ingredient quantities.');
       return;
     }
     const saved = await save('/staff/inventory/recipes', 'POST', {
       menuItemId: recipeForm.menuItemId, yieldQuantity: recipeForm.yieldQuantity, notes: recipeForm.notes || null, lines,
     }, 'A new recipe version has been saved. Earlier versions remain in history.');
-    if (saved) setRecipeForm({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '' }] });
+    if (saved) setRecipeForm({ menuItemId: '', yieldQuantity: '1', notes: '', lines: [{ ingredientId: '', quantityBase: '', stockLocationId: '' }] });
   }
 
   return <div className="inventory-workspace">
@@ -1549,19 +1549,21 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
                 <option value="">Select ingredient</option>{activeIngredients.map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
               </select></label>
               <label>Batch quantity ({ingredient?.baseUnit || 'base unit'})<input type="number" min="0.000000001" step="any" value={line.quantityBase} onChange={event => updateRecipeLine(index, 'quantityBase', event.target.value)} required placeholder="e.g. 250" /></label>
+              <label>Source stock location<select value={line.stockLocationId} onChange={event => updateRecipeLine(index, 'stockLocationId', event.target.value)} required disabled={!activeLocations.length}><option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
               <button type="button" className="quiet-button" onClick={() => removeRecipeLine(index)} disabled={recipeForm.lines.length <= 1} aria-label={'Remove ingredient line ' + (index + 1)}>Remove</button>
             </div>;
           })}
         </div>
-        <button className="action-button" disabled={Boolean(busy) || loading || !menuItems.length || !activeIngredients.length}>{busy === '/staff/inventory/recipes' ? 'Saving…' : 'Save new recipe version'}</button>
+        <button className="action-button" disabled={Boolean(busy) || loading || !menuItems.length || !activeIngredients.length || !activeLocations.length || recipeForm.lines.some(line => !line.stockLocationId)}>{busy === '/staff/inventory/recipes' ? 'Saving…' : 'Save new recipe version'}</button>
         {!menuItems.length && <small className="form-hint">Create a menu item in Menu management before adding its recipe.</small>}
         {!activeIngredients.length && <small className="form-hint">Create at least one active ingredient first.</small>}
+        {!activeLocations.length && <small className="form-hint">Create an active stock location and assign it to every ingredient line before saving a new recipe version.</small>}
       </form>
       <div className="inventory-recipe-history">
         <div className="panel-heading"><h3>Saved recipe versions</h3><span>Newest first · previous versions retained</span></div>
         {recipes.length ? recipes.map(recipe => <article className="inventory-recipe-record" key={recipe.id}>
           <div className="inventory-recipe-record-heading"><div><strong>{recipe.menuItemName}</strong><small>Version {recipe.version} · yields {Number(recipe.yieldQuantity).toLocaleString(undefined, { maximumFractionDigits: 6 })} {recipe.yieldUnit || 'EACH'} · saved by {recipe.createdBy}</small></div><span>{new Date(recipe.createdAt).toLocaleString()}</span></div>
-          <ul>{recipe.lines.map(line => <li key={line.id}>{line.ingredientName}: {Number(line.quantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {line.baseUnit}</li>)}</ul>
+          <ul>{recipe.lines.map(line => <li key={line.id}>{line.ingredientName}: {Number(line.quantityBase).toLocaleString(undefined, { maximumFractionDigits: 6 })} {line.baseUnit} · source: {line.stockLocationName || 'Not assigned (legacy recipe)'}</li>)}</ul>
           {recipe.notes && <p className="table-panel-subtitle">{recipe.notes}</p>}
         </article>) : <p className="panel-empty">No recipes have been saved yet. Add a menu item and active ingredients to create the first BOM.</p>}
       </div>
