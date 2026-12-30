@@ -317,8 +317,8 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 
 
 ## Recipe-based COGS at order completion
-- [ ] Show actual ingredient COGS and currency on completed orders only when backend costing status is POSTED.
+- [x] Show actual ingredient COGS and currency on completed orders only when backend costing status is POSTED.
 - [x] Clearly display PENDING and its reason when stock/valuation is incomplete; never show an invented cost or imply partial deduction.
 - [x] Offer Manager-only retry for recoverable pending costing; never allow staff or customers to trigger it.
-- [ ] Keep historical orders NOT_ASSESSED rather than backfilling costs.
+- [x] Keep historical orders NOT_ASSESSED rather than backfilling costs.
 - Backend dependency: backend PR #63.
