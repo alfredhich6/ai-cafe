@@ -259,4 +259,4 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Initial valuation base currency: EUR; future changes must use a controlled, effective-dated and audited revaluation, not a simple setting edit.
 - Foreign-currency receipts require a Manager-entered exchange rate. Existing stock without reliable cost evidence remains unvalued until a Manager records an opening valuation.
 - Waste/issues use the source location's average; transfers carry source value into the destination; physical count gains without cost evidence remain unvalued.
-- Backend policy document is being added in `docs/INVENTORY_MOVING_WEIGHTED_AVERAGE.md`. Valuation backend/UI are not yet implemented. No historical purchase prices or movements are being rewritten.
+- Backend policy document `docs/INVENTORY_MOVING_WEIGHTED_AVERAGE.md` is merged in backend PR #43; frontend policy/roadmap update is merged in frontend PR #65. Valuation backend/UI are not yet implemented. No historical purchase prices or movements are being rewritten.
