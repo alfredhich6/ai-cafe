@@ -314,3 +314,10 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 ## Recipe ingredient source-location UI
 - [x] Require a source stock location for every ingredient line in newly created recipe versions; show existing unassigned versions as legacy without changing them (frontend PR #74; backend PR #61).
 - [x] Show each saved line's source location in recipe history and cost breakdown.
+
+
+## Recipe-based COGS at order completion
+- [ ] Show actual ingredient COGS and currency on completed orders only when backend costing status is POSTED.
+- [ ] Clearly display PENDING and its reason when stock/valuation is incomplete; never show an invented cost or imply partial deduction.
+- [ ] Keep historical orders NOT_ASSESSED rather than backfilling costs.
+- Backend dependency: backend PR #63.
