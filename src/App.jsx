@@ -359,6 +359,13 @@ function OrderList({ orders, tables = [], onStatus, onComplete, busyId, kitchen 
             ? <div className="order-payment-unpaid"><strong>Unpaid</strong><span>{order.status === 'COMPLETED' ? 'Outstanding balance — payment was not recorded at completion' : 'Payment is confirmed when the order is completed'}</span></div>
             : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
       </div>
+      {order.status === 'COMPLETED' && <div className={`order-costing-row order-costing-${String(order.inventoryCostingStatus || 'NOT_ASSESSED').toLowerCase()}`}>
+        {order.inventoryCostingStatus === 'POSTED'
+          ? <><strong>Ingredient COGS recorded</strong><span>{money(order.inventoryCogsAmount)} {order.inventoryCogsCurrency || ''} · recipe-based stock issue</span></>
+          : order.inventoryCostingStatus === 'PENDING'
+            ? <><strong>Ingredient costing pending</strong><span>{order.inventoryCostingNote || 'Stock or valuation needs review. No ingredients were deducted.'} · no partial stock deduction</span></>
+            : <><strong>Ingredient costing not assessed</strong><span>Historical order or no costing result is available.</span></>}
+      </div>}
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
