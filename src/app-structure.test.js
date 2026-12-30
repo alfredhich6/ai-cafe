@@ -472,6 +472,17 @@ test('Manager Inventory exposes audited manual base-currency revaluation control
   assert.match(styles, /\.inventory-currency-history-row/);
 });
 
+test('Manager Inventory can value only the additional counted quantity using cost evidence', () => {
+  assert.ok(valuation.includes("'/staff/inventory/valuation/evidence-adjustment'"));
+  assert.ok(valuation.includes('expectedBaseCurrency: settings.baseCurrency'));
+  assert.ok(valuation.includes('confirmedOnHandQuantity: String(selected.onHand)'));
+  assert.ok(valuation.includes('selected.unvaluedQuantity'));
+  assert.ok(valuation.includes('COUNT_GAIN_VALUATION'));
+  assert.ok(valuation.includes('the existing inventory value and average cost are not rewritten'));
+  assert.ok(valuation.includes('No FX rate is fetched automatically.'));
+  assert.match(styles, /\\.inventory-evidence-form/);
+});
+
 test('staff sign-in fallback renders only its own form and cannot reference inventory state', () => {
   const start = app.indexOf('function StaffLogin');
   const end = app.indexOf('function StaffOrderEntry', start);
