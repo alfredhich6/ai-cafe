@@ -166,7 +166,14 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - No payment gateway or bank integration; no production deployment.
 
 
-## Inventory & recipe costing — first increment in progress
+## Inventory & recipe costing — first increment merged 2026-12-30
+- Backend PR #28 merged to main as `cc646d8bd6624fbe4307c52fb1ab792219f12f9f`; backend PR CI run #151 passed.
+- Frontend PR #48 merged to main as `c01db1bfa1402915fa1d1efba5443344a19b9a64`; frontend PR CI run #135 passed, including API client tests and the production build.
+- Manager-only Inventory workspace supports creating, listing and activating/deactivating ingredients and stock locations.
+- Supported ingredient base units: G, KG, ML, L and EACH. Purchase-unit conversions are not yet implemented.
+- This is master-data setup only. No stock quantities, stock movements, purchase prices, inventory valuation, recipes, COGS or profit are displayed.
+- Next inventory increments: purchase-unit conversions and supplier price history; append-only stock receipts/movements; recipe BOM; theoretical usage and actual stock-count variance; then supported valuation/COGS.
+- No production deployment or local browser verification is claimed.
 - Backend PR #28 adds Manager-only ingredient master data and stock-location master data, with SQLite V9/PostgreSQL V15 forward migrations and integration tests.
 - Frontend branch `feature/inventory-master-data` adds a Manager-only Inventory workspace for creating, listing and activating/deactivating ingredients and stock locations.
 - Supported ingredient base units in this foundation: G, KG, ML, L and EACH. These are canonical base units; purchase-unit conversions are not yet implemented.
