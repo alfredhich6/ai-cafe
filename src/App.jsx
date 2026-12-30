@@ -381,10 +381,12 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
       </div>
       {order.status === 'COMPLETED' && <div className={`order-costing-row order-costing-${String(order.inventoryCostingStatus || 'NOT_ASSESSED').toLowerCase()}`}>
         {order.inventoryCostingStatus === 'POSTED'
-          ? <><strong>Ingredient COGS recorded</strong><span>{money(order.inventoryCogsAmount)} {order.inventoryCogsCurrency || ''} · recipe-based stock issue</span></>
-          : order.inventoryCostingStatus === 'PENDING'
-            ? <><strong>Ingredient costing pending</strong><span>{order.inventoryCostingNote || 'Stock or valuation needs review. No ingredients were deducted.'} · no partial stock deduction</span></>
-            : <><strong>Ingredient costing not assessed</strong><span>{order.inventoryCostingNote || 'Historical order or no costing result is available.'}</span></>}
+          ? <><strong>Ingredient COGS recorded</strong><span>{money(order.inventoryCogsAmount)} {order.inventoryCogsCurrency || ''} · all tracked recipe ingredients issued and costed</span></>
+          : order.inventoryCostingStatus === 'PARTIALLY_COSTED'
+            ? <><strong>Ingredient costing partially recorded</strong><span>{order.inventoryCostingNote || 'Some recipe ingredients were issued, but this order has incomplete ingredient or cost coverage.'}{order.inventoryCogsAmount != null ? ` · recorded COGS: ${money(order.inventoryCogsAmount)} ${order.inventoryCogsCurrency || ''}` : ''}</span></>
+            : order.inventoryCostingStatus === 'PENDING'
+              ? <><strong>Ingredient costing pending</strong><span>{order.inventoryCostingNote || 'Inventory costing needs review.'}</span></>
+              : <><strong>Ingredient costing not assessed</strong><span>{order.inventoryCostingNote || 'Historical order or no costing result is available.'}</span></>}
       </div>}
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
         {order.status === 'COMPLETED' && order.inventoryCostingStatus === 'PENDING' && order.inventoryCostingRetryable && canManageCosting && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRetryCosting(order.id)}>{busyId === order.id ? 'Retrying…' : 'Retry inventory costing'}</button>}
@@ -1137,19 +1139,20 @@ function FinanceWorkspace({
     </div>
 
     <section className="data-panel finance-bi-panel finance-cogs-analysis">
-      <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based stock issue cost recorded when completed orders were fulfilled.</p></div><span>{overview?.cogsPostedOrderCount ?? 0} costed orders</span></div>
+      <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based stock issue cost recorded when completed orders were fulfilled.</p></div><span>{(overview?.cogsPostedOrderCount ?? 0) + (overview?.cogsPartiallyCostedOrderCount ?? 0)} orders with recorded COGS</span></div>
       <div className="finance-cogs-coverage" aria-label="Ingredient costing coverage">
         <div><strong>{overview?.cogsPostedOrderCount ?? 0}</strong><span>Posted COGS</span></div>
+        <div><strong>{overview?.cogsPartiallyCostedOrderCount ?? 0}</strong><span>Partially costed</span></div>
         <div><strong>{overview?.cogsPendingOrderCount ?? 0}</strong><span>Pending review</span></div>
         <div><strong>{overview?.cogsNotAssessedOrderCount ?? 0}</strong><span>Not assessed</span></div>
       </div>
       {cogsTotalsByCurrency.length ? <div className="finance-cogs-totals">
         <div className="finance-subheading"><h3>Recorded COGS by currency</h3><span>No currency conversion</span></div>
         <div className="finance-table-wrap"><table className="finance-table">
-          <thead><tr><th>Currency</th><th>Orders with posted COGS</th><th>Ingredient COGS</th></tr></thead>
+          <thead><tr><th>Currency</th><th>Orders with recorded COGS</th><th>Ingredient COGS</th></tr></thead>
           <tbody>{cogsTotalsByCurrency.map(row => <tr key={row.currency}><td>{row.currency}</td><td>{row.orderCount}</td><td>{money(row.amount)} {row.currency}</td></tr>)}</tbody>
         </table></div>
-      </div> : <p className="panel-empty">No completed orders have a posted ingredient COGS amount in this period.</p>}
+      </div> : <p className="panel-empty">No completed orders have a recorded ingredient COGS amount in this period.</p>}
       {dailyCogs.length > 0 && <div className="finance-cogs-daily">
         <div className="finance-subheading"><h3>Daily ingredient COGS</h3><span>{dailyCogs.length} date/currency rows</span></div>
         <div className="finance-table-wrap"><table className="finance-table">
@@ -1157,7 +1160,7 @@ function FinanceWorkspace({
           <tbody>{dailyCogs.map((row, index) => <tr key={row.businessDate + ':' + row.currency + ':' + index}><td>{row.businessDate}</td><td>{row.currency}</td><td>{row.orderCount}</td><td>{money(row.amount)} {row.currency}</td></tr>)}</tbody>
         </table></div>
       </div>}
-      <p className="finance-footnote">Only orders with a successfully posted sale issue are included. Pending and historical NOT_ASSESSED orders are counted separately and excluded from COGS totals. Values stay in the currency recorded at completion; no exchange rates are inferred. This covers recipe ingredients only—not labor, packaging, waste not attributed to orders, overhead or profit.</p>
+      <p className="finance-footnote">Recorded COGS totals include fully and partially costed orders, but only the valued quantity actually issued. Shortages, missing recipes and unvalued stock are excluded from cost totals and shown in the order costing note. Pending and historical NOT_ASSESSED orders are counted separately. Values stay in the currency recorded at completion; no exchange rates are inferred. This covers recipe ingredients only—not labor, packaging, waste not attributed to orders, overhead or profit.</p>
     </section>
 
     <section className="data-panel finance-bi-panel finance-sales-analysis">
@@ -1201,7 +1204,7 @@ function FinanceWorkspace({
         <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
         <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.publicId}>
-          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{row.inventoryCostingStatus === 'POSTED' && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
+          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{['POSTED', 'PARTIALLY_COSTED'].includes(row.inventoryCostingStatus) && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No completed orders match these filters.</p>}
       <div className="finance-pagination"><span>Page {Math.min(page + 1, pageCount)} of {pageCount}</span><div><button className="quiet-button" type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))}>Previous</button><button className="quiet-button" type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))}>Next</button></div></div>
