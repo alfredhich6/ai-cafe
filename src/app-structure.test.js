@@ -413,6 +413,11 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.match(styles, /\.inventory-usage-columns/);
   assert.match(styles, /\.inventory-usage-warning/);
   assert.ok(app.includes("save('/staff/inventory/receipts', 'POST'"));
+  assert.ok(app.includes('purchasePriceId: receiptForm.purchasePriceId || null'));
+  assert.ok(app.includes('Supplier price record (optional)'));
+  assert.ok(app.includes('Link the exact supplier price record used for this delivery'));
+  assert.ok(app.includes('movement.purchasePriceCurrency'));
+  assert.ok(app.includes('Cost source:'));
   assert.ok(app.includes("save('/staff/inventory/waste', 'POST'"));
   assert.ok(app.includes("save('/staff/inventory/transfers', 'POST'"));
   assert.ok(app.includes("save('/staff/inventory/counts', 'POST'"));
