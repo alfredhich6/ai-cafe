@@ -3,12 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 
 const sections = [
-  ['overview', 'Overview', '⌂'], ['finance', 'Finance', '¤'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
+  ['overview', 'Overview', '⌂'], ['finance', 'Finance', '¤'], ['inventory', 'Inventory', '▣'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
   ['menu', 'Menu', '☷'], ['tables', 'Tables', '▦'], ['team', 'Team', '♙'], ['settings', 'Settings', '⚙'],
 ];
 const copy = {
   overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
   finance: ['MANAGER FINANCE', 'Finance overview & BI', 'Understand sales trends, collected tenders, outstanding balances and daily cash reconciliation.'],
+  inventory: ['STOCK CONTROL', 'Inventory foundations', 'Set up ingredients and storage locations before recording stock movements and recipe costs.'],
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A live ticket board for the team preparing every order.'],
   menu: ['CATALOGUE', 'Menu management', 'Review the menu catalogue stored by your café service.'],
@@ -1329,6 +1330,85 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading 
   </section>;
 }
 
+
+function InventoryManagement({ data, onRefresh, loading = false }) {
+  const ingredients = Array.isArray(data?.ingredients) ? data.ingredients : [];
+  const locations = Array.isArray(data?.locations) ? data.locations : [];
+  const [ingredientForm, setIngredientForm] = useState({ name: '', baseUnit: 'G', notes: '' });
+  const [locationForm, setLocationForm] = useState({ name: '', description: '' });
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function save(path, method, payload, success) {
+    setBusy(path); setError(''); setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest(path, {
+        method, credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice(success);
+      onRefresh();
+      return true;
+    } catch (requestError) {
+      setError(messageFor(requestError));
+      return false;
+    } finally { setBusy(''); }
+  }
+
+  async function createIngredient(event) {
+    event.preventDefault();
+    const saved = await save('/staff/inventory/ingredients', 'POST', ingredientForm, 'Ingredient saved.');
+    if (saved) setIngredientForm({ name: '', baseUnit: 'G', notes: '' });
+  }
+  async function createLocation(event) {
+    event.preventDefault();
+    const saved = await save('/staff/inventory/locations', 'POST', locationForm, 'Storage location saved.');
+    if (saved) setLocationForm({ name: '', description: '' });
+  }
+
+  return <div className="inventory-workspace">
+    <section className="inventory-intro data-panel">
+      <div><p className="eyebrow">INVENTORY SETUP</p><h2>Build the stock catalogue.</h2><p className="table-panel-subtitle">Create ingredients using a consistent base unit and define the places where stock will be stored.</p></div>
+      <span>{ingredients.length} ingredients · {locations.length} locations</span>
+    </section>
+    <div className="inventory-master-grid">
+      <form className="manager-form" onSubmit={createIngredient}>
+        <div className="panel-heading"><h2>Add ingredient</h2><span>Master data</span></div>
+        <label>Ingredient name<input value={ingredientForm.name} onChange={event => setIngredientForm(current => ({ ...current, name: event.target.value }))} maxLength={120} required placeholder="e.g. Whole milk" /></label>
+        <label>Base unit<select value={ingredientForm.baseUnit} onChange={event => setIngredientForm(current => ({ ...current, baseUnit: event.target.value }))}><option value="G">Grams (g)</option><option value="KG">Kilograms (kg)</option><option value="ML">Millilitres (ml)</option><option value="L">Litres (l)</option><option value="EACH">Each / piece</option></select></label>
+        <label>Notes<input value={ingredientForm.notes} onChange={event => setIngredientForm(current => ({ ...current, notes: event.target.value }))} maxLength={500} placeholder="Optional description" /></label>
+        <button className="action-button" disabled={Boolean(busy) || loading || !ingredientForm.name.trim()}>{busy === '/staff/inventory/ingredients' ? 'Saving…' : 'Save ingredient'}</button>
+      </form>
+      <form className="manager-form" onSubmit={createLocation}>
+        <div className="panel-heading"><h2>Add stock location</h2><span>Storage setup</span></div>
+        <label>Location name<input value={locationForm.name} onChange={event => setLocationForm(current => ({ ...current, name: event.target.value }))} maxLength={120} required placeholder="e.g. Main kitchen" /></label>
+        <label>Description<input value={locationForm.description} onChange={event => setLocationForm(current => ({ ...current, description: event.target.value }))} maxLength={500} placeholder="Optional storage details" /></label>
+        <button className="action-button" disabled={Boolean(busy) || loading || !locationForm.name.trim()}>{busy === '/staff/inventory/locations' ? 'Saving…' : 'Save location'}</button>
+      </form>
+    </div>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {notice && <p className="notice-message" role="status">{notice}</p>}
+    <section className="data-panel">
+      <div className="panel-heading"><div><h2>Ingredients</h2><p className="table-panel-subtitle">Base units are the standard units for future receipts, counts and recipe quantities.</p></div><span>{ingredients.length} records</span></div>
+      {ingredients.length ? ingredients.map(item => <article className="inventory-master-record" key={item.id}>
+        <div><strong>{item.name}</strong><small>{item.baseUnit} · {item.active ? 'Active' : 'Inactive'}{item.notes ? ' · ' + item.notes : ''}</small></div>
+        <button className="quiet-button" disabled={Boolean(busy) || loading} onClick={() => save('/staff/inventory/ingredients/' + encodeURIComponent(item.id) + '/active', 'PATCH', { active: !item.active }, item.active ? 'Ingredient deactivated.' : 'Ingredient activated.')}>{item.active ? 'Deactivate' : 'Activate'}</button>
+      </article>) : <p className="panel-empty">No ingredients have been created yet.</p>}
+    </section>
+    <section className="data-panel">
+      <div className="panel-heading"><div><h2>Stock locations</h2><p className="table-panel-subtitle">Examples include the main kitchen, dry store, refrigerator and freezer.</p></div><span>{locations.length} records</span></div>
+      {locations.length ? locations.map(item => <article className="inventory-master-record" key={item.id}>
+        <div><strong>{item.name}</strong><small>{item.active ? 'Active' : 'Inactive'}{item.description ? ' · ' + item.description : ''}</small></div>
+        <button className="quiet-button" disabled={Boolean(busy) || loading} onClick={() => save('/staff/inventory/locations/' + encodeURIComponent(item.id) + '/active', 'PATCH', { active: !item.active }, item.active ? 'Location deactivated.' : 'Location activated.')}>{item.active ? 'Deactivate' : 'Activate'}</button>
+      </article>) : <p className="panel-empty">No stock locations have been created yet.</p>}
+    </section>
+    <p className="finance-footnote">This first increment creates inventory master records only. Stock on hand, purchase prices, stock valuation, unit conversions, recipes and cost of goods are not calculated until their movement and costing records are implemented.</p>
+  </div>;
+}
+
 function StaffWorkspace({ section, navigate, onPublic }) {
   const configured = isApiConfigured();
   const [state, setState] = useState({ loading: true, data: null, error: null });
@@ -1387,6 +1467,12 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }));
     else if (section === 'tables') load = Promise.all([apiRequest('/staff/tables', options), apiRequest('/staff/orders', options)]).then(([tables, orders]) => ({ tables: Array.isArray(tables) ? tables : [], orders: Array.isArray(orders) ? orders : [] }));
     else if (section === 'overview') load = apiRequest('/staff/dashboard', options);
+    else if (section === 'inventory') load = Promise.all([
+      apiRequest('/staff/inventory/ingredients', options), apiRequest('/staff/inventory/locations', options),
+    ]).then(([ingredients, locations]) => ({
+      ingredients: Array.isArray(ingredients) ? ingredients : [],
+      locations: Array.isArray(locations) ? locations : [],
+    }));
     else if (section === 'finance') {
       const days = inclusiveIsoDays(financeFromDate, financeToDate);
       const comparisonFrom = shiftIsoDate(financeFromDate, -days);
@@ -1673,7 +1759,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     <aside className="staff-sidebar">
       <button className="staff-brand" onClick={() => navigate('overview')}><span className="brand-symbol">a</span><span>ai café<small>OPERATIONS</small></span></button>
       <p className="sidebar-label">WORKSPACE</p>
-      <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.filter(([id]) => id !== 'finance' || staffIdentity?.role === 'MANAGER').map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
+      <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.filter(([id]) => !['finance', 'inventory'].includes(id) || staffIdentity?.role === 'MANAGER').map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
       <div className="sidebar-bottom"><ConnectionPill configured={configured} online={online} /><button className="back-public" onClick={onPublic}>← Public café site</button><button className="back-public terminal-signout" onClick={endStaffSession}>End staff session</button></div>
     </aside>
     <div className="staff-main-column">
@@ -1685,6 +1771,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : needsLogin ? setupState.loading ? <section className="workspace-empty" role="status"><h2>Checking café setup…</h2></section> : setupState.required ? <ManagerSetup onSetup={createInitialManager} busy={setupBusy} error={loginError || (setupState.error ? messageFor(setupState.error) : '')} /> : <StaffLogin onLogin={signIn} busy={loginBusy} error={loginError || messageFor(state.error)} />
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
+          : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />

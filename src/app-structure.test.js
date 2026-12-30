@@ -367,3 +367,19 @@ test('Manager Finance loads and records supplier bills and append-only expense p
   assert.match(styles, /\.expense-payment-form/);
   assert.match(styles, /\.expense-table/);
 });
+
+
+test('Manager Inventory workspace uses the documented ingredient and location APIs', () => {
+  assert.ok(app.includes("['inventory', 'Inventory', '▣']"));
+  assert.ok(app.includes("!['finance', 'inventory'].includes(id) || staffIdentity?.role === 'MANAGER'"));
+  assert.ok(app.includes("apiRequest('/staff/inventory/ingredients', options)"));
+  assert.ok(app.includes("apiRequest('/staff/inventory/locations', options)"));
+  assert.ok(app.includes('function InventoryManagement'));
+  assert.ok(app.includes("save('/staff/inventory/ingredients', 'POST'"));
+  assert.ok(app.includes("save('/staff/inventory/locations', 'POST'"));
+  assert.ok(app.includes("'/staff/inventory/ingredients/' + encodeURIComponent(item.id) + '/active'"));
+  assert.ok(app.includes("'/staff/inventory/locations/' + encodeURIComponent(item.id) + '/active'"));
+  assert.ok(app.includes('Stock on hand, purchase prices, stock valuation, unit conversions, recipes and cost of goods are not calculated'));
+  assert.match(styles, /\.inventory-master-grid/);
+  assert.match(styles, /\.inventory-master-record/);
+});

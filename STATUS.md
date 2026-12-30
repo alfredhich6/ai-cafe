@@ -164,3 +164,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Frontend PR #47 adds supplier creation, bill entry, payment capture and payment-history drill-down to Manager Finance. Frontend CI is being rerun after correcting stale structural assertions.
 - Recurring is descriptive only. Receipt uploads, supplier credits, purchase-order matching, AP aging and general-ledger posting are not included. Expense records are not yet incorporated into profit, COGS, tax reporting or formal accounts.
 - No payment gateway or bank integration; no production deployment.
+
+
+## Inventory & recipe costing — first increment in progress
+- Backend PR #28 adds Manager-only ingredient master data and stock-location master data, with SQLite V9/PostgreSQL V15 forward migrations and integration tests.
+- Frontend branch `feature/inventory-master-data` adds a Manager-only Inventory workspace for creating, listing and activating/deactivating ingredients and stock locations.
+- Supported ingredient base units in this foundation: G, KG, ML, L and EACH. These are canonical base units; purchase-unit conversions are not yet implemented.
+- This is setup data only. No stock quantities, stock movements, supplier purchase prices, inventory valuation, recipe BOM, COGS or profit are calculated.
+- Frontend CI and backend PR CI are pending. No production deployment.
