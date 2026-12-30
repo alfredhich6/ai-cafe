@@ -510,8 +510,20 @@ test('Manager inventory shows location-based recipe cost estimates without imply
   assert.match(recipeCostEstimates, /estimatedBatchCost/);
   assert.match(recipeCostEstimates, /estimatedCostPerMenuUnit/);
   assert.match(recipeCostEstimates, /Ingredient cost breakdown/);
-  assert.match(recipeCostEstimates, /not actual sale COGS or profit/);
+  assert.match(recipeCostEstimates, /calculate COGS, margin or profit/);
   assert.match(recipeCostEstimates, /does not deduct stock/);
   assert.match(styles, /\.inventory-recipe-cost-card/);
   assert.match(styles, /\.inventory-recipe-cost-summary/);
+});
+
+
+test('new recipe versions assign a source stock location to each ingredient line', async () => {
+  assert.match(app, /stockLocationId: ''/);
+  assert.match(app, /line\.stockLocationId/);
+  assert.match(app, /Source stock location/);
+  assert.match(app, /stockLocationId: line\.stockLocationId/);
+  assert.match(app, /line\.stockLocationName \|\| 'Not assigned \(legacy recipe\)'/);
+  assert.match(recipeCostEstimates, /Fallback for unassigned legacy lines/);
+  assert.match(recipeCostEstimates, /line\.stockLocationName \|\| 'Selected fallback location'/);
+  assert.match(recipeCostEstimates, /at each recipe line's assigned stock location/);
 });
