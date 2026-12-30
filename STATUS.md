@@ -342,3 +342,13 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Unknown receipt cost is left unvalued; the UI does not invent a cost. Supplier-linked receipt APIs remain available for the later Purchasing integration.
 - Frontend structure regression tests now assert Inventory does not require supplier or purchase-pack endpoints.
 - Frontend PR is in progress. Do not mark Inventory complete until frontend/backend CI passes and the user completes local Windows SQLite testing. Future test sequence: Inventory alone now; after Purchasing exists, combined Inventory+Purchasing and Purchasing-only tests.
+
+
+## Partial recipe costing and stock-shortage handling — implementation in progress
+
+- Backend now issues each recipe-tracked ingredient independently, even when another sold menu item has no recipe snapshot.
+- If available stock is below the recipe requirement, the sale issue consumes only the available quantity and leaves the ledger balance at zero; it never creates negative stock or records a cost for the shortage.
+- Physical stock is still issued when its valuation is unvalued or out of sync; only the supported valued quantity contributes to COGS. The order is marked `PARTIALLY_COSTED` with an explanation.
+- Fully recipe-covered, fully available and fully valued orders remain `POSTED`. Orders with no recipe tracking remain `NOT_ASSESSED`.
+- Finance reporting distinguishes fully posted, partially costed, pending and not-assessed orders; currency totals include only recorded valued COGS.
+- Backend and frontend PRs are under test. Local Windows SQLite verification is required before considering this behavior complete.

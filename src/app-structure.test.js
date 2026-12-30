@@ -528,17 +528,20 @@ test('new recipe versions assign a source stock location to each ingredient line
 });
 
 
-test('shows actual recipe-based ingredient COGS and safe pending status on completed staff orders', () => {
+test('shows fully and partially recorded ingredient COGS plus pending status on completed staff orders', () => {
   assert.match(app, /order\.inventoryCostingStatus === 'POSTED'/);
   assert.match(app, /Ingredient COGS recorded/);
   assert.match(app, /order\.inventoryCogsAmount/);
   assert.match(app, /order\.inventoryCogsCurrency/);
+  assert.match(app, /order\.inventoryCostingStatus === 'PARTIALLY_COSTED'/);
+  assert.match(app, /Ingredient costing partially recorded/);
   assert.match(app, /order\.inventoryCostingStatus === 'PENDING'/);
   assert.match(app, /Ingredient costing pending/);
-  assert.match(app, /no partial stock deduction/);
+  assert.doesNotMatch(app, /no partial stock deduction/);
   assert.match(app, /Historical order or no costing result is available/);
   assert.match(styles, /\.order-costing-posted/);
   assert.match(styles, /\.order-costing-pending/);
+  assert.match(styles, /\.order-costing-partially_costed/);
 });
 
 
@@ -547,6 +550,7 @@ test('Finance reports posted ingredient COGS separately by currency and exposes 
   assert.match(app, /cogsTotalsByCurrency/);
   assert.match(app, /dailyCogs/);
   assert.match(app, /cogsPostedOrderCount/);
+  assert.match(app, /cogsPartiallyCostedOrderCount/);
   assert.match(app, /cogsPendingOrderCount/);
   assert.match(app, /cogsNotAssessedOrderCount/);
   assert.match(app, /No currency conversion/);
