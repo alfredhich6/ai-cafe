@@ -1428,11 +1428,10 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
       setError('Enter a positive quantity and, when known, a positive total receipt value.');
       return;
     }
-    const unitCostBase = totalValue === null ? null : (totalValue / quantity).toFixed(9);
     const saved = await save('/staff/inventory/manual-receipts', 'POST', {
       requestId: crypto.randomUUID(), ingredientId: receiptForm.ingredientId,
       locationId: receiptForm.locationId, quantityBase: receiptForm.quantityBase,
-      unitCostBase, reference: receiptForm.reference || null, reason: receiptForm.reason,
+      totalValue: totalValue === null ? null : receiptForm.totalValue, reference: receiptForm.reference || null, reason: receiptForm.reason,
     }, totalValue === null
       ? 'Physical stock received. Cost remains unvalued until reliable cost evidence is entered.'
       : 'Stock received and its documented cost added to moving weighted-average valuation.');
