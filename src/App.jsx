@@ -1503,7 +1503,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
       return { ingredientId: line.ingredientId, quantityBase: String(recipeQuantityToStockUnit(line.quantityRecipe, ingredient?.baseUnit)), stockLocationId: line.stockLocationId };
     });
     if (!recipeForm.menuItemId || !Number.isFinite(yieldQuantity) || yieldQuantity <= 0 ||
-        lines.some(line => !line.ingredientId || !line.stockLocationId || !Number.isFinite(Number(line.quantityRecipe)) || Number(line.quantityRecipe) <= 0) ||
+        recipeForm.lines.some(line => !line.ingredientId || !line.stockLocationId || !Number.isFinite(Number(line.quantityRecipe)) || Number(line.quantityRecipe) <= 0) ||
         new Set(lines.map(line => line.ingredientId)).size !== lines.length) {
       setError('Choose a menu item, unique ingredients, a source stock location for every line, and positive batch yield and ingredient quantities.');
       return;
