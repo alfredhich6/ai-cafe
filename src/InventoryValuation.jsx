@@ -34,6 +34,11 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
   const [currencyBusy, setCurrencyBusy] = useState(false);
   const [currencyError, setCurrencyError] = useState('');
   const [currencyNotice, setCurrencyNotice] = useState('');
+  const [recipeCostLocationId, setRecipeCostLocationId] = useState('');
+  const [recipeCosts, setRecipeCosts] = useState([]);
+  const [recipeCostLoading, setRecipeCostLoading] = useState(false);
+  const [recipeCostError, setRecipeCostError] = useState('');
+  const [reloadRecipeCosts, setReloadRecipeCosts] = useState(0);
   const selected = balances.find(row => row.ingredientId + ':' + row.locationId === selectedKey) || null;
   const valued = balances.filter(row => row.valuationStatus === 'VALUED').length;
   const unvalued = balances.filter(row => row.valuationStatus === 'UNVALUED').length;
@@ -66,6 +71,35 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
     });
     return () => controller.abort();
   }, [selectedKey, reloadEvents, selected?.ingredientId, selected?.locationId]);
+
+  useEffect(() => {
+    if (!locations.length) {
+      setRecipeCostLocationId('');
+      setRecipeCosts([]);
+      return;
+    }
+    if (!locations.some(location => location.id === recipeCostLocationId)) {
+      setRecipeCostLocationId(locations[0].id);
+    }
+  }, [locations, recipeCostLocationId]);
+
+  useEffect(() => {
+    if (!recipeCostLocationId) return;
+    const controller = new AbortController();
+    setRecipeCostLoading(true);
+    setRecipeCostError('');
+    const query = new URLSearchParams({ locationId: recipeCostLocationId });
+    apiRequest('/staff/inventory/valuation/recipe-costs?' + query.toString(), {
+      signal: controller.signal, credentials: 'include',
+    }).then(result => {
+      if (!controller.signal.aborted) setRecipeCosts(Array.isArray(result) ? result : []);
+    }).catch(requestError => {
+      if (!controller.signal.aborted) setRecipeCostError(messageFor(requestError));
+    }).finally(() => {
+      if (!controller.signal.aborted) setRecipeCostLoading(false);
+    });
+    return () => controller.abort();
+  }, [recipeCostLocationId, reloadRecipeCosts, balances, settings?.baseCurrency]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -282,6 +316,39 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
             <span>{item.revaluedBalanceCount} balance(s)</span>
           </article>) : <p className="panel-empty">No base-currency changes have been recorded.</p>}
       </div>
+    </section>
+    <section className="inventory-recipe-costs">
+      <div className="panel-heading">
+        <div><h3>Theoretical recipe cost estimates</h3><p className="table-panel-subtitle">Latest recipe version · current moving weighted average · selected stock location.</p></div>
+        <div className="recipe-cost-location-control">
+          <label htmlFor="recipe-cost-location">Stock location</label>
+          <select id="recipe-cost-location" value={recipeCostLocationId} onChange={event => setRecipeCostLocationId(event.target.value)} disabled={!locations.length}>
+            {locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+          </select>
+        </div>
+      </div>
+      <p className="inventory-valuation-warning">These are current theoretical recipe costs, not historical order costs or actual COGS. A batch or per-menu-unit total appears only when every recipe ingredient has a synchronized valuation at this location. This report does not deduct stock or calculate margin/profit.</p>
+      {recipeCostLoading ? <p className="panel-empty" role="status">Calculating recipe costs…</p>
+        : recipeCostError ? <p className="inline-error" role="alert">{recipeCostError}</p>
+        : !locations.length ? <p className="panel-empty">Create an active stock location to calculate recipe costs.</p>
+        : recipeCosts.length ? <div className="inventory-recipe-cost-list">
+          {recipeCosts.map(item => <article className="inventory-recipe-cost-row" key={item.menuItemId}>
+            <div className="recipe-cost-summary">
+              <div><strong>{item.menuItemName}</strong><small>{item.menuItemAvailable ? 'Available on menu' : 'Unavailable on menu'} · {item.recipeVersion ? 'Recipe v' + item.recipeVersion + ' · yield ' + qty(item.yieldQuantity, item.yieldUnit) : 'No recipe defined'}</small></div>
+              <div><span className={'inventory-valuation-status status-' + item.status.toLowerCase().replaceAll('_', '-')}>{item.status === 'COSTED_ESTIMATE' ? 'Costed estimate' : item.status === 'INCOMPLETE_COST' ? 'Incomplete cost' : 'No recipe'}</span><small>{item.costCoveragePercentage}% ingredient cost coverage ({item.valuedLineCount}/{item.lineCount})</small></div>
+              <div className="recipe-cost-values">{item.status === 'COSTED_ESTIMATE'
+                ? <><strong>{money(item.estimatedCostPerMenuUnit, item.currency)} / menu unit</strong><small>{money(item.estimatedBatchCost, item.currency)} per batch</small></>
+                : <><strong>—</strong><small>{item.status === 'NO_RECIPE' ? 'Recipe required' : item.missingLineCount + ' ingredient cost(s) missing'}</small></>}</div>
+            </div>
+            {item.lines?.length > 0 && <div className="recipe-cost-lines">
+              {item.lines.map(line => <div key={line.ingredientId}>
+                <span><strong>{line.ingredientName}</strong><small>{qty(line.recipeQuantityBase, line.baseUnit)} per batch · {qty(line.onHand, line.baseUnit)} on hand · {line.valuationStatus}</small></span>
+                <strong>{line.valuationStatus === 'VALUED' ? money(line.estimatedLineCost, item.currency) : 'No cost'}</strong>
+              </div>)}
+            </div>}
+          </article>)}
+        </div> : <p className="panel-empty">No menu items are available for recipe costing.</p>}
+      <div className="recipe-cost-refresh"><button type="button" className="quiet-button" onClick={() => setReloadRecipeCosts(value => value + 1)} disabled={recipeCostLoading || !recipeCostLocationId}>Refresh recipe costs</button></div>
     </section>
     {outOfSync > 0 && <p className="inventory-valuation-warning" role="status">{outOfSync} balance(s) are out of sync. Their value and average unit cost are hidden until the discrepancy is resolved; no estimated value is shown.</p>}
     <div className="inventory-valuation-table">
