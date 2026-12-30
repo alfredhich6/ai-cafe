@@ -459,6 +459,19 @@ test('Manager Inventory exposes real moving-weighted-average valuation and openi
   assert.match(styles, /\.inventory-valuation-events/);
 });
 
+test('Manager Inventory exposes audited manual base-currency revaluation controls', () => {
+  assert.ok(valuation.includes("'/staff/inventory/valuation/base-currency'"));
+  assert.ok(valuation.includes("'/staff/inventory/valuation/currency-changes'"));
+  assert.ok(valuation.includes('expectedCurrentCurrency: settings.baseCurrency'));
+  assert.ok(valuation.includes('exchangeRateSource: currencyForm.exchangeRateSource.trim()'));
+  assert.ok(valuation.includes('currencyConfirmed'));
+  assert.ok(valuation.includes('BASE_CURRENCY_REVALUATION'));
+  assert.ok(valuation.includes('Historical supplier invoices and prior valuation events keep their original currencies.'));
+  assert.ok(valuation.includes('No exchange rate is fetched automatically.'));
+  assert.match(styles, /\\.inventory-currency-change-form/);
+  assert.match(styles, /\\.inventory-currency-history-row/);
+});
+
 test('staff sign-in fallback renders only its own form and cannot reference inventory state', () => {
   const start = app.indexOf('function StaffLogin');
   const end = app.indexOf('function StaffOrderEntry', start);
