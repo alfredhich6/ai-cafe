@@ -273,3 +273,13 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - Base currency is configurable for future changes, but a change must be a controlled, auditable revaluation. It must not rewrite source invoice currencies, historic exchange rates or prior-period valuation snapshots.
 - Foreign-currency receipts must capture a Manager-entered exchange rate and the resulting base-currency cost at receipt time. No automatic FX lookup or inferred conversion.
 - Valuation is not yet implemented. Existing unpriced receipts and stock quantities must remain explicitly unvalued until a documented opening-cost process is applied; never invent cost or profit.
+
+
+## Inventory valuation — moving weighted average
+- [ ] Backend costing settings and append-only valuation ledger, with per-ingredient/per-location state.
+- [ ] Manager opening valuation for existing stock; preserve explicitly unvalued quantities where cost evidence is missing.
+- [ ] Receipt valuation with manual FX rate for foreign-currency supplier prices; no automatic/inferred FX.
+- [ ] Waste, transfer and count valuation; preserve transfer value and disclose unvalued count gains.
+- [ ] Manager UI for valuation state, opening valuation, receipt FX, and audit history.
+- [ ] Controlled effective-dated base-currency revaluation. EUR is initial, not permanent.
+- Do not claim tax-adjusted landed costs, recipe cost, COGS, margin or profit until source records and workflows support them.
