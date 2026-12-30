@@ -191,3 +191,14 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Transfer operations are represented by paired source/destination ledger rows. Physical counts show the counted quantity and the signed variance adjustment.
 - Purchase price history remains separate from stock movements. No inventory valuation, recipe costing, COGS, margin or profit is shown.
 - Frontend CI and backend integration CI are pending. Local browser verification remains separate from code review/merge. No production deployment.
+
+
+## Inventory stock receiving and movements — merged 2026-12-30
+
+- Backend PR #31 merged as `e33ebad444b2fdb7be5cbd5adf8ae482d912bf52`; backend PR CI run #158 passed.
+- Frontend PR #51 merged to `main` as `db577075a30e562dc70139b6f6d5495e9ee36373`; frontend PR CI run #140 passed API-client tests and the Vite production build.
+- Manager Inventory now displays on-hand balances by ingredient and location, supports receipts from supplier purchase packs, waste recording, location transfers and physical stock counts, and shows the latest movement history.
+- Stock quantities use canonical base units. Transfers create paired ledger entries; physical counts store the actual count and signed variance. Request UUIDs protect against duplicate submissions on retry.
+- Purchase price history is not treated as inventory value. No inventory valuation, recipe costing, COGS, margin or profit is calculated.
+- Existing GitHub Pages build/deploy workflow for the preceding PR #50 completed successfully. No separate production server or backend deployment was performed.
+- Remaining: real-browser verification against the local SQLite backend. This is separate from CI/merge and no production server changes are authorized.
