@@ -298,3 +298,8 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [x] Complete Manager form and audit-history integration (frontend PR #68; backend PR #50).
 - The form requires a manual rate, effective rate date, source/evidence, reason and explicit confirmation. It is disabled when the loaded balance list contains unvalued on-hand stock or out-of-sync balances; the backend remains authoritative.
 - Historical receipt events and supplier invoice records remain unchanged. No automatic FX lookup.
+
+
+## Evidence-backed count-gain valuation UI
+- [ ] Add a Manager form for the additional unvalued quantity shown on OUT_OF_SYNC balances, with source currency/amount, foreign FX provenance, reference and reason. Backend PR #52 is in review.
+- Preserve the existing valued quantity and moving average; only the additional quantity receives the supplied evidence-backed value.
