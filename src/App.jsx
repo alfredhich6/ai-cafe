@@ -1382,7 +1382,6 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const selectedReceiptPack = activePacks.find(pack => pack.id === receiptForm.purchasePackId);
-  const receiptPrices = Array.isArray(selectedReceiptPack?.prices) ? selectedReceiptPack.prices : [];
 
   async function save(path, method, payload, success) {
     setBusy(path); setError(''); setNotice('');
@@ -1643,7 +1642,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         const label = ({ RECEIPT: 'Delivery received', TRANSFER_OUT: 'Transfer out', TRANSFER_IN: 'Transfer in', WASTE: 'Waste', COUNT_ADJUSTMENT: 'Physical count adjustment' })[movement.movementType] || movement.movementType;
         return <article className="inventory-movement-row" key={movement.id}>
           <div><strong>{label} · {movement.ingredientName}</strong><small>{movement.locationName} · {new Date(movement.recordedAt).toLocaleString()} · by {movement.recordedBy}</small>
-            <small>{movement.reason || movement.reference || (movement.purchasePackLabel ? movement.purchasePackLabel + ' · ' + movement.supplierName : '')}{movement.countedQuantityBase != null ? ' · Counted: ' + Number(movement.countedQuantityBase).toLocaleString() + ' ' + movement.baseUnit : ''}{movement.purchasePriceId ? ' · Price recorded: ' + movement.purchasePriceCurrency + ' ' + money(movement.purchasePricePerPack) + ' per pack' + (movement.purchasePriceInvoiceReference ? ' · ' + movement.purchasePriceInvoiceReference : '') : ''}</small>
+            <small>{movement.reason || movement.reference || (movement.purchasePackLabel ? movement.purchasePackLabel + ' · ' + movement.supplierName : '')}{movement.countedQuantityBase != null ? ' · Counted: ' + Number(movement.countedQuantityBase).toLocaleString() + ' ' + movement.baseUnit : ''}</small>
             {movement.purchasePriceId && <small>Cost source: {movement.purchasePriceCurrency} {money(movement.purchasePricePerPack)} per pack · effective {movement.purchasePriceEffectiveDate}{movement.purchasePriceInvoiceReference ? ' · ' + movement.purchasePriceInvoiceReference : ''}</small>}
           </div><strong className={amount < 0 ? 'inventory-quantity-negative' : 'inventory-quantity-positive'}>{amountLabel}</strong>
         </article>;
