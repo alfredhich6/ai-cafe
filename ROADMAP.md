@@ -251,10 +251,14 @@ The secure trusted-terminal prerequisite is implemented in both repositories. Re
 - **Not claimed yet:** profit/COGS, tax filings, formal accounts payable aging, or general-ledger statements. The current expense register is a source-record workflow only.
 
 
-## Inventory delivery notes — 2026-12-30
-The first inventory increment establishes ingredient and stock-location master records only. Next increments should proceed in this order:
-1. Unit conversion definitions and supplier purchase-price history (retain the original purchase unit, pack size, currency, supplier and effective date; do not overwrite historical prices).
-2. Append-only stock receipts and inventory movements (receiving, transfer, waste, count and controlled adjustment), with source references, actor, timestamps, idempotency and transactional quantity updates.
-3. Recipe/BOM definitions with ingredient quantities in canonical base units, yields and menu-item links.
-4. Theoretical usage from completed sales, actual stock-count variance and waste analysis.
-5. Inventory valuation and COGS only after a documented costing method and sufficient stock/cost history are available. No unsupported profit or margin figures.
+## Inventory delivery notes — updated 2026-12-30
+
+The first two inventory foundations are implemented and merged:
+1. [x] Ingredient and stock-location master data (backend PR #28; frontend PR #48).
+2. [x] Supplier-specific purchase packs, canonical unit conversion and append-only purchase-price history (backend PR #30; frontend PR #50).
+3. [ ] Append-only stock receipts and inventory movements (receiving, transfers, waste, physical counts and controlled adjustments), with source references, actor, timestamps, idempotency and transactional quantity updates. Current implementation is in review on `feature/inventory-stock-movements` in both repositories.
+4. [ ] Recipe/BOM definitions with ingredient quantities in canonical base units, yields and menu-item links.
+5. [ ] Theoretical usage from completed sales, actual stock-count variance and waste analysis.
+6. [ ] Inventory valuation and COGS only after a documented costing method and sufficient stock/cost history are available. No unsupported profit or margin figures.
+
+The stock-movement increment tracks quantities only. Purchase prices are not automatically allocated to receipts, and no inventory valuation, FIFO/weighted-average costing, recipe costing, COGS, margin or profit is claimed.

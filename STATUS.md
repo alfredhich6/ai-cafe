@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ## Current state
 - React 19 + Vite frontend is published at https://alfredhich6.github.io/ai-cafe/.
@@ -180,3 +180,14 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Added append-only supplier price history with ISO currency, effective date, invoice reference, actor and timestamp. New prices do not overwrite historical entries.
 - SQLite V10 and PostgreSQL V16 migrations preserve existing records. Recording a price does not create stock on hand, valuation, COGS or profit.
 - Frontend PR for Inventory purchase pack creation and price history is being prepared; local browser verification remains separate. No production deployment.
+
+
+## Current handoff — inventory stock movements (2026-12-30)
+
+- Inventory master data and supplier purchase packs/price history are merged. Frontend PR #50 merged to `main` as `073f77dc9f692e599531ccae1e31a83e4079b1d0`; PR CI run #139 passed its API-client tests and Vite production build. The separate post-merge main workflow was still running when this entry was written.
+- Current branch: `feature/inventory-stock-movements`; backend implementation is being developed in the matching backend branch.
+- Inventory now loads live backend stock balances and the latest movement history. Manager forms record deliveries from existing supplier purchase packs, waste, transfers between locations and physical stock counts.
+- Receipt, waste, transfer and count requests include a generated request UUID so safe retries do not duplicate stock changes. The UI displays canonical base-unit quantities, locations, reasons/references, timestamps and recording staff.
+- Transfer operations are represented by paired source/destination ledger rows. Physical counts show the counted quantity and the signed variance adjustment.
+- Purchase price history remains separate from stock movements. No inventory valuation, recipe costing, COGS, margin or profit is shown.
+- Frontend CI and backend integration CI are pending. Local browser verification remains separate from code review/merge. No production deployment.

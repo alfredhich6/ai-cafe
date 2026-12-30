@@ -1359,8 +1359,19 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
   const locations = Array.isArray(data?.locations) ? data.locations : [];
   const suppliers = Array.isArray(data?.suppliers) ? data.suppliers.filter(item => item.active !== false) : [];
   const purchasePacks = Array.isArray(data?.purchasePacks) ? data.purchasePacks : [];
+  const balances = Array.isArray(data?.balances) ? data.balances : [];
+  const movements = Array.isArray(data?.movements) ? data.movements : [];
+  const activeIngredients = ingredients.filter(item => item.active);
+  const activeLocations = locations.filter(item => item.active);
+  const activeIngredientIds = new Set(activeIngredients.map(item => item.id));
+  const activeSupplierIds = new Set(suppliers.map(item => item.id));
+  const activePacks = purchasePacks.filter(item => item.active && activeIngredientIds.has(item.ingredientId) && activeSupplierIds.has(item.supplierId));
   const [packForm, setPackForm] = useState({ ingredientId: '', supplierId: '', packLabel: '', packQuantity: '1', packUnit: 'KG' });
   const [priceForms, setPriceForms] = useState({});
+  const [receiptForm, setReceiptForm] = useState({ purchasePackId: '', locationId: '', packCount: '1', reference: '' });
+  const [wasteForm, setWasteForm] = useState({ ingredientId: '', locationId: '', quantityBase: '', reason: '', reference: '' });
+  const [transferForm, setTransferForm] = useState({ ingredientId: '', sourceLocationId: '', destinationLocationId: '', quantityBase: '', reason: '', reference: '' });
+  const [countForm, setCountForm] = useState({ ingredientId: '', locationId: '', countedQuantityBase: '0', reason: '' });
   const [ingredientForm, setIngredientForm] = useState({ name: '', baseUnit: 'G', notes: '' });
   const [locationForm, setLocationForm] = useState({ name: '', description: '' });
   const [busy, setBusy] = useState('');
@@ -1417,6 +1428,44 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     if (saved) setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], pricePerPack: '', invoiceReference: '', notes: '' } }));
   }
 
+  async function receiveStock(event) {
+    event.preventDefault();
+    const saved = await save('/staff/inventory/receipts', 'POST', {
+      requestId: crypto.randomUUID(), purchasePackId: receiptForm.purchasePackId,
+      locationId: receiptForm.locationId, packCount: Number(receiptForm.packCount),
+      reference: receiptForm.reference || null,
+    }, 'Delivery received and added to stock.');
+    if (saved) setReceiptForm(current => ({ ...current, packCount: '1', reference: '' }));
+  }
+  async function recordWaste(event) {
+    event.preventDefault();
+    const saved = await save('/staff/inventory/waste', 'POST', {
+      requestId: crypto.randomUUID(), ingredientId: wasteForm.ingredientId,
+      locationId: wasteForm.locationId, quantityBase: Number(wasteForm.quantityBase),
+      reason: wasteForm.reason, reference: wasteForm.reference || null,
+    }, 'Waste recorded and stock balance updated.');
+    if (saved) setWasteForm(current => ({ ...current, quantityBase: '', reason: '', reference: '' }));
+  }
+  async function transferStock(event) {
+    event.preventDefault();
+    const saved = await save('/staff/inventory/transfers', 'POST', {
+      requestId: crypto.randomUUID(), ingredientId: transferForm.ingredientId,
+      sourceLocationId: transferForm.sourceLocationId, destinationLocationId: transferForm.destinationLocationId,
+      quantityBase: Number(transferForm.quantityBase), reason: transferForm.reason,
+      reference: transferForm.reference || null,
+    }, 'Stock transfer recorded at both locations.');
+    if (saved) setTransferForm(current => ({ ...current, quantityBase: '', reason: '', reference: '' }));
+  }
+  async function recordStockCount(event) {
+    event.preventDefault();
+    const saved = await save('/staff/inventory/counts', 'POST', {
+      requestId: crypto.randomUUID(), ingredientId: countForm.ingredientId,
+      locationId: countForm.locationId, countedQuantityBase: Number(countForm.countedQuantityBase),
+      reason: countForm.reason,
+    }, 'Physical count recorded; any variance was posted as an adjustment.');
+    if (saved) setCountForm(current => ({ ...current, reason: '' }));
+  }
+
   return <div className="inventory-workspace">
     <section className="inventory-intro data-panel">
       <div><p className="eyebrow">INVENTORY SETUP</p><h2>Build the stock catalogue.</h2><p className="table-panel-subtitle">Create ingredients using a consistent base unit and define the places where stock will be stored.</p></div>
@@ -1453,7 +1502,82 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
         <button className="quiet-button" disabled={Boolean(busy) || loading} onClick={() => save('/staff/inventory/locations/' + encodeURIComponent(item.id) + '/active', 'PATCH', { active: !item.active }, item.active ? 'Location deactivated.' : 'Location activated.')}>{item.active ? 'Deactivate' : 'Activate'}</button>
       </article>) : <p className="panel-empty">No stock locations have been created yet.</p>}
     </section>
-    <p className="finance-footnote">This first increment creates inventory master records only. Stock on hand, purchase prices, stock valuation, unit conversions, recipes and cost of goods are not calculated until their movement and costing records are implemented.</p>
+    <section className="data-panel inventory-stock-panel">
+      <div className="panel-heading"><div><h2>Stock on hand</h2><p className="table-panel-subtitle">Live quantities are calculated from the permanent movement ledger and shown in each ingredient's base unit.</p></div><span>{balances.length} ingredient/location balances</span></div>
+      {balances.length ? balances.map(balance => <article className="inventory-master-record" key={balance.ingredientId + ':' + balance.locationId}>
+        <div><strong>{balance.ingredientName} · {balance.locationName}</strong><small>{Number(balance.onHand).toLocaleString(undefined, { maximumFractionDigits: 6 })} {balance.baseUnit} on hand</small></div>
+      </article>) : <p className="panel-empty">No stock has been received or recorded yet.</p>}
+    </section>
+    <div className="inventory-stock-grid">
+      <form className="manager-form inventory-stock-form" onSubmit={receiveStock}>
+        <div className="panel-heading"><h2>Receive delivery</h2><span>Stock in</span></div>
+        <label>Supplier purchase pack<select value={receiptForm.purchasePackId} onChange={event => setReceiptForm(current => ({ ...current, purchasePackId: event.target.value }))} required>
+          <option value="">Select a purchase pack</option>{activePacks.map(pack => <option key={pack.id} value={pack.id}>{pack.ingredientName} · {pack.supplierName} · {pack.packLabel}</option>)}
+        </select></label>
+        <label>Storage location<select value={receiptForm.locationId} onChange={event => setReceiptForm(current => ({ ...current, locationId: event.target.value }))} required>
+          <option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+        </select></label>
+        <label>Number of packs<input type="number" min="0.000001" step="0.000001" value={receiptForm.packCount} onChange={event => setReceiptForm(current => ({ ...current, packCount: event.target.value }))} required /></label>
+        <label>Delivery / invoice reference<input value={receiptForm.reference} onChange={event => setReceiptForm(current => ({ ...current, reference: event.target.value }))} maxLength={100} placeholder="Optional reference" /></label>
+        <button className="action-button" disabled={Boolean(busy) || loading || !activePacks.length || !activeLocations.length}>{busy === '/staff/inventory/receipts' ? 'Recording…' : 'Receive stock'}</button>
+        {!activePacks.length && <small className="form-hint">Create an active supplier purchase pack first.</small>}
+      </form>
+      <form className="manager-form inventory-stock-form" onSubmit={recordWaste}>
+        <div className="panel-heading"><h2>Record waste</h2><span>Stock out</span></div>
+        <label>Ingredient<select value={wasteForm.ingredientId} onChange={event => setWasteForm(current => ({ ...current, ingredientId: event.target.value }))} required>
+          <option value="">Select ingredient</option>{activeIngredients.map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
+        </select></label>
+        <label>Location<select value={wasteForm.locationId} onChange={event => setWasteForm(current => ({ ...current, locationId: event.target.value }))} required>
+          <option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+        </select></label>
+        <label>Quantity ({activeIngredients.find(item => item.id === wasteForm.ingredientId)?.baseUnit || 'base unit'})<input type="number" min="0.000001" step="any" value={wasteForm.quantityBase} onChange={event => setWasteForm(current => ({ ...current, quantityBase: event.target.value }))} required /></label>
+        <label>Reason<input value={wasteForm.reason} onChange={event => setWasteForm(current => ({ ...current, reason: event.target.value }))} maxLength={500} required placeholder="e.g. Spoilage or spillage" /></label>
+        <label>Reference<input value={wasteForm.reference} onChange={event => setWasteForm(current => ({ ...current, reference: event.target.value }))} maxLength={100} placeholder="Optional" /></label>
+        <button className="action-button" disabled={Boolean(busy) || loading || !activeIngredients.length || !activeLocations.length}>{busy === '/staff/inventory/waste' ? 'Recording…' : 'Record waste'}</button>
+      </form>
+      <form className="manager-form inventory-stock-form" onSubmit={transferStock}>
+        <div className="panel-heading"><h2>Transfer stock</h2><span>Between locations</span></div>
+        <label>Ingredient<select value={transferForm.ingredientId} onChange={event => setTransferForm(current => ({ ...current, ingredientId: event.target.value }))} required>
+          <option value="">Select ingredient</option>{activeIngredients.map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
+        </select></label>
+        <label>From location<select value={transferForm.sourceLocationId} onChange={event => setTransferForm(current => ({ ...current, sourceLocationId: event.target.value }))} required>
+          <option value="">Select source</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+        </select></label>
+        <label>To location<select value={transferForm.destinationLocationId} onChange={event => setTransferForm(current => ({ ...current, destinationLocationId: event.target.value }))} required>
+          <option value="">Select destination</option>{activeLocations.filter(location => location.id !== transferForm.sourceLocationId).map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+        </select></label>
+        <label>Quantity ({activeIngredients.find(item => item.id === transferForm.ingredientId)?.baseUnit || 'base unit'})<input type="number" min="0.000001" step="any" value={transferForm.quantityBase} onChange={event => setTransferForm(current => ({ ...current, quantityBase: event.target.value }))} required /></label>
+        <label>Reason<input value={transferForm.reason} onChange={event => setTransferForm(current => ({ ...current, reason: event.target.value }))} maxLength={500} required placeholder="e.g. Replenish service bar" /></label>
+        <label>Reference<input value={transferForm.reference} onChange={event => setTransferForm(current => ({ ...current, reference: event.target.value }))} maxLength={100} placeholder="Optional" /></label>
+        <button className="action-button" disabled={Boolean(busy) || loading || !activeIngredients.length || activeLocations.length < 2}>{busy === '/staff/inventory/transfers' ? 'Recording…' : 'Transfer stock'}</button>
+      </form>
+      <form className="manager-form inventory-stock-form" onSubmit={recordStockCount}>
+        <div className="panel-heading"><h2>Physical stock count</h2><span>Count adjustment</span></div>
+        <label>Ingredient<select value={countForm.ingredientId} onChange={event => setCountForm(current => ({ ...current, ingredientId: event.target.value }))} required>
+          <option value="">Select ingredient</option>{activeIngredients.map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
+        </select></label>
+        <label>Location<select value={countForm.locationId} onChange={event => setCountForm(current => ({ ...current, locationId: event.target.value }))} required>
+          <option value="">Select location</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+        </select></label>
+        <label>Physically counted quantity ({activeIngredients.find(item => item.id === countForm.ingredientId)?.baseUnit || 'base unit'})<input type="number" min="0" step="any" value={countForm.countedQuantityBase} onChange={event => setCountForm(current => ({ ...current, countedQuantityBase: event.target.value }))} required /></label>
+        <label>Reason / count reference<input value={countForm.reason} onChange={event => setCountForm(current => ({ ...current, reason: event.target.value }))} maxLength={500} required placeholder="e.g. Weekly count" /></label>
+        <button className="action-button" disabled={Boolean(busy) || loading || !activeIngredients.length || !activeLocations.length}>{busy === '/staff/inventory/counts' ? 'Recording…' : 'Save physical count'}</button>
+      </form>
+    </div>
+    <section className="data-panel inventory-stock-panel">
+      <div className="panel-heading"><div><h2>Movement history</h2><p className="table-panel-subtitle">Latest 200 immutable stock events, including the staff member and reason recorded.</p></div><span>{movements.length} recent movements</span></div>
+      {movements.length ? <div className="inventory-movement-list">{movements.map(movement => {
+        const amount = Number(movement.quantityBase);
+        const amountLabel = (amount > 0 ? '+' : '') + amount.toLocaleString(undefined, { maximumFractionDigits: 6 }) + ' ' + movement.baseUnit;
+        const label = ({ RECEIPT: 'Delivery received', TRANSFER_OUT: 'Transfer out', TRANSFER_IN: 'Transfer in', WASTE: 'Waste', COUNT_ADJUSTMENT: 'Physical count adjustment' })[movement.movementType] || movement.movementType;
+        return <article className="inventory-movement-row" key={movement.id}>
+          <div><strong>{label} · {movement.ingredientName}</strong><small>{movement.locationName} · {new Date(movement.recordedAt).toLocaleString()} · by {movement.recordedBy}</small>
+            <small>{movement.reason || movement.reference || (movement.purchasePackLabel ? movement.purchasePackLabel + ' · ' + movement.supplierName : '')}{movement.countedQuantityBase != null ? ' · Counted: ' + Number(movement.countedQuantityBase).toLocaleString() + ' ' + movement.baseUnit : ''}</small>
+          </div><strong className={amount < 0 ? 'inventory-quantity-negative' : 'inventory-quantity-positive'}>{amountLabel}</strong>
+        </article>;
+      })}</div> : <p className="panel-empty">Stock movements will appear here after the first delivery, transfer, waste entry or count.</p>}
+    </section>
+    <p className="finance-footnote">On-hand quantities are derived from the movement ledger. Purchase prices remain separate records: this increment does not calculate inventory valuation, recipe costs, COGS or profit.</p>
   </div>;
 }
 
@@ -1518,7 +1642,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     else if (section === 'inventory') load = Promise.all([
       apiRequest('/staff/inventory/ingredients', options), apiRequest('/staff/inventory/locations', options),
       apiRequest('/staff/finance/suppliers', options), apiRequest('/staff/inventory/purchase-packs', options),
-    ]).then(async ([ingredients, locations, suppliers, purchasePacks]) => {
+      apiRequest('/staff/inventory/balances', options), apiRequest('/staff/inventory/movements', options),
+    ]).then(async ([ingredients, locations, suppliers, purchasePacks, balances, movements]) => {
       const packs = Array.isArray(purchasePacks) ? purchasePacks : [];
       const withPrices = await Promise.all(packs.map(async pack => {
         try {
@@ -1534,6 +1659,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         locations: Array.isArray(locations) ? locations : [],
         suppliers: Array.isArray(suppliers) ? suppliers : [],
         purchasePacks: withPrices,
+        balances: Array.isArray(balances) ? balances : [],
+        movements: Array.isArray(movements) ? movements : [],
       };
     });
     else if (section === 'finance') {
