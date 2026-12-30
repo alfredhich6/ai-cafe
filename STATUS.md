@@ -222,3 +222,12 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Manager Inventory displays a 30-business-day report using the browser's IANA time zone: theoretical ingredient usage from completed sales, recorded waste, signed stock-count adjustments by location, and unmapped menu units.
 - Waste and count adjustments are shown separately from theoretical usage. No stock is deducted and no purchase costs, valuation, food cost, COGS, margin or profit are calculated.
 - Local browser verification against SQLite remains separate from CI/merge. No production backend deployment.
+
+
+## Receipt-to-supplier-price linkage — in review (2026-12-30)
+
+- The Inventory receipt form can attach the exact supplier price-history record to a delivery. The selected currency, pack price and invoice reference are visible in immutable movement history.
+- Existing receipts and receipts without a price remain supported; unpriced receipts are explicitly not cost-linked.
+- Backend branch `feature/receipt-price-linkage` adds a nullable FK from stock movements to append-only supplier price records, validates that the price belongs to the selected purchase pack, rejects future-effective prices, and includes the price ID in idempotency fingerprints.
+- SQLite V14/PostgreSQL V20 forward migrations preserve existing stock movements.
+- This is source linkage only; it does not calculate inventory valuation, recipe cost, COGS, margin or profit. CI pending. No production deployment.
