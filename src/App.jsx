@@ -1500,7 +1500,7 @@ function InventoryManagement({ data, onRefresh, loading = false }) {
     </div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
-    <InventoryValuation settings={valuationSettings} balances={valuationBalances} onRefresh={onRefresh} loading={loading} />
+    <InventoryValuation settings={valuationSettings} balances={valuationBalances} locations={activeLocations} onRefresh={onRefresh} loading={loading} />
     <section className="data-panel">
       <div className="panel-heading"><div><h2>Ingredients</h2><p className="table-panel-subtitle">Base units are the standard units for future receipts, counts and recipe quantities.</p></div><span>{ingredients.length} records</span></div>
       {ingredients.length ? ingredients.map(item => <article className="inventory-master-record" key={item.id}>
