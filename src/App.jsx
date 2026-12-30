@@ -237,7 +237,7 @@ function StaffLogin({ onLogin, busy, error }) {
     <label>Username<input autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} required /></label>
     <label>Password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required /></label>
     <section className="data-panel">
-      <div className="panel-heading"><div><h2>Supplier purchase packs</h2><p className="table-panel-subtitle">Define how each supplier sells an ingredient. Quantities are converted to the ingredient’s base unit.</p></div><span>{purchasePacks.length} packs</span></div>
+      <div className="panel-heading"><div><h2>Supplier purchase packs</h2><p className="table-panel-subtitle">Define how each supplier sells an ingredient. Quantities are converted to the ingredient’s base unit. Price entries are append-only, preserving the previous supplier prices.</p></div><span>{purchasePacks.length} packs</span></div>
       {suppliers.length === 0 && <p className="finance-footnote">Add an active supplier in Finance → Suppliers before creating a purchase pack.</p>}
       <form className="expense-entry-grid" onSubmit={createPurchasePack}>
         <label>Ingredient<select required value={packForm.ingredientId} onChange={event => setPackForm(current => ({ ...current, ingredientId: event.target.value }))}><option value="">Choose ingredient</option>{ingredients.filter(item => item.active !== false).map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}</select></label>
