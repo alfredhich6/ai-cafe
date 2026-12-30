@@ -236,29 +236,6 @@ function StaffLogin({ onLogin, busy, error }) {
     <p className="eyebrow">STAFF SIGN IN</p><h2>Sign in to continue</h2>
     <label>Username<input autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} required /></label>
     <label>Password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required /></label>
-    <section className="data-panel">
-      <div className="panel-heading"><div><h2>Supplier purchase packs</h2><p className="table-panel-subtitle">Define how each supplier sells an ingredient. Quantities are converted to the ingredient’s base unit. Price entries are append-only, preserving the previous supplier prices.</p></div><span>{purchasePacks.length} packs</span></div>
-      {suppliers.length === 0 && <p className="finance-footnote">Add an active supplier in Finance → Suppliers before creating a purchase pack.</p>}
-      <form className="expense-entry-grid" onSubmit={createPurchasePack}>
-        <label>Ingredient<select required value={packForm.ingredientId} onChange={event => setPackForm(current => ({ ...current, ingredientId: event.target.value }))}><option value="">Choose ingredient</option>{ingredients.filter(item => item.active !== false).map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}</select></label>
-        <label>Supplier<select required value={packForm.supplierId} onChange={event => setPackForm(current => ({ ...current, supplierId: event.target.value }))}><option value="">Choose supplier</option>{suppliers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-        <label>Pack label<input required maxLength={120} value={packForm.packLabel} onChange={event => setPackForm(current => ({ ...current, packLabel: event.target.value }))} placeholder="e.g. 10 kg bag" /></label>
-        <label>Pack quantity<input required type="number" min="0.000001" step="0.000001" value={packForm.packQuantity} onChange={event => setPackForm(current => ({ ...current, packQuantity: event.target.value }))} /></label>
-        <label>Purchase unit<select value={packForm.packUnit} onChange={event => setPackForm(current => ({ ...current, packUnit: event.target.value }))}>{['G','KG','ML','L','EACH'].map(unit => <option key={unit} value={unit}>{unit}</option>)}</select></label>
-        <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !ingredients.length || !suppliers.length || !packForm.ingredientId || !packForm.supplierId || !packForm.packLabel.trim()}>Save purchase pack</button>
-      </form>
-      {purchasePacks.map(pack => <article className="inventory-pack-card" key={pack.id}>
-        <div className="panel-heading"><div><h3>{pack.ingredientName} · {pack.packLabel}</h3><p className="table-panel-subtitle">{pack.supplierName} · {pack.packQuantity} {pack.packUnit} = {pack.baseQuantity} {pack.baseUnit}</p></div><span>{pack.active ? 'Active' : 'Inactive'}</span></div>
-        <form className="expense-entry-grid" onSubmit={event => recordPurchasePrice(event, pack)}>
-          <label>Price<input type="number" min="0.0001" step="0.0001" required value={priceForms[pack.id]?.pricePerPack || ''} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], pricePerPack: event.target.value } }))} /></label>
-          <label>Currency<input required maxLength={3} minLength={3} value={priceForms[pack.id]?.currency || 'EUR'} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], currency: event.target.value.toUpperCase() } }))} /></label>
-          <label>Effective date<input type="date" required value={priceForms[pack.id]?.effectiveDate || ''} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], effectiveDate: event.target.value } }))} /></label>
-          <label>Invoice reference<input maxLength={100} value={priceForms[pack.id]?.invoiceReference || ''} onChange={event => setPriceForms(current => ({ ...current, [pack.id]: { ...current[pack.id], invoiceReference: event.target.value } }))} /></label>
-          <button className="quiet-button" type="submit" disabled={Boolean(busy) || loading || !pack.active}>Add price history</button>
-        </form>
-        {(Array.isArray(pack.prices) ? pack.prices : []).map(price => <p className="finance-footnote" key={price.id}>{price.effectiveDate}: {price.currency} {price.pricePerPack} · {price.invoiceReference || 'No invoice reference'} · recorded by {price.recordedBy}</p>)}
-      </article>)}
-    </section>
     {error && <p className="inline-error" role="alert">{error}</p>}
     <button className="action-button" type="submit" disabled={busy || !username || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
     <p className="login-note">Access is checked by the café server. A Manager can authorize this workstation so it reopens without repeated sign-in. Your role is never assigned by this page.</p>
