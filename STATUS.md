@@ -260,3 +260,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Foreign-currency receipts require a Manager-entered exchange rate. Existing stock without reliable cost evidence remains unvalued until a Manager records an opening valuation.
 - Waste/issues use the source location's average; transfers carry source value into the destination; physical count gains without cost evidence remain unvalued.
 - Backend policy document `docs/INVENTORY_MOVING_WEIGHTED_AVERAGE.md` is merged in backend PR #43; frontend policy/roadmap update is merged in frontend PR #65. Valuation backend/UI are not yet implemented. No historical purchase prices or movements are being rewritten.
+
+
+## Inventory moving-weighted-average valuation UI — implementation in review (2026-12-30)
+- Backend PR #48 merged as `cd2cf4cc08104c5eace8e1d3d97b552793d133e1`; exact-head CI run #52719362816 passed before merge. Waste, transfers and physical count adjustments now update moving-average valuation when the source balances are synchronized and cost-supported. Transfers preserve value between locations; unvalued/out-of-sync stock is not assigned guessed cost.
+- Frontend branch `feature/inventory-valuation-ui` adds Manager Inventory valuation settings and balance reads, valued/unvalued/out-of-sync status, current inventory value and average unit cost only for synchronized balances, a controlled opening valuation form for unvalued stock, and per-ingredient/location append-only event history including manual receipt FX details.
+- Opening valuation sends the confirmed quantity and total value as decimal strings, uses a request UUID, obtains CSRF, and relies on the backend's exact live-quantity check. Existing stock movements and supplier-price records are not rewritten.
+- This UI does not claim recipe costing, COGS, margin or profit. Controlled base-currency change/revaluation remains a separate backend increment; EUR remains the current base currency.
+- CI and browser verification are pending. No production database migration or deployment.

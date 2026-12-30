@@ -283,3 +283,12 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [ ] Manager UI for valuation state, opening valuation, receipt FX, and audit history.
 - [ ] Controlled effective-dated base-currency revaluation. EUR is initial, not permanent.
 - Do not claim tax-adjusted landed costs, recipe cost, COGS, margin or profit until source records and workflows support them.
+
+
+## Inventory valuation delivery update — 2026-12-30
+- [x] Backend moving-weighted-average valuation foundation and opening valuation (backend PR #46).
+- [x] Priced supplier receipt valuation with Manager-entered foreign-currency rate provenance (backend PR #47).
+- [x] Waste, transfers and physical count valuation with no guessed cost for unvalued/out-of-sync balances (backend PR #48).
+- [ ] Manager Inventory valuation UI and audit/drill-down (frontend branch `feature/inventory-valuation-ui`; CI pending).
+- [ ] Controlled, effective-dated base-currency revaluation. EUR is the initial base currency, not a permanent restriction; preserve all historical source currencies, rates and valuation snapshots.
+- No recipe cost, COGS, margin or profit is claimed by this increment.

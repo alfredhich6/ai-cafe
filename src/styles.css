@@ -590,3 +590,41 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .inventory-cost-currency-list>div{display:grid;gap:5px;padding:10px;border:1px solid var(--line,#e6e0d7);border-radius:10px}
 .inventory-cost-currency-list strong{font-size:13px;font-variant-numeric:tabular-nums}
 .inventory-cost-currency-list small{line-height:1.45}
+
+.inventory-valuation-panel{margin-top:18px}
+.inventory-valuation-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.inventory-valuation-summary>div{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--line,#e6e0d7);border-radius:10px}
+.inventory-valuation-summary strong{font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.inventory-valuation-summary span{font-size:10px;color:var(--muted,#756f68)}
+.inventory-valuation-warning{padding:12px;border:1px solid #d7a85d;border-radius:10px;color:#815a19;background:rgba(215,168,93,.1);font-size:12px;line-height:1.5}
+.inventory-valuation-table{display:grid;overflow-x:auto}
+.inventory-valuation-table-head,.inventory-valuation-row{display:grid;grid-template-columns:minmax(150px,1.35fr) minmax(100px,.9fr) minmax(115px,1fr) minmax(130px,1.1fr) minmax(90px,.8fr) auto;align-items:center;gap:12px;min-width:760px;padding:11px 8px;border-bottom:1px solid var(--line,#e6e0d7)}
+.inventory-valuation-table-head{color:var(--muted,#756f68);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.inventory-valuation-row>div{display:grid;gap:4px;min-width:0}
+.inventory-valuation-row small{color:var(--muted,#756f68);font-size:11px}
+.inventory-valuation-row>span,.inventory-valuation-row>strong{font-size:12px;font-variant-numeric:tabular-nums}
+.inventory-valuation-row>strong{overflow-wrap:anywhere}
+.inventory-valuation-row.selected{background:#f5f7f2}
+.inventory-valuation-status{font-size:10px!important;font-weight:700}
+.inventory-valuation-status.status-valued{color:#35734f}
+.inventory-valuation-status.status-unvalued{color:#94651c}
+.inventory-valuation-status.status-out-of-sync{color:#a34838}
+.inventory-valuation-detail{margin-top:18px;padding:16px;border:1px solid var(--line,#e6e0d7);border-radius:12px;background:#fbfcfa}
+.inventory-valuation-detail h3,.inventory-valuation-detail h4{margin:0;font-size:15px}
+.inventory-opening-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.inventory-opening-form>div:first-child{grid-column:1/-1}
+.inventory-opening-form label{display:grid;gap:6px;min-width:0;color:var(--muted,#756f68);font-size:11px;font-weight:700}
+.inventory-opening-form input{width:100%;min-width:0;min-height:38px;padding:9px 10px;border:1px solid #dfe5dc;border-radius:5px;background:#fff;color:#354034;font:inherit;font-size:12px}
+.inventory-opening-form .action-button{justify-self:start;grid-column:1/-1}
+.inventory-valuation-current{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.inventory-valuation-current>div{display:grid;gap:5px;padding:12px;border:1px solid var(--line,#e6e0d7);border-radius:10px}
+.inventory-valuation-current span{color:var(--muted,#756f68);font-size:11px}
+.inventory-valuation-current strong{font-size:17px;font-variant-numeric:tabular-nums}
+.inventory-valuation-history{margin-top:18px}
+.inventory-valuation-events{display:grid}
+.inventory-valuation-event{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-top:1px solid var(--line,#e6e0d7)}
+.inventory-valuation-event>div{display:grid;gap:4px;min-width:0}
+.inventory-valuation-event>div:last-child{text-align:right;white-space:nowrap}
+.inventory-valuation-event small{color:var(--muted,#756f68);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:900px){.inventory-valuation-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.inventory-valuation-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-opening-form,.inventory-valuation-current{grid-template-columns:1fr}.inventory-opening-form>div:first-child,.inventory-opening-form .action-button{grid-column:1}.inventory-valuation-detail{padding:12px}.inventory-valuation-event{flex-direction:column;gap:8px}.inventory-valuation-event>div:last-child{text-align:left}}
