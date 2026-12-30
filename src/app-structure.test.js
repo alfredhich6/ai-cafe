@@ -420,6 +420,10 @@ test('Manager Inventory works independently without Purchasing or supplier recor
   assert.ok(app.includes('function createRecipe(event)'));
   assert.ok(app.includes('function addRecipeLine()'));
   assert.ok(app.includes('Recipes & bill of materials'));
+  assert.ok(app.includes('Recipe yield (portions)'), 'recipe yield should describe the number of menu portions produced');
+  assert.ok(app.includes('Ingredient quantity ('), 'ingredient usage should be labelled separately from recipe yield');
+  assert.ok(app.includes('0.018 kg = 18 g'), 'kilogram-based ingredients should show a clear gram conversion example');
+  assert.ok(app.includes('Enter it in this ingredient’s base unit'), 'recipe ingredient quantities should explain the canonical base-unit requirement');
   assert.ok(app.includes('Saved recipe versions'));
   assert.ok(app.includes('Theoretical usage & stock variance'));
   assert.ok(app.includes('recipeMappedUnits'));
