@@ -339,6 +339,6 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
           </article>)}</div> : <p className="panel-empty">No valuation events have been recorded for this stock balance.</p>}
       </div>
     </div>}
-    <p className="finance-footnote">Inventory valuation only: recipe cost, COGS, margin and profit are not yet calculated. Foreign-currency receipt rates are manually supplied and retained with their source details; no automatic exchange rate is fetched.</p>
+    <p className="finance-footnote">Inventory valuation uses moving weighted average per ingredient and stock location. Recipe cost estimates are theoretical; actual ingredient COGS is recorded only when an eligible completed order posts its stock issues. Neither measure includes labor, packaging, tax, discounts or overhead. Foreign-currency receipt rates are entered by a Manager and retained with their source details; no automatic exchange rate is fetched.</p>
   </section>;
 }
