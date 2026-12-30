@@ -438,7 +438,7 @@ test('Manager Inventory workspace uses the documented ingredient and location AP
   assert.ok(app.includes('Stock on hand'));
   assert.ok(app.includes('Movement history'));
   assert.ok(app.includes('crypto.randomUUID()'));
-  assert.ok(app.includes('does not calculate inventory valuation, recipe costs, COGS or profit'));
+  assert.ok(app.includes('Inventory value is shown only when supported by the valuation ledger; recipe costs, COGS, margin and profit are not yet calculated.'));
   assert.match(styles, /\.inventory-master-grid/);
   assert.match(styles, /\.inventory-master-record/);
   assert.match(styles, /\.inventory-stock-grid/);
