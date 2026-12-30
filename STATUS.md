@@ -252,3 +252,11 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Regression test verifies the login fallback has no Inventory-only references or nested forms. Frontend CI run #166 passed API-client/structure tests and the Vite production build.
 - Authentication behavior is unchanged: unauthenticated 401 responses remain expected, staff endpoints stay protected, and trusted-terminal enrollment is still Manager-authorized. No production backend deployment.
 - Local browser verification remains outstanding.
+
+
+## Moving weighted average costing — next implementation programme (2026-12-30)
+- Selected costing method: moving weighted average per ingredient and per stock location.
+- Initial valuation base currency: EUR; future changes must use a controlled, effective-dated and audited revaluation, not a simple setting edit.
+- Foreign-currency receipts require a Manager-entered exchange rate. Existing stock without reliable cost evidence remains unvalued until a Manager records an opening valuation.
+- Waste/issues use the source location's average; transfers carry source value into the destination; physical count gains without cost evidence remain unvalued.
+- Backend policy document is being added in `docs/INVENTORY_MOVING_WEIGHTED_AVERAGE.md`. Valuation backend/UI are not yet implemented. No historical purchase prices or movements are being rewritten.
