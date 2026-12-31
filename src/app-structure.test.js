@@ -6,6 +6,7 @@ const app = await readFile(new URL('./App.jsx', import.meta.url), 'utf8');
 const styles = await readFile(new URL('./styles.css', import.meta.url), 'utf8');
 const valuation = await readFile(new URL('./InventoryValuation.jsx', import.meta.url), 'utf8');
 const recipeCostEstimates = await readFile(new URL('./InventoryRecipeCostEstimates.jsx', import.meta.url), 'utf8');
+const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
   assert.match(app, /href="#main-content">Skip to content/);
@@ -422,8 +423,8 @@ test('Manager Inventory works independently without Purchasing or supplier recor
   assert.ok(app.includes('Recipes & bill of materials'));
   assert.ok(app.includes('Recipe yield (portions)'), 'recipe yield should describe the number of menu portions produced');
   assert.ok(app.includes('Ingredient quantity ({recipeEntryUnit(ingredient?.baseUnit)})'), 'recipe ingredient inputs should use small practical units');
-  assert.ok(app.includes("case 'KG':\n    case 'G': return 'g'"), 'weight-based recipe quantities should be entered in grams');
-  assert.ok(app.includes("case 'L':\n    case 'ML': return 'ml'"), 'volume-based recipe quantities should be entered in millilitres');
+  assert.ok(inventoryUnits.includes("case 'KG':\n    case 'G': return 'g'"), 'weight-based recipe quantities should be entered in grams');
+  assert.ok(inventoryUnits.includes("case 'L':\n    case 'ML': return 'ml'"), 'volume-based recipe quantities should be entered in millilitres');
   assert.ok(app.includes('recipeQuantityToStockUnit(line.quantityRecipe, ingredient?.baseUnit)'), 'recipe quantities should be converted to the ingredient stock unit before saving');
   assert.ok(app.includes('18 g = 0.018 kg'), 'kilogram stock units should receive gram recipe quantities converted to kilograms');
   assert.ok(app.includes('250 ml = 0.25 L'), 'litre stock units should receive millilitre recipe quantities converted to litres');
