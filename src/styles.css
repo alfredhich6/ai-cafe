@@ -1109,3 +1109,16 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .order-tax-summary{margin:5px 0 0;color:var(--muted,#777);font-size:.82rem}
 .receipt-tax-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--muted,#777);font-size:.88rem}
 @media(max-width:720px){.tax-settings-fields{grid-template-columns:1fr}.tax-settings-panel .data-panel-heading{display:grid}}
+
+
+.expense-report-panel{display:grid;gap:14px;padding:16px;border:1px solid var(--border,#dedede);border-radius:14px;background:var(--panel,#fff)}
+.expense-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.expense-report-card{display:grid;gap:10px;padding:14px;border:1px solid var(--border,#dedede);border-radius:12px;background:var(--surface,#fafafa)}
+.expense-report-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.expense-report-card-heading h4{margin:0;font-size:1rem}
+.expense-report-card-heading span,.expense-report-card>div:not(.expense-report-card-heading) span{color:var(--muted,#666);font-size:.82rem}
+.expense-report-card>div:not(.expense-report-card-heading){display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.expense-report-card>div:not(.expense-report-card-heading) strong{text-align:right;font-variant-numeric:tabular-nums}
+.expense-aging-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-top:8px;border-top:1px solid var(--border,#dedede)}
+.expense-aging-summary span{font-size:.78rem;color:var(--muted,#666)}
+@media(max-width:620px){.expense-report-panel{padding:12px}.expense-report-card>div:not(.expense-report-card-heading){align-items:flex-start;flex-direction:column;gap:3px}.expense-aging-summary{grid-template-columns:1fr 1fr}}
