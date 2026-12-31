@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiRequest } from './lib/api.js';
 
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  const date = new Date();
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
 function daysAgo(value, days) {
   const date = new Date(value + 'T00:00:00Z');
@@ -16,7 +17,7 @@ function requestId() {
   });
 }
 function amountCents(value) {
-  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(String(value ?? '').trim())) return null;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(String(value ?? '').trim())) return null;
   const [whole, fraction = ''] = String(value).trim().split('.');
   return Number(whole) * 100 + Number((fraction + '00').slice(0, 2));
 }
