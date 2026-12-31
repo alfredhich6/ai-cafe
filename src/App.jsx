@@ -1203,7 +1203,7 @@ function FinanceWorkspace({
           <tbody>{channelRows.map(row => <tr key={row.orderType}><td>{row.orderType.replaceAll('_', ' ')}</td><td>{row.orderCount}</td><td>{money(row.grossSales)}</td></tr>)}</tbody>
         </table></div> : <p className="panel-empty">No channel data is available for this period.</p>}
       </div>
-      <p className="finance-footnote">Historical category snapshots are stored on new order lines. Older orders without category snapshots are grouped as “Unattributed (legacy orders)”. Item revenue uses recorded quantity × order-time unit price; channel revenue uses completed order totals. Discounts, refunds and tax are not yet recorded in this report.</p>
+      <p className="finance-footnote">Historical category snapshots are stored on new order lines. Older orders without category snapshots are grouped as “Unattributed (legacy orders)”. Item and channel sales use order-time subtotals before discounts; discounts are not allocated to individual items or categories. Refunds are reported in the Finance overview on the date recorded. All sales figures here are before tax and tips.</p>
     </section>
 
     <section className="data-panel finance-bi-panel finance-bi-detail">
