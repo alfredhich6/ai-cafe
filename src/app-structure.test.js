@@ -309,8 +309,8 @@ test('Finance BI loads comparable date ranges and exports the same filtered sour
   assert.ok(app.includes("apiRequest('/staff/finance/overview?' + currentQuery.toString(), options)"));
   assert.ok(app.includes("apiRequest('/staff/finance/overview?' + comparisonQuery.toString(), options)"));
   assert.ok(app.includes('comparisonFrom, comparisonTo'));
-  assert.ok(app.includes('Gross completed sales'));
-  assert.ok(app.includes('Average order value'));
+  assert.ok(app.includes('Gross sales before discounts'));
+  assert.ok(app.includes('Average order value after discounts'));
   assert.ok(app.includes('Daily sales trend'));
   assert.ok(app.includes('Tender mix'));
   assert.ok(app.includes('Completed order detail'));
@@ -331,8 +331,8 @@ test('Finance BI loads comparable date ranges and exports the same filtered sour
   assert.ok(app.includes("apiRequest('/staff/finance/overview?' + currentQuery.toString(), options)"));
   assert.ok(app.includes("apiRequest('/staff/finance/overview?' + comparisonQuery.toString(), options)"));
   assert.ok(app.includes('comparisonFrom, comparisonTo'));
-  assert.ok(app.includes('Gross completed sales'));
-  assert.ok(app.includes('Average order value'));
+  assert.ok(app.includes('Gross sales before discounts'));
+  assert.ok(app.includes('Average order value after discounts'));
   assert.ok(app.includes('Daily sales trend'));
   assert.ok(app.includes('Tender mix'));
   assert.ok(app.includes('Completed order detail'));
