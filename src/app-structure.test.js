@@ -627,9 +627,8 @@ test('Purchasing records supplier invoices and matches ordered, received and inv
   assert.match(supplierInvoices, /currentlyReceivedQuantity/);
   assert.match(supplierInvoices, /receivedQuantityAtRecord/);
   assert.match(supplierInvoices, /cumulativeInvoicedQuantity/);
-  assert.match(supplierInvoices, /PENDING_RECEIPT/);
-  assert.match(supplierInvoices, /DISCREPANCY/);
-  assert.match(supplierInvoices, /MATCHED/);
+  assert.match(supplierInvoices, /line\.matchStatus/);
+  assert.match(supplierInvoices, /replaceAll\('_', ' '\)/);
   assert.match(supplierInvoices, /no exchange rate is inferred/);
   assert.doesNotMatch(supplierInvoices, /\/staff\/inventory\//);
   assert.match(styles, /\.purchasing-invoice-panel/);
