@@ -463,3 +463,15 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [ ] Show spend and balances grouped by currency, without FX conversion.
 - [ ] Pass frontend CI and merge after backend supplier history API passes and merges.
 - [ ] Locally verify history filters and supplier performance views.
+
+
+## Financial module 1 — Discounts and refunds
+- [ ] Add Manager-only percentage/fixed discount actions with required reason and audit trail.
+- [ ] Support 100% comped orders without showing a payment as collected.
+- [ ] Add partial/full refund forms with stable retry keys and required reason; prevent over-refunds.
+- [ ] Show discount, comped and refund states on staff orders and customer tracking.
+- [ ] Show period refunds, net sales after discounts/refunds and refund transactions in Finance overview.
+- [ ] Reconcile cash/card closeouts net of refunds and exclude comped orders from unpaid balance.
+- [ ] Keep tax/tips and physical stock returns outside this module; no automatic inventory restoration.
+- [ ] Pass frontend CI and merge after backend order/finance API PR passes and merges.
+- [ ] Locally verify discount, comped, partial/full refund, retry and closeout workflows.
