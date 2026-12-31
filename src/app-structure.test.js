@@ -813,7 +813,7 @@ test('accounting workspace records one evidence-backed opening balance batch per
   assert.match(accountingLedger, /offsetAccountId: openingDifference === 0 \? null : openingForm\.offsetAccountId/);
   assert.match(accountingLedger, /openingCurrencyExists/);
   assert.match(accountingLedger, /active Equity account/);
-  assert.match(accountingLedger, /one opening batch per currency/);
+  assert.match(accountingLedger, /Each currency can have one opening batch/);
   assert.match(accountingLedger, /Recorded opening batches/);
   assert.match(styles, /\.accounting-configuration-grid/);
   assert.match(styles, /\.accounting-opening-history/);
