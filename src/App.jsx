@@ -928,6 +928,7 @@ function FinanceWorkspace({
   const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
   const daily = Array.isArray(overview?.daily) ? overview.daily : [];
   const orderRows = Array.isArray(overview?.orders) ? overview.orders : [];
+  const refundRows = Array.isArray(overview?.refunds) ? overview.refunds : [];
   const cogsTotalsByCurrency = Array.isArray(overview?.cogsTotalsByCurrency) ? overview.cogsTotalsByCurrency : [];
   const dailyCogs = Array.isArray(overview?.dailyCogs) ? overview.dailyCogs : [];
   const [openingCash, setOpeningCash] = useState('0.00');
@@ -1008,8 +1009,11 @@ function FinanceWorkspace({
   const collected = Number(overview?.cashCollected || 0) + Number(overview?.cardCollected || 0) + Number(overview?.otherCollected || 0);
   const previousGross = Number(comparison?.grossSales || 0);
   const previousOrders = Number(comparison?.completedOrderCount || 0);
-  const averageOrder = overview?.completedOrderCount ? gross / overview.completedOrderCount : null;
-  const previousAverage = previousOrders ? previousGross / previousOrders : null;
+  const netAfterDiscounts = Number(overview?.netSalesAfterDiscounts || 0);
+  const refundTotal = Number(overview?.refundTotal || 0);
+  const netAfterRefunds = Number(overview?.netSalesAfterRefunds || 0);
+  const averageOrder = overview?.completedOrderCount ? netAfterDiscounts / overview.completedOrderCount : null;
+  const previousAverage = previousOrders ? Number(comparison?.netSalesAfterDiscounts || 0) / previousOrders : null;
 
   function delta(current, previous, formatter = money) {
     if (previous === 0) return current === 0 ? 'No change vs previous period' : 'New activity vs previous period';
@@ -1019,12 +1023,16 @@ function FinanceWorkspace({
   }
 
   const kpis = [
-    { label: 'Gross completed sales', value: overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Includes paid and unpaid completed orders.' },
+    { label: 'Gross sales before discounts', value: overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Subtotal of completed orders before manager discounts.' },
+    { label: 'Discounts', value: overview?.discountTotal, comparison: delta(Number(overview?.discountTotal || 0), Number(comparison?.discountTotal || 0)), hint: 'Recorded order-level percentage and fixed discounts.' },
+    { label: 'Sales after discounts', value: overview?.netSalesAfterDiscounts, comparison: delta(netAfterDiscounts, Number(comparison?.netSalesAfterDiscounts || 0)), hint: 'Completed order totals before refunds, tax and tips.' },
+    { label: 'Refunds recorded', value: overview?.refundTotal, comparison: delta(refundTotal, Number(comparison?.refundTotal || 0)), hint: 'Refunds recorded during this reporting period.' },
+    { label: 'Net sales after refunds', value: overview?.netSalesAfterRefunds, comparison: delta(netAfterRefunds, Number(comparison?.netSalesAfterRefunds || 0)), hint: 'Sales after discounts and refunds; before tax and tips.' },
     { label: 'Completed orders', value: overview?.completedOrderCount, comparison: delta(Number(overview?.completedOrderCount || 0), previousOrders, value => String(Math.round(value))), hint: 'Cancelled and unfinished orders excluded.' },
-    { label: 'Collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Cash + external card terminal + other.' },
-    { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders.' },
-    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Gross completed sales ÷ completed orders.' },
-    { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender only.' },
+    { label: 'Net collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Recorded tenders less refunds by refund method.' },
+    { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders; comped orders excluded.' },
+    { label: 'Average order value after discounts', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Sales after discounts ÷ completed orders; before refunds, tax and tips.' },
+    { label: 'Comped orders', value: overview?.compedOrderCount, comparison: delta(Number(overview?.compedOrderCount || 0), Number(comparison?.compedOrderCount || 0), value => String(Math.round(value))), hint: 'Orders fully covered by a manager-approved 100% discount.' },
   ];
 
   const tenderData = [
@@ -1046,7 +1054,10 @@ function FinanceWorkspace({
     : new Date(right.completedAt) - new Date(left.completedAt));
   const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const visibleRows = filteredRows.slice(page * pageSize, (page + 1) * pageSize);
+  const filteredGross = filteredRows.reduce((sum, row) => sum + Number(row.subtotal || row.total || 0), 0);
+  const filteredDiscounts = filteredRows.reduce((sum, row) => sum + Number(row.discountAmount || 0), 0);
   const filteredTotal = filteredRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
+  const filteredRefunded = filteredRows.reduce((sum, row) => sum + Number(row.refundedAmount || 0), 0);
   const filteredCollected = filteredRows.reduce((sum, row) => sum + Number(row.collectedAmount || 0), 0);
   const filteredUnpaid = filteredRows.reduce((sum, row) => sum + Number(row.unpaidBalance || 0), 0);
 
@@ -1066,8 +1077,8 @@ function FinanceWorkspace({
       ['Generated at (UTC)', generatedAt],
       ['Applied filters', 'search=' + detailQuery, 'paymentStatus=' + detailStatus, 'tender=' + selectedTender, 'businessDate=' + (selectedDay || 'all')],
       [],
-      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
-      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
+      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Subtotal before discounts', 'Discount amount', 'Total after discount', 'Refunded lifetime', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
+      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.subtotal, row.discountAmount, row.total, row.refundedAmount, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
     ];
     const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1088,7 +1099,7 @@ function FinanceWorkspace({
 
   return <div className="finance-workspace">
     <section className="data-panel finance-filter-panel finance-bi-filters">
-      <div><p className="eyebrow">MANAGER REPORTING</p><h2>Finance overview</h2><p>Reporting is based on completed order records and recorded tenders. Comparison uses the immediately preceding period of equal length.</p></div>
+      <div><p className="eyebrow">MANAGER REPORTING</p><h2>Finance overview</h2><p>Reporting separates gross sales, discounts, recorded refunds and net tenders. Sales are before tax and tips; comparison uses the immediately preceding period of equal length.</p></div>
       <div className="finance-range-presets" aria-label="Quick reporting periods">
         {[['7','7 days'],['30','30 days'],['90','90 days']].map(([value,label]) => <button key={value} type="button" className={preset === value ? 'active' : ''} aria-pressed={preset === value} onClick={() => choosePreset(Number(value))}>{label}</button>)}
       </div>
@@ -1098,14 +1109,14 @@ function FinanceWorkspace({
       <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh report</button>
     </section>
 
-    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Auto-refreshes every 30 seconds</span></p>}
+    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {refundRows.length} refunds · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Auto-refreshes every 30 seconds</span></p>}
     {overview && <section className="finance-bi-kpis" aria-label="Finance key performance indicators">
-      {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : item.label === 'Completed orders' ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
+      {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : ['Completed orders', 'Comped orders'].includes(item.label) ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
     </section>}
 
     <div className="finance-bi-chart-grid">
       <section className="data-panel finance-bi-panel">
-        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Gross completed sales by café business date.</p></div><span>{daily.length} days</span></div>
+        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Completed order subtotals before discounts by café business date.</p></div><span>{daily.length} days</span></div>
         {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily gross completed sales chart. Select a day to filter order details.">
           {daily.map((item, index) => {
             const amount = Number(item.grossSales || 0);
@@ -1115,17 +1126,17 @@ function FinanceWorkspace({
             </button>;
           })}
         </div> : <p className="panel-empty">No daily data is available for this period.</p>}
-        <p className="finance-footnote">Bars use the same gross-sales definition as the KPI cards. Select a bar to inspect its source orders.</p>
+        <p className="finance-footnote">Bars show order subtotals before discounts. Refunds are reported separately on the date they were recorded. Select a bar to inspect source orders.</p>
       </section>
 
       <section className="data-panel finance-bi-panel">
-        <div className="panel-heading"><div><h2>Tender mix</h2><p className="table-panel-subtitle">Money recorded as collected at order completion.</p></div><span>{money(tenderTotal)}</span></div>
+        <div className="panel-heading"><div><h2>Tender mix</h2><p className="table-panel-subtitle">Recorded tender amounts less refunds made by the same refund method.</p></div><span>{money(tenderTotal)}</span></div>
         <div className="finance-tender-chart">
           {tenderData.map(item => <button key={item.key} type="button" className={'finance-tender-row' + (selectedTender === item.key ? ' selected' : '')} aria-pressed={selectedTender === item.key} onClick={() => setSelectedTender(selectedTender === item.key ? 'ALL' : item.key)}>
             <span className="finance-tender-name">{item.label}</span><span className="finance-tender-track"><span style={{ width: (tenderTotal ? item.value / tenderTotal * 100 : 0) + '%' }} /></span><strong>{money(item.value)}</strong><small>{tenderTotal ? (item.value / tenderTotal * 100).toFixed(1) : '0.0'}%</small>
           </button>)}
         </div>
-        <p className="finance-footnote">Card means payment recorded as taken on an external terminal. This app does not process card payments.</p>
+        <p className="finance-footnote">Card means payment/refund recorded on an external terminal. This app does not process card payments.</p>
       </section>
     </div>
 
@@ -1186,20 +1197,20 @@ function FinanceWorkspace({
       <div className="panel-heading"><div><h2>Completed order detail</h2><p className="table-panel-subtitle">Source rows behind the selected reporting period and charts.</p></div><button className="action-button" type="button" onClick={exportCsv} disabled={!filteredRows.length}>Export filtered CSV</button></div>
       <div className="finance-detail-filters">
         <label>Search reference or order type<input value={detailQuery} onChange={event => setDetailQuery(event.target.value)} placeholder="Search orders…" /></label>
-        <label>Payment state<select value={detailStatus} onChange={event => setDetailStatus(event.target.value)}><option value="ALL">All states</option><option value="PAID">Paid</option><option value="UNPAID">Unpaid</option></select></label>
+        <label>Payment state<select value={detailStatus} onChange={event => setDetailStatus(event.target.value)}><option value="ALL">All states</option><option value="PAID">Paid</option><option value="PARTIALLY_REFUNDED">Partially refunded</option><option value="REFUNDED">Refunded</option><option value="COMPED">Comped</option><option value="UNPAID">Unpaid</option></select></label>
         <label>Sort by<select value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="newest">Newest first</option><option value="highest">Highest total</option></select></label>
         {(selectedDay || selectedTender !== 'ALL' || detailStatus !== 'ALL' || detailQuery) && <button className="quiet-button" type="button" onClick={() => { setSelectedDay(''); setSelectedTender('ALL'); setDetailStatus('ALL'); setDetailQuery(''); }}>Clear filters</button>}
       </div>
-      <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Gross {money(filteredTotal)}</span><span>Collected {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span></div>
+      <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Subtotal {money(filteredGross)}</span><span>Discounts {money(filteredDiscounts)}</span><span>After discounts {money(filteredTotal)}</span><span>Collected net {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span><span>Lifetime refunds {money(filteredRefunded)}</span></div>
       {filteredRows.length ? <div className="finance-table-wrap"><table className="finance-table finance-order-table">
         <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
-        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
+        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Subtotal</th><th>Discount</th><th>Total after discount</th><th>Refunded (lifetime)</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.publicId}>
-          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{['POSTED', 'PARTIALLY_COSTED'].includes(row.inventoryCostingStatus) && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
+          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.subtotal)}</td><td>{money(row.discountAmount)}</td><td>{money(row.total)}</td><td>{money(row.refundedAmount)}</td><td>{['POSTED', 'PARTIALLY_COSTED'].includes(row.inventoryCostingStatus) && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No completed orders match these filters.</p>}
       <div className="finance-pagination"><span>Page {Math.min(page + 1, pageCount)} of {pageCount}</span><div><button className="quiet-button" type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))}>Previous</button><button className="quiet-button" type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))}>Next</button></div></div>
-      <p className="finance-footnote">CSV export includes all matching rows (not only the visible page), report dates, comparison period, time zone, generation time and active filters. The API rejects ranges above 5,000 orders rather than returning partial financial totals.</p>
+      <p className="finance-footnote">CSV export includes all matching order rows (not only the visible page), subtotal, discounts, after-discount total, lifetime refunds, report dates, comparison period, time zone, generation time and active filters. The API rejects ranges above 5,000 orders rather than returning partial financial totals.</p>
     </section>
 
     {summary?.activityAfterCloseout && <p className="finance-warning" role="alert"><strong>Late activity detected.</strong> New completed-order activity exists for this business date after the closeout was locked. The saved figures remain unchanged. Review the orders before relying on this closeout; a controlled correction workflow is not yet available.</p>}
