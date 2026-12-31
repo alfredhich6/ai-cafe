@@ -297,8 +297,8 @@ export default function InventoryValuation({ settings, balances, onRefresh, load
           <strong>{status === 'VALUED' ? money(row.inventoryValue, row.currency) : '—'}</strong>
           <span>{status === 'VALUED' ? money(row.averageUnitCost, row.currency) + ' / ' + row.baseUnit : '—'}</span>
           <span className={'inventory-valuation-status status-' + status.toLowerCase().replaceAll('_', '-')}>{status === 'OUT_OF_SYNC' ? 'Out of sync' : status === 'UNVALUED' ? 'Unvalued' : 'Valued'}</span>
-          <button type="button" className="quiet-button" onClick={() => setSelectedKey(key)} aria-pressed={selectedKey === key} aria-controls="inventory-valuation-detail">{selectedKey === key ? 'Viewing' : 'View'}</button>
-          {selected && <div className="inventory-valuation-detail" id="inventory-valuation-detail">
+          <button type="button" className="quiet-button" onClick={() => setSelectedKey(current => current === key ? '' : key)} aria-expanded={selectedKey === key} aria-controls="inventory-valuation-detail">{selectedKey === key ? 'Viewing' : 'View'}</button>
+          {selectedKey === key && selected && <div className="inventory-valuation-detail" id="inventory-valuation-detail">
       <div className="panel-heading"><div><h3>{selected.ingredientName} · {selected.locationName}</h3><p className="table-panel-subtitle">Current stock: {qty(selected.onHand, selected.baseUnit)} · {selected.valuationStatus}</p></div><span>{selected.currency || settings?.baseCurrency}</span></div>
       {selected.valuationStatus === 'UNVALUED' ? <form className="inventory-opening-form" onSubmit={recordOpening}>
         <div><h4>Record opening stock value</h4><p className="table-panel-subtitle">Enter a documented total value for this exact on-hand quantity. The backend checks that the quantity still matches the live stock ledger.</p></div>
