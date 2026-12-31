@@ -1076,7 +1076,7 @@ function FinanceWorkspace({
   const kpis = [
     { label: 'Gross subtotal', value: overview?.grossSubtotal, comparison: 'Before discounts', hint: 'Original menu value before discounts; tax treatment follows each order snapshot.' },
     { label: 'Discounts', value: overview?.discountTotal, comparison: 'Recorded Manager discounts', hint: 'Order-level and item-level discounts.' },
-    { label: 'Net sales after discounts', value: overview?.netSales, comparison: overview?.taxAssessmentStatus === 'ASSESSED' ? delta(gross, previousGross) : `Not assessed for ${overview?.taxNotAssessedOrderCount || 0} order(s)`, hint: 'Sales excluding tax, after discounts; unavailable if any order has no tax assessment. Tips are separate.' },
+    { label: 'Net sales after discounts', value: overview?.netSales, comparison: overview?.taxAssessmentStatus === 'ASSESSED' ? delta(gross, previousGross) : overview?.taxAssessmentStatus === 'NO_ACTIVITY' ? 'No completed orders' : `Not assessed for ${overview?.taxNotAssessedOrderCount || 0} order(s)`, hint: 'Sales excluding tax, after discounts; unavailable if any order has no tax assessment. Tips are separate.' },
     { label: 'Tax collected', value: overview?.taxCollected, comparison: `${overview?.taxAssessedOrderCount || 0} assessed orders`, hint: 'Tax calculated only for orders with a saved tax configuration.' },
     { label: 'Tips collected', value: overview?.tipsCollected, comparison: 'Separate from sales', hint: 'Tips recorded with paid order completion; not counted as sales revenue.' },
     { label: 'Tax refunded', value: overview?.taxRefundTotal, comparison: 'Allocated from refunds', hint: 'Tax portion of recorded refunds, allocated proportionally.' },
