@@ -2203,9 +2203,11 @@ function StaffWorkspace({ section, navigate, onPublic }) {
             <p className="eyebrow">ORDER HANDOVER</p>
             <h2 id="order-completion-title">Complete order #{String(completionOrder.id).slice(0, 8)}</h2>
             <p className="order-completion-total">Order total <strong>{money(completionOrder.total)}</strong></p>
-            {completionOrder.paymentStatus === 'PAID'
-              ? <div className="order-payment-paid"><strong>Payment already recorded</strong><span>{completionOrder.paymentMethod || 'Tender recorded'} · {money(completionOrder.paidAmount ?? completionOrder.total)}</span></div>
-              : <fieldset className="order-completion-fieldset">
+            {Number(completionOrder.total) === 0
+              ? <div className="order-payment-paid"><strong>Fully discounted order</strong><span>This is a manager-approved comped order. No payment is due.</span></div>
+              : completionOrder.paymentStatus === 'PAID'
+                ? <div className="order-payment-paid"><strong>Payment already recorded</strong><span>{completionOrder.paymentMethod || 'Tender recorded'} · {money(completionOrder.paidAmount ?? completionOrder.total)}</span></div>
+                : <fieldset className="order-completion-fieldset">
                 <legend>Has the café received the payment?</legend>
                 <label><input type="radio" name="completion-payment" checked={completionPaid} onChange={() => { setCompletionPaid(true); setCompletionError(''); }} /> Yes, payment received</label>
                 <label><input type="radio" name="completion-payment" checked={!completionPaid} onChange={() => { setCompletionPaid(false); setCompletionError(''); }} /> No, complete as unpaid</label>
