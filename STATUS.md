@@ -560,5 +560,5 @@ This update supersedes earlier entries in this document that describe discount/r
 - Frontend branch adds the Manager-only ledger panel inside the existing Finance workspace, with chart-of-accounts management, manual balanced journals, posting, journal history and linked reversals.
 - The UI uses the documented Manager-only accounting endpoints and keeps local test status outstanding.
 - Frontend PR #118 merged to main as `8a2b377e58f59ea69cc571f4636e82a588f66a8c`; exact-head CI passed on `fb5408e4fc2d2e9c390914e1308ab26ae69a5a1e` (run 53005885318).
-- Post-merge frontend workflow and GitHub Pages build/deployment are still pending. No browser/SQLite local testing is claimed.
+- Post-merge frontend workflow and GitHub Pages build/deployment passed on main commit `f1e158ecab1a8149c75e0a0953c7ca98944ed873` (run 53006002871). No browser/SQLite local testing is claimed.
 
