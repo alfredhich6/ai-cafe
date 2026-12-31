@@ -455,4 +455,4 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Added Manager-only discount and refund controls inside existing Orders cards; no sidebar item was added.
 - Supports order-level and item-level fixed/percentage discounts, reason capture, discounted totals, and an audit history showing the actor and timestamp.
 - Supports partial and full refunds for completed paid orders, showing the collected amount, prior refunds and remaining refundable balance.
-- Finance dashboard summaries still need to distinguish pre-discount subtotal, discounts, net sales and refunds. Backend CI/merge and local browser verification remain pending.
+- Finance dashboard now separates gross subtotal, discounts, net sales after discounts and refund activity, including refund audit rows. Backend CI/merge and local browser verification remain pending; discount reversal/amendment workflow is still outstanding.
