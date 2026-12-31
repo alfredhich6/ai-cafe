@@ -735,3 +735,13 @@ test('does not present gross order totals as tax-excluded net sales when tax is 
   assert.match(app, /Unassessed days show gross order totals/);
   assert.match(app, /unavailable if any order has no tax assessment/i);
 });
+
+
+test('loads and displays currency-safe ingredient contribution reporting', () => {
+  assert.match(app, /\/staff\/finance\/profitability/);
+  assert.match(app, /Ingredient contribution/);
+  assert.match(app, /fullyCostedOrderCoveragePercent/);
+  assert.match(app, /COGS_CURRENCY_MISMATCH/);
+  assert.match(app, /Contribution is not net profit/);
+  assert.match(app, /COGS is never converted using an inferred exchange rate/);
+});

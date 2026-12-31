@@ -1162,6 +1162,33 @@ function FinanceWorkspace({
 
     <TaxSettingsPanel settings={data?.taxSettings} onSaved={onRefresh} loading={loading} />
 
+    <section className="data-panel finance-profitability-panel">
+      <div className="panel-heading"><div><p className="eyebrow">PROFITABILITY</p><h2>Ingredient contribution</h2><p className="table-panel-subtitle">Net sales after discounts and refunds, less fully posted ingredient COGS.</p></div><span>{data?.profitability?.currencies?.length || 0} currencies</span></div>
+      <p className="finance-footnote">{data?.profitability?.contributionDefinition || 'Contribution is not net profit. Operating expenses, labour, rent and other overheads are not deducted.'}</p>
+      {Array.isArray(data?.profitability?.currencies) && data.profitability.currencies.length > 0
+        ? <div className="finance-table-wrap"><table className="finance-table">
+          <thead><tr><th>Currency</th><th>Orders</th><th>Gross subtotal</th><th>Discounts</th><th>Sales refunds</th><th>Net sales after refunds</th><th>Recorded ingredient COGS</th><th>Fully costed coverage</th><th>Ingredient contribution</th></tr></thead>
+          <tbody>{data.profitability.currencies.map(row => {
+            const cogs = Array.isArray(row.recordedCogsByCurrency) ? row.recordedCogsByCurrency : [];
+            const cogsText = cogs.length ? cogs.map(item => money(item.amount) + ' ' + item.currency).join(' · ') : 'Not recorded';
+            const statusText = row.status === 'READY' ? 'Calculated' : row.status === 'TAX_NOT_ASSESSED' ? 'Tax not assessed' : row.status === 'COGS_INCOMPLETE' ? 'COGS incomplete' : row.status === 'COGS_CURRENCY_MISMATCH' ? 'Currency mismatch' : row.status === 'CURRENCY_HISTORY_INCOMPLETE' ? 'Currency history incomplete' : 'Refunds only';
+            return <tr key={row.currency || 'UNKNOWN'}>
+              <td><strong>{row.currency || 'Unknown'}</strong></td>
+              <td>{row.completedOrderCount}</td>
+              <td>{money(row.grossSubtotal)}</td>
+              <td>{money(row.discountTotal)}</td>
+              <td>{row.refundedSales == null ? 'Not assessed' : money(row.refundedSales)}</td>
+              <td>{row.netSalesAfterRefunds == null ? 'Not assessed' : money(row.netSalesAfterRefunds)}</td>
+              <td>{cogsText}</td>
+              <td>{row.fullyCostedOrderCoveragePercent}% ({row.fullyCostedOrderCount}/{row.completedOrderCount}) · {row.partiallyCostedOrderCount} partial · {row.pendingCostingOrderCount} pending · {row.notAssessedCostingOrderCount} not assessed</td>
+              <td><strong>{row.ingredientContribution == null ? statusText : money(row.ingredientContribution) + ' ' + row.currency}</strong></td>
+            </tr>;
+          })}</tbody>
+        </table></div>
+        : <p className="panel-empty">No completed sales or recorded refunds in this period.</p>}
+      <p className="finance-footnote">{data?.profitability?.reportingNotes || 'COGS is never converted using an inferred exchange rate. Incomplete or mismatched records remain separate.'}</p>
+    </section>
+
     {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Tax assessment: {overview.taxAssessmentStatus} · {overview.taxAssessedOrderCount} assessed / {overview.taxNotAssessedOrderCount} not assessed</span><span>Auto-refreshes every 30 seconds</span></p>}
     {overview && <section className="finance-bi-kpis" aria-label="Finance key performance indicators">
       {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : item.label === 'Completed orders' ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
@@ -1856,8 +1883,9 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         apiRequest('/staff/finance/suppliers', options),
         apiRequest('/staff/finance/expenses', options),
         apiRequest('/staff/finance/tax-settings', options),
-      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, taxSettings]) => ({
-        overview, comparison, salesAnalysis, summary,
+        apiRequest('/staff/finance/profitability?' + currentQuery.toString(), options),
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, taxSettings, profitability]) => ({
+        overview, comparison, salesAnalysis, summary, profitability,
         closeouts: Array.isArray(closeouts) ? closeouts : [],
         suppliers: Array.isArray(suppliers) ? suppliers : [],
         expenses: Array.isArray(expenses) ? expenses : [],
