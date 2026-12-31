@@ -3,6 +3,7 @@ import InventoryValuation from './InventoryValuation.jsx';
 import InventoryRecipeCostEstimates from './InventoryRecipeCostEstimates.jsx';
 import PurchasingManagement from './PurchasingManagement.jsx';
 import TaxSettingsPanel from './TaxSettingsPanel.jsx';
+import AccountingLedger from './AccountingLedger.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 import { isPositiveDecimalQuantity, recipeEntryUnit, recipeQuantityToStockUnit } from './inventory-units.js';
@@ -967,7 +968,7 @@ function CafeSettings({ profile, onSave, loading = false, refreshError = null })
 function FinanceWorkspace({
   data, businessDate, timeZone, fromDate, toDate, preset,
   onDateChange, onFromDateChange, onToDateChange, onPresetChange,
-  onTimeZoneChange, onRefresh, loading = false,
+  onTimeZoneChange, onRefresh, loading = false, canManageAccounting = false,
 }) {
   const overview = data?.overview;
   const comparison = data?.comparison;
@@ -1161,6 +1162,7 @@ function FinanceWorkspace({
     </section>
 
     <TaxSettingsPanel settings={data?.taxSettings} onSaved={onRefresh} loading={loading} />
+    <AccountingLedger enabled={canManageAccounting} onRefresh={onRefresh} />
 
     <section className="data-panel finance-profitability-panel">
       <div className="panel-heading"><div><p className="eyebrow">PROFITABILITY</p><h2>Ingredient contribution</h2><p className="table-panel-subtitle">Net sales after discounts and refunds, less fully posted ingredient COGS.</p></div><span>{data?.profitability?.currencies?.length || 0} currencies</span></div>
@@ -2271,7 +2273,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'purchasing' ? <PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
-          : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
+          : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} canManageAccounting={staffIdentity?.role === 'MANAGER'} />
           : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} onDiscount={applyOrderDiscount} onRefund={recordOrderRefund} onReverseDiscount={reverseOrderDiscount} canManageDiscounts={staffIdentity?.role === 'MANAGER'} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />

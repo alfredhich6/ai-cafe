@@ -552,3 +552,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - Backend PR #89 merged to main as `a74ae3881a86f6f68d8d09c3d908bb687164416b`; exact-head CI run #52985263139 passed and post-merge backend CI run #52987017332 passed.
 - Frontend PR #115 merged to main as `b41d13bf5aed74516f5a0d48dd6f18d248dd3edd`; exact-head CI run #52984897661 passed and post-merge GitHub Pages build/deployment run #52987116856 passed.
 - Automated backend and frontend checks passed after merge. Local Windows SQLite/browser verification remains deferred by request.
+
+
+## Accounting ledger workspace — frontend implementation in progress (2026-12-31)
+
+- Backend Stage A ledger foundation is merged (backend PR #91, merge commit `670f05b11a5efe6de135c0a93eccfd204b9c5020`).
+- Frontend branch adds the Manager-only ledger panel inside the existing Finance workspace, with chart-of-accounts management, manual balanced journals, posting, journal history and linked reversals.
+- The UI uses the documented Manager-only accounting endpoints and keeps local test status outstanding.
+- Frontend PR and exact-head CI verification are pending; no browser/SQLite local testing is claimed.
+
