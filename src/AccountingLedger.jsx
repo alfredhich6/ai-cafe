@@ -1,0 +1,288 @@
+import { useEffect, useMemo, useState } from 'react';
+import { apiRequest } from './lib/api.js';
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+function daysAgo(value, days) {
+  const date = new Date(value + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+function requestId() {
+  return window.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
+}
+function amountCents(value) {
+  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(String(value ?? '').trim())) return null;
+  const [whole, fraction = ''] = String(value).trim().split('.');
+  return Number(whole) * 100 + Number((fraction + '00').slice(0, 2));
+}
+function errorText(error) {
+  return error?.body?.detail || error?.message || 'The accounting service could not complete this request.';
+}
+async function sendJson(path, payload) {
+  const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+  return apiRequest(path, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+    body: JSON.stringify(payload),
+  });
+}
+
+const accountTypes = [
+  ['ASSET', 'Asset'], ['LIABILITY', 'Liability'], ['EQUITY', 'Equity'],
+  ['REVENUE', 'Revenue'], ['EXPENSE', 'Expense'],
+];
+
+export default function AccountingLedger({ enabled = false, onRefresh }) {
+  const [accounts, setAccounts] = useState([]);
+  const [journals, setJournals] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [reload, setReload] = useState(0);
+  const [accountForm, setAccountForm] = useState({ code: '', name: '', type: 'ASSET', currency: '' });
+  const [journalForm, setJournalForm] = useState({
+    effectiveDate: today(), currency: 'EUR', description: '',
+    lines: [{ accountId: '', description: '', debit: '', credit: '' }, { accountId: '', description: '', debit: '', credit: '' }],
+  });
+  const [journalRequestId, setJournalRequestId] = useState(requestId);
+  const [reverseTarget, setReverseTarget] = useState(null);
+  const [reverseReason, setReverseReason] = useState('');
+  const [reverseRequestId, setReverseRequestId] = useState(requestId);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    const end = today();
+    Promise.all([
+      apiRequest('/staff/finance/accounting/accounts', { credentials: 'include', signal: controller.signal }),
+      apiRequest('/staff/finance/accounting/journals?' + new URLSearchParams({ fromDate: daysAgo(end, 90), toDate: end }), { credentials: 'include', signal: controller.signal }),
+    ]).then(([accountRows, journalRows]) => {
+      if (controller.signal.aborted) return;
+      setAccounts(Array.isArray(accountRows) ? accountRows : []);
+      setJournals(Array.isArray(journalRows) ? journalRows : []);
+    }).catch(requestError => {
+      if (!controller.signal.aborted) setError(errorText(requestError));
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [enabled, reload]);
+
+  const activeAccounts = useMemo(() => accounts.filter(account => account.active), [accounts]);
+  const totals = useMemo(() => journalForm.lines.reduce((result, line) => {
+    result.debit += amountCents(line.debit) ?? 0;
+    result.credit += amountCents(line.credit) ?? 0;
+    return result;
+  }, { debit: 0, credit: 0 }), [journalForm.lines]);
+  const linesValid = journalForm.lines.length >= 2 && journalForm.lines.every(line => {
+    const debit = amountCents(line.debit);
+    const credit = amountCents(line.credit);
+    return line.accountId && debit !== null && credit !== null && ((debit > 0 && credit === 0) || (credit > 0 && debit === 0));
+  });
+  const journalValid = journalForm.effectiveDate && /^[A-Z]{3}$/.test(journalForm.currency.trim().toUpperCase())
+    && journalForm.description.trim() && linesValid && totals.debit > 0 && totals.debit === totals.credit;
+
+  function changeJournal(patch) {
+    setJournalForm(current => ({ ...current, ...patch }));
+    setJournalRequestId(requestId());
+  }
+  function changeLine(index, patch) {
+    setJournalForm(current => ({ ...current, lines: current.lines.map((line, i) => i === index ? { ...line, ...patch } : line) }));
+    setJournalRequestId(requestId());
+  }
+  async function createAccount(event) {
+    event.preventDefault();
+    setBusy('account');
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/accounts', {
+        code: accountForm.code.trim(), name: accountForm.name.trim(), type: accountForm.type,
+        currency: accountForm.currency.trim() ? accountForm.currency.trim().toUpperCase() : null,
+      });
+      setAccountForm({ code: '', name: '', type: 'ASSET', currency: '' });
+      setNotice('Account created.');
+      setReload(value => value + 1);
+      onRefresh?.();
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+  async function deactivateAccount(account) {
+    if (!window.confirm('Deactivate ' + account.accountCode + ' — ' + account.name + '? It will remain in historical journals.')) return;
+    setBusy('account-' + account.id);
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/accounts/' + encodeURIComponent(account.id) + '/deactivate', {});
+      setNotice('Account deactivated. Historical journal references are preserved.');
+      setReload(value => value + 1);
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+  async function createDraft(event) {
+    event.preventDefault();
+    if (!journalValid || busy) return;
+    setBusy('journal');
+    setError('');
+    setNotice('');
+    const payload = {
+      effectiveDate: journalForm.effectiveDate,
+      currency: journalForm.currency.trim().toUpperCase(),
+      description: journalForm.description.trim(),
+      sourceType: 'MANUAL',
+      sourceReference: null,
+      requestId: journalRequestId,
+      lines: journalForm.lines.map(line => ({
+        accountId: line.accountId,
+        description: line.description.trim() || null,
+        debit: Number(line.debit || 0),
+        credit: Number(line.credit || 0),
+      })),
+    };
+    try {
+      await sendJson('/staff/finance/accounting/journals', payload);
+      setJournalForm({ effectiveDate: today(), currency: 'EUR', description: '', lines: [
+        { accountId: '', description: '', debit: '', credit: '' },
+        { accountId: '', description: '', debit: '', credit: '' },
+      ] });
+      setJournalRequestId(requestId());
+      setNotice('Journal draft created. Review it in the journal history before posting.');
+      setReload(value => value + 1);
+      onRefresh?.();
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+  async function postJournal(journal) {
+    if (!window.confirm('Post this balanced journal? Posted entries cannot be edited; corrections require a reversal.')) return;
+    setBusy('post-' + journal.id);
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/journals/' + encodeURIComponent(journal.id) + '/post', {});
+      setNotice('Journal posted and locked.');
+      setReload(value => value + 1);
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+  async function reverseJournal(event) {
+    event.preventDefault();
+    if (!reverseTarget || !reverseReason.trim()) return;
+    setBusy('reverse');
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/journals/' + encodeURIComponent(reverseTarget.id) + '/reverse', {
+        requestId: reverseRequestId, effectiveDate: today(), reason: reverseReason.trim(),
+      });
+      setNotice('A linked reversal journal was posted. The original entry remains unchanged.');
+      setReverseTarget(null);
+      setReverseReason('');
+      setReverseRequestId(requestId());
+      setReload(value => value + 1);
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  if (!enabled) return null;
+  return <section className="data-panel accounting-ledger-panel">
+    <div className="panel-heading">
+      <div><p className="eyebrow">GENERAL LEDGER</p><h2>Accounting ledger</h2><p className="table-panel-subtitle">Maintain the chart of accounts and controlled manual journals. This is not yet a complete Profit & Loss or Balance Sheet.</p></div>
+      <span>{accounts.length} accounts · {journals.length} journals</span>
+    </div>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {notice && <p className="notice-message" role="status">{notice}</p>}
+    {loading && <p className="panel-empty" role="status">Loading accounting records…</p>}
+
+    <div className="accounting-ledger-grid">
+      <section className="accounting-subpanel">
+        <div className="panel-heading"><div><h3>Chart of accounts</h3><p className="table-panel-subtitle">Account type determines the normal debit or credit balance.</p></div></div>
+        {accounts.length ? <div className="finance-table-wrap"><table className="finance-table">
+          <thead><tr><th>Code</th><th>Account</th><th>Type</th><th>Normal</th><th>Currency</th><th>Status</th><th /></tr></thead>
+          <tbody>{accounts.map(account => <tr key={account.id}>
+            <td><strong>{account.accountCode}</strong></td><td>{account.name}{account.systemAccount && <small className="accounting-system-label">System</small>}</td>
+            <td>{account.accountType}</td><td>{account.normalBalance}</td><td>{account.currency || 'Any'}</td>
+            <td>{account.active ? 'Active' : 'Inactive'}</td>
+            <td>{account.active && !account.systemAccount && <button className="text-button" type="button" disabled={busy === 'account-' + account.id} onClick={() => deactivateAccount(account)}>{busy === 'account-' + account.id ? 'Saving…' : 'Deactivate'}</button>}</td>
+          </tr>)}</tbody>
+        </table></div> : !loading && <p className="panel-empty">No accounts have been created yet. Add the café’s accounts below before recording journals.</p>}
+        <form className="accounting-form" onSubmit={createAccount}>
+          <h4>Add account</h4>
+          <div className="accounting-form-grid">
+            <label>Account code<input required minLength={2} maxLength={32} pattern="[A-Za-z0-9._-]+" value={accountForm.code} onChange={event => setAccountForm(current => ({ ...current, code: event.target.value }))} placeholder="1000" /></label>
+            <label>Account name<input required maxLength={120} value={accountForm.name} onChange={event => setAccountForm(current => ({ ...current, name: event.target.value }))} placeholder="Cash on hand" /></label>
+            <label>Type<select value={accountForm.type} onChange={event => setAccountForm(current => ({ ...current, type: event.target.value }))}>{accountTypes.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+            <label>Currency restriction<input maxLength={3} minLength={3} pattern="[A-Za-z]{3}" value={accountForm.currency} onChange={event => setAccountForm(current => ({ ...current, currency: event.target.value.toUpperCase() }))} placeholder="Any currency" /></label>
+          </div>
+          <p className="finance-footnote">Normal balance: {['ASSET', 'EXPENSE'].includes(accountForm.type) ? 'Debit' : 'Credit'}. Leave currency blank to allow any single journal currency.</p>
+          <button className="quiet-button" type="submit" disabled={busy === 'account' || !accountForm.code.trim() || !accountForm.name.trim()}>{busy === 'account' ? 'Creating…' : 'Create account'}</button>
+        </form>
+      </section>
+
+      <section className="accounting-subpanel">
+        <div className="panel-heading"><div><h3>Manual journal</h3><p className="table-panel-subtitle">Drafts are excluded from posted balances. Debits must equal credits.</p></div></div>
+        {!activeAccounts.length ? <p className="panel-empty">Create at least two active accounts before preparing a journal.</p> : <form className="accounting-form" onSubmit={createDraft}>
+          <div className="accounting-form-grid">
+            <label>Effective date<input type="date" required value={journalForm.effectiveDate} onChange={event => changeJournal({ effectiveDate: event.target.value })} /></label>
+            <label>Currency<input required maxLength={3} minLength={3} pattern="[A-Za-z]{3}" value={journalForm.currency} onChange={event => changeJournal({ currency: event.target.value.toUpperCase() })} /></label>
+            <label className="accounting-description-field">Description<input required maxLength={500} value={journalForm.description} onChange={event => changeJournal({ description: event.target.value })} placeholder="Opening cash balance" /></label>
+          </div>
+          <div className="accounting-lines">
+            {journalForm.lines.map((line, index) => <div className="accounting-line" key={index}>
+              <label>Account<select required value={line.accountId} onChange={event => changeLine(index, { accountId: event.target.value })}><option value="">Choose account…</option>{activeAccounts.map(account => <option value={account.id} key={account.id}>{account.accountCode} · {account.name}</option>)}</select></label>
+              <label>Line note<input maxLength={300} value={line.description} onChange={event => changeLine(index, { description: event.target.value })} /></label>
+              <label>Debit<input inputMode="decimal" required value={line.debit} onChange={event => changeLine(index, { debit: event.target.value, credit: event.target.value ? '0' : line.credit })} placeholder="0.00" /></label>
+              <label>Credit<input inputMode="decimal" required value={line.credit} onChange={event => changeLine(index, { credit: event.target.value, debit: event.target.value ? '0' : line.debit })} placeholder="0.00" /></label>
+              {journalForm.lines.length > 2 && <button className="text-button accounting-remove-line" type="button" onClick={() => { changeJournal({ lines: journalForm.lines.filter((_, i) => i !== index) }); }}>Remove line</button>}
+            </div>)}
+          </div>
+          <button className="text-button" type="button" disabled={journalForm.lines.length >= 100} onClick={() => changeJournal({ lines: [...journalForm.lines, { accountId: '', description: '', debit: '', credit: '' }] })}>+ Add journal line</button>
+          <div className="accounting-balance-row"><span>Debits <strong>{(totals.debit / 100).toFixed(2)} {journalForm.currency.toUpperCase()}</strong></span><span>Credits <strong>{(totals.credit / 100).toFixed(2)} {journalForm.currency.toUpperCase()}</strong></span><strong className={totals.debit === totals.credit && totals.debit > 0 ? 'accounting-balanced' : 'accounting-unbalanced'}>{totals.debit === totals.credit && totals.debit > 0 ? 'Balanced' : 'Not balanced'}</strong></div>
+          <button className="action-button" type="submit" disabled={busy === 'journal' || !journalValid}>{busy === 'journal' ? 'Saving draft…' : 'Create journal draft'}</button>
+        </form>}
+      </section>
+    </div>
+
+    <section className="accounting-journal-history">
+      <div className="panel-heading"><div><h3>Journal history</h3><p className="table-panel-subtitle">Latest 200 entries from the last 90 days. Posted entries are immutable.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
+      {journals.length ? journals.map(journal => <article className="accounting-journal-card" key={journal.id}>
+        <div className="accounting-journal-header"><div><strong>{journal.effectiveDate} · {journal.description}</strong><small>{journal.currency} · {journal.sourceType} · Created by {journal.createdBy}</small></div><span className={journal.status === 'POSTED' ? 'status-pill status-configured' : 'status-pill status-offline'}>{journal.status}</span></div>
+        <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Account</th><th>Line note</th><th>Debit</th><th>Credit</th></tr></thead><tbody>{journal.lines.map(line => <tr key={line.id}><td>{line.accountCode} · {line.accountName}</td><td>{line.description || '—'}</td><td>{line.debit ? Number(line.debit).toFixed(2) : '—'}</td><td>{line.credit ? Number(line.credit).toFixed(2) : '—'}</td></tr>)}</tbody></table></div>
+        {journal.reversalOfId && <p className="finance-footnote">Reversal of journal {journal.reversalOfId}.</p>}
+        {journal.reversedById && <p className="finance-footnote">Reversed by journal {journal.reversedById}.</p>}
+        <div className="accounting-journal-actions">
+          {journal.status === 'DRAFT' && <button className="quiet-button" type="button" disabled={Boolean(busy)} onClick={() => postJournal(journal)}>{busy === 'post-' + journal.id ? 'Posting…' : 'Post journal'}</button>}
+          {journal.status === 'POSTED' && !journal.reversedById && !journal.reversalOfId && <button className="text-button" type="button" disabled={Boolean(busy)} onClick={() => { setReverseTarget(journal); setReverseReason(''); setReverseRequestId(requestId()); }}>Reverse journal</button>}
+        </div>
+      </article>) : !loading && <p className="panel-empty">No journals in this date range.</p>}
+      {reverseTarget && <form className="accounting-reversal-form" onSubmit={reverseJournal}>
+        <h4>Reverse journal {reverseTarget.id.slice(0, 8)}</h4><label>Reason<input required maxLength={300} value={reverseReason} onChange={event => { setReverseReason(event.target.value); setReverseRequestId(requestId()); }} placeholder="Explain why this journal is being corrected" /></label>
+        <div><button className="action-button" type="submit" disabled={busy === 'reverse' || !reverseReason.trim()}>{busy === 'reverse' ? 'Posting reversal…' : 'Post reversal'}</button><button className="text-button" type="button" onClick={() => setReverseTarget(null)}>Cancel</button></div>
+      </form>}
+    </section>
+    <p className="finance-footnote">This foundation supports manual journals only. Opening balances, automated posting from sales, Purchasing, Inventory and expenses, period closing, and formal financial statements are not yet enabled. Do not treat this screen as a complete accounting report.</p>
+  </section>;
+}
