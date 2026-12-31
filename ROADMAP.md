@@ -369,11 +369,11 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 
 - [x] Ingredient/location master data, stock ledger, manual supplier-independent receipts, transfers, waste, counts and adjustments.
 - [x] Moving weighted-average valuation, opening valuation, receipt FX provenance, evidence-backed count-gain valuation, audit history and controlled base-currency revaluation.
-- [x] Recipe/BOM versioning, canonical stock-unit conversion, source-location assignment, theoretical usage and location-based recipe cost estimates.
+- [x] Recipe/BOM versioning, canonical stock-unit conversion, source-location assignment, theoretical usage and location-based recipe cost estimates; recipe quantity conversions use exact decimal-string arithmetic and positive-decimal validation (frontend PRs #88 and #89).
 - [x] Order-completion stock issue and actual ingredient COGS, including mixed recipe/no-recipe orders, insufficient-stock handling and estimated shortage COGS where a reliable positive valued average exists.
 - [x] Finance COGS coverage, status, order drill-down and filtered CSV details (frontend PR #86).
 - [x] Inventory operates independently of supplier and Purchasing APIs; manual receipts do not require a supplier.
-- [x] Frontend and backend implementation PRs passed CI: backend #67–#69; frontend #82, #83, #85 and #86.
+- [x] Frontend and backend implementation PRs passed CI: backend #67–#69; frontend #82, #83, #85, #86, #88 and #89.
 - [ ] Local Windows SQLite/browser verification and fresh/existing database migration checks.
 - [ ] After optional Purchasing is implemented, test supplier-linked receipts flowing into Inventory and test Purchasing independently.
 - Contribution margin/net profit is not an Inventory deliverable yet; it depends on shared sales currency and complete transaction-level discount/refund/tax/tip records.
