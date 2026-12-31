@@ -657,7 +657,7 @@ test('Purchasing records supplier credits against invoices without changing Inve
 
 test('Purchasing records supplier payments and shows currency-separated accounts payable aging', () => {
   assert.ok(purchasing.includes("import SupplierPaymentManagement from './SupplierPaymentManagement.jsx'"));
-  assert.match(purchasing, /<SupplierPaymentManagement onRefresh=\{onRefresh\}/);
+  assert.match(purchasing, /<SupplierPaymentManagement purchaseOrders=\{purchaseOrders\}/);
   assert.match(supplierPayments, /\/staff\/purchasing\/payments/);
   assert.match(supplierPayments, /\/staff\/purchasing\/payables\?asOf=/);
   assert.match(supplierPayments, /Record supplier payment/);
