@@ -745,3 +745,20 @@ test('loads and displays currency-safe ingredient contribution reporting', () =>
   assert.match(app, /Contribution is not net profit/);
   assert.match(app, /COGS is never converted using an inferred exchange rate/);
 });
+
+test('Finance reports standalone expenses by currency, category, payment period and outstanding aging', () => {
+  assert.match(app, /\/staff\/finance\/expenses\/report/);
+  assert.match(app, /expenseReport/);
+  assert.match(app, /Expense activity & outstanding balances/);
+  assert.match(app, /Gross expenses incurred/);
+  assert.match(app, /Payments recorded in period/);
+  assert.match(app, /Outstanding at period end/);
+  assert.match(app, /days1To30/);
+  assert.match(app, /days31To60/);
+  assert.match(app, /days61To90/);
+  assert.match(app, /reportCategories\.map/);
+  assert.match(app, /not Purchasing accounts payable and not ingredient COGS/);
+  assert.match(app, /not net profit/);
+  assert.match(styles, /\.expense-report-grid/);
+  assert.match(styles, /\.expense-aging-summary/);
+});
