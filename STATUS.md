@@ -580,3 +580,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - Backend PR #94 and frontend PR #120 are merged. Exact-head CI passed in both repositories; backend post-merge CI passed (run 53009924235) and frontend post-merge workflow passed (run 53010044703).
 - Local Windows SQLite/browser verification remains deferred.
 
+
+
+## Accounting — Stage C2a inventory COGS monitor merged (2026-12-31)
+
+- [x] Extend the existing Manager-only Finance source-posting monitor to label `INVENTORY_COGS` separately from order sales and refunds.
+- [x] Explain that the accounting journal uses actual valued stock issues only; estimated shortage costs are excluded from Inventory asset postings.
+- [x] Keep Purchasing receipts, supplier payments and expenses clearly identified as later source integrations.
+- [x] Frontend PR #121 merged as `6006c8d386792aa13e2bcf04ab20c6d6559cbaa6`; exact-head CI passed (run 53011604587) and post-merge frontend workflow passed (run 53011869349).
+- [x] Backend PR #95 merged as `2b628f8f02c7b6ecdef6af91831b6f685ea116c3`; exact-head CI passed (run 53011817900). Backend post-merge CI is pending.
+- [ ] Local Windows SQLite/browser verification remains deferred.
