@@ -687,6 +687,8 @@ test('Purchasing provides searchable supplier history and performance reporting'
   assert.match(supplierHistory, /Invoice spend by currency/);
   assert.match(supplierHistory, /Delivery receipts/);
   assert.match(supplierHistory, /Supplier invoices/);
+  assert.match(supplierHistory, /invoice\.credits/);
+  assert.match(supplierHistory, /invoice\.payments/);
   assert.match(styles, /\.purchasing-performance-grid/);
   assert.match(styles, /\.purchasing-history-filters/);
 });
