@@ -220,7 +220,7 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
           <span className={'purchasing-status purchasing-invoice-status-' + invoice.status.toLowerCase()}>{invoice.status.replaceAll('_', ' ')}</span>
         </div>
         <div className="purchasing-invoice-card-lines">{invoice.lines.map(line => <div key={line.id}>
-          <span><strong>{line.description}</strong><small>{line.quantity} {line.unit} invoiced · {line.currentlyReceivedQuantity} {line.unit} received now · {line.cumulativeInvoicedQuantity} {line.unit} cumulatively invoiced</small>
+          <span><strong>{line.description}</strong><small className="purchasing-invoice-match-status">{String(line.matchStatus || 'NOT_RECORDED').replaceAll('_', ' ')}</small><small>{line.quantity} {line.unit} invoiced · {line.currentlyReceivedQuantity} {line.unit} received now · {line.cumulativeInvoicedQuantity} {line.unit} cumulatively invoiced</small>
             {line.receivedQuantityAtRecord != null && <small>Received when invoice was recorded: {line.receivedQuantityAtRecord} {line.unit}</small>}
             {Number(line.previouslyInvoicedQuantity) > 0 && <small>Previously invoiced: {line.previouslyInvoicedQuantity} {line.unit}</small>}
             {line.matchNote && <small>{line.matchNote}</small>}
