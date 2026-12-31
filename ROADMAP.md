@@ -477,5 +477,5 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [x] Add Orders controls for full and partial refund records on completed paid orders, with amount, method, reason and audit history.
 - [x] Prevent refunds above collected amounts and display refund history; backend refund records are append-only.
 - [x] Keep refunds separate from physical Inventory returns; refund actions do not automatically restore stock or reverse ingredient COGS.
-- [ ] Update Finance summaries to separate gross sales, discounts, net sales, collected tenders and refunds.
+- [x] Update Finance summaries to separate gross subtotal, discounts, net sales after discounts, collected tenders and refund activity.
 - [x] Preserve the existing order lifecycle and external-terminal payment model; no payment gateway.
