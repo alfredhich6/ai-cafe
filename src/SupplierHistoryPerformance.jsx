@@ -28,7 +28,8 @@ export default function SupplierHistoryPerformance({ suppliers = [], loading = f
       if (from) params.set('from', from);
       if (to) params.set('to', to);
       if (search.trim()) params.set('search', search.trim());
-      const historyUrl = '/staff/purchasing/history' + (params.size ? '?' + params.toString() : '');
+      const query = params.toString();
+      const historyUrl = '/staff/purchasing/history' + (query ? '?' + query : '');
       const [historyResult, performanceResult] = await Promise.all([
         apiRequest(historyUrl, { credentials: 'include' }),
         supplierId
