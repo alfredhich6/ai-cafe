@@ -7,12 +7,13 @@ import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api
 import { isPositiveDecimalQuantity, recipeEntryUnit, recipeQuantityToStockUnit } from './inventory-units.js';
 
 const sections = [
-  ['overview', 'Overview', '⌂'], ['finance', 'Finance', '¤'], ['inventory', 'Inventory', '▣'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
+  ['overview', 'Overview', '⌂'], ['finance', 'Finance', '¤'], ['purchasing', 'Purchasing', '▱'], ['inventory', 'Inventory', '▣'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'], 
   ['menu', 'Menu', '☷'], ['tables', 'Tables', '▦'], ['team', 'Team', '♙'], ['settings', 'Settings', '⚙'],
 ];
 const copy = {
   overview: ['YOUR CAFÉ, AT A GLANCE', 'Good morning.', 'A live view of your café service.'],
   finance: ['MANAGER FINANCE', 'Finance overview & BI', 'Understand sales trends, collected tenders, outstanding balances and daily cash reconciliation.'],
+  purchasing: ['SUPPLIER PROCUREMENT', 'Purchasing', 'Manage supplier orders, partial deliveries and receiving history independently of Inventory.'],
   inventory: ['STOCK CONTROL', 'Inventory management', 'Track ingredients, stock movements, recipes and evidence-backed moving-weighted-average valuation without requiring Purchasing.'],
   orders: ['FRONT OF HOUSE', 'Orders', 'Review incoming orders and follow their progress.'],
   kitchen: ['BACK OF HOUSE', 'Kitchen display', 'A live ticket board for the team preparing every order.'],
@@ -1236,7 +1237,6 @@ function FinanceWorkspace({
       </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
     </section>
     <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} onRefresh={onRefresh} loading={loading} />
-    <PurchasingManagement suppliers={data?.suppliers} purchaseOrders={data?.purchaseOrders} onRefresh={onRefresh} loading={loading} />
     <p className="finance-footnote">Sales and closeout figures are based on completed orders and recorded tenders. Expense records are entered separately and are not yet included in profit, COGS, tax reporting or formal accounts. The first release supports one café-wide cash session per business date; multiple tills and audited closeout reopening remain future work.</p>
   </div>;
 }
@@ -1776,16 +1776,21 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         apiRequest('/staff/finance/closeouts', options),
         apiRequest('/staff/finance/suppliers', options),
         apiRequest('/staff/finance/expenses', options),
-        apiRequest('/staff/purchasing/orders', options),
-      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, purchaseOrders]) => ({
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses]) => ({
         overview, comparison, salesAnalysis, summary,
         closeouts: Array.isArray(closeouts) ? closeouts : [],
         suppliers: Array.isArray(suppliers) ? suppliers : [],
         expenses: Array.isArray(expenses) ? expenses : [],
-        purchaseOrders: Array.isArray(purchaseOrders) ? purchaseOrders : [],
         comparisonFrom, comparisonTo,
       }));
     }
+    else if (section === 'purchasing') load = Promise.all([
+      apiRequest('/staff/finance/suppliers', options),
+      apiRequest('/staff/purchasing/orders', options),
+    ]).then(([suppliers, purchaseOrders]) => ({
+      suppliers: Array.isArray(suppliers) ? suppliers : [],
+      purchaseOrders: Array.isArray(purchaseOrders) ? purchaseOrders : [],
+    }));
     else if (section === 'settings') load = Promise.all([
       apiRequest('/staff/orders', options),
       apiRequest('/staff/settings', options),
@@ -1818,7 +1823,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   }, [section]);
 
   useEffect(() => {
-    if (section !== 'overview' && section !== 'finance') return undefined;
+    if (section !== 'overview' && section !== 'finance' && section !== 'purchasing') return undefined;
     const timer = window.setInterval(() => setRefresh(value => value + 1), 30000);
     return () => window.clearInterval(timer);
   }, [section]);
@@ -2071,7 +2076,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     <aside className="staff-sidebar">
       <button className="staff-brand" onClick={() => navigate('overview')}><span className="brand-symbol">a</span><span>ai café<small>OPERATIONS</small></span></button>
       <p className="sidebar-label">WORKSPACE</p>
-      <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.filter(([id]) => !['finance', 'inventory'].includes(id) || staffIdentity?.role === 'MANAGER').map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
+      <nav className="staff-nav" aria-label="Staff workspace navigation">{sections.filter(([id]) => !['finance', 'inventory', 'purchasing'].includes(id) || staffIdentity?.role === 'MANAGER').map(([id, label, icon]) => <button key={id} className={`staff-nav-item ${section === id ? 'active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</button>)}</nav>
       <div className="sidebar-bottom"><ConnectionPill configured={configured} online={online} /><button className="back-public" onClick={onPublic}>← Public café site</button><button className="back-public terminal-signout" onClick={endStaffSession}>End staff session</button></div>
     </aside>
     <div className="staff-main-column">
@@ -2084,6 +2089,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : state.error ? <section className="workspace-empty" role="alert"><div className="empty-mark">!</div><p className="eyebrow">SERVICE RESPONSE</p><h2>We couldn’t load this workspace</h2><p>{messageFor(state.error)}</p><button className="action-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></section>
           : section === 'overview' ? <Dashboard data={state.data} onNavigate={navigate} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
+          : section === 'purchasing' ? <PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
