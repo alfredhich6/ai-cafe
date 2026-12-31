@@ -610,3 +610,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Frontend PR #120 merged as `c9fc35975020710a3adddd197d57ae5ae3b02a58`; exact-head CI passed on `2f5171c151d4609dc83189dd14a23c38330069c7` (run 53009945203). Post-merge frontend workflow passed on main commit `1b6da6ed88afa969fb993e1d05e13d23614e6067` (run 53010044703).
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
+
+
+## Accounting — Stage C2a inventory COGS monitor merged (2026-12-31)
+
+- [x] Extend the existing Manager-only Finance source-posting monitor to label `INVENTORY_COGS` separately from order sales and refunds.
+- [x] Explain that the accounting journal uses actual valued stock issues only; estimated shortage costs are excluded from Inventory asset postings.
+- [x] Keep Purchasing receipts, supplier payments and expenses clearly identified as later source integrations.
+- [x] Frontend PR #121 merged as `6006c8d386792aa13e2bcf04ab20c6d6559cbaa6`; exact-head CI passed (run 53011604587) and post-merge frontend workflow passed (run 53011869349).
+- [x] Backend PR #95 merged as `2b628f8f02c7b6ecdef6af91831b6f685ea116c3`; exact-head CI passed (run 53011817900). Backend post-merge CI is pending.
+- [ ] Local Windows SQLite/browser verification remains deferred.
