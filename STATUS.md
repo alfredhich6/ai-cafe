@@ -564,7 +564,7 @@ This update supersedes earlier entries in this document that describe discount/r
 
 
 
-## Accounting — Stage B frontend controls in progress (2026-12-31)
+## Accounting — Stage B frontend controls merged (2026-12-31)
 
 - Backend Stage B opening balances and effective-dated account mappings are implemented in backend PR #93 and merged to main as `4f78694c8b21d4fae2eb14c237d7798693a8b79c`; exact-head CI passed before merge. Post-merge CI is pending.
 - Frontend branch adds Manager forms for mapping versions and opening balance batches, plus current mapping/history and opening batch views.
