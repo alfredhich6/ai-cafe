@@ -1,6 +1,7 @@
 import Dashboard from './Dashboard.jsx';
 import InventoryValuation from './InventoryValuation.jsx';
 import InventoryRecipeCostEstimates from './InventoryRecipeCostEstimates.jsx';
+import PurchasingManagement from './PurchasingManagement.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 import { isPositiveDecimalQuantity, recipeEntryUnit, recipeQuantityToStockUnit } from './inventory-units.js';
@@ -1235,6 +1236,7 @@ function FinanceWorkspace({
       </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
     </section>
     <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} onRefresh={onRefresh} loading={loading} />
+    <PurchasingManagement suppliers={data?.suppliers} purchaseOrders={data?.purchaseOrders} onRefresh={onRefresh} loading={loading} />
     <p className="finance-footnote">Sales and closeout figures are based on completed orders and recorded tenders. Expense records are entered separately and are not yet included in profit, COGS, tax reporting or formal accounts. The first release supports one café-wide cash session per business date; multiple tills and audited closeout reopening remain future work.</p>
   </div>;
 }
@@ -1774,11 +1776,13 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         apiRequest('/staff/finance/closeouts', options),
         apiRequest('/staff/finance/suppliers', options),
         apiRequest('/staff/finance/expenses', options),
-      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses]) => ({
+        apiRequest('/staff/purchasing/orders', options),
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, purchaseOrders]) => ({
         overview, comparison, salesAnalysis, summary,
         closeouts: Array.isArray(closeouts) ? closeouts : [],
         suppliers: Array.isArray(suppliers) ? suppliers : [],
         expenses: Array.isArray(expenses) ? expenses : [],
+        purchaseOrders: Array.isArray(purchaseOrders) ? purchaseOrders : [],
         comparisonFrom, comparisonTo,
       }));
     }

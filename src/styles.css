@@ -847,3 +847,37 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
     padding:17px;
   }
 }
+
+/* Purchasing purchase-order workflow */
+.purchasing-panel{display:grid;gap:18px;padding:20px}
+.purchasing-panel>.panel-heading{align-items:flex-start}
+.purchasing-panel>.panel-heading h2{margin:0;color:#29352b;font-family:Georgia,serif;font-size:21px;font-weight:500}
+.purchasing-form{display:grid;gap:14px;padding:16px;border:1px solid #e8ebe4;background:#fbfcfa}
+.purchasing-form-heading,.purchasing-lines-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.purchasing-form-heading h3,.purchasing-lines-heading h3{margin:0;color:#344034;font-family:Georgia,serif;font-size:17px;font-weight:500}
+.purchasing-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.purchasing-fields label,.purchasing-line label,.purchasing-cancel-form label{display:grid;gap:5px;min-width:0;color:#667061;font-size:10px;font-weight:700}
+.purchasing-fields input,.purchasing-fields select,.purchasing-fields textarea,.purchasing-line input,.purchasing-cancel-form input{width:100%;min-width:0;min-height:36px;padding:8px 10px;border:1px solid #dfe5dc;border-radius:3px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.purchasing-notes{grid-column:span 2}
+.purchasing-lines{display:grid;gap:8px}
+.purchasing-line{display:grid;grid-template-columns:minmax(150px,2fr) minmax(85px,.7fr) minmax(85px,.7fr) minmax(100px,.8fr) minmax(90px,.7fr) auto;align-items:end;gap:9px;padding:10px 0;border-top:1px solid #e8ebe4}
+.purchasing-line>strong{padding:10px 0;color:#344034;font-size:11px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.purchasing-total{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e8ebe4;background:#fff}
+.purchasing-total span{color:#667061;font-size:11px}.purchasing-total strong{font-variant-numeric:tabular-nums}
+.purchasing-order-list{display:grid;gap:12px}
+.purchasing-order-card{display:grid;gap:12px;padding:15px;border:1px solid #e8ebe4;background:#fff}
+.purchasing-order-head,.purchasing-order-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.purchasing-order-head>div{display:grid;gap:4px;min-width:0}.purchasing-order-head small{color:#879083;font-size:10px;overflow-wrap:anywhere}
+.purchasing-status{padding:5px 8px;border-radius:999px;background:#f0f1ed;color:#5e665b;font-size:9px;font-weight:800;letter-spacing:.04em}
+.purchasing-status-ordered{background:#e8f1e9;color:#356344}.purchasing-status-cancelled{background:#f6e9e6;color:#9b4a3e}
+.purchasing-order-lines{display:grid;gap:6px}
+.purchasing-order-lines>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding-top:7px;border-top:1px solid #f0f1ed;font-size:11px}
+.purchasing-order-lines small{color:#879083;font-size:10px}
+.purchasing-order-foot{padding-top:8px;border-top:1px solid #e8ebe4;font-size:11px}
+.purchasing-order-foot>span{color:#879083;overflow-wrap:anywhere}
+.purchasing-order-foot>strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.purchasing-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.purchasing-cancel-form{display:flex;align-items:end;gap:9px;padding:12px;border:1px solid #e8ebe4;background:#fbfcfa}
+.purchasing-cancel-form label{flex:1}
+@media(max-width:900px){.purchasing-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-line{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-line>strong{grid-column:1}.purchasing-notes{grid-column:1/-1}}
+@media(max-width:600px){.purchasing-panel{padding:14px}.purchasing-form{padding:12px}.purchasing-fields,.purchasing-line{grid-template-columns:1fr}.purchasing-line>strong{grid-column:auto;text-align:left}.purchasing-order-head,.purchasing-order-foot{flex-direction:column;gap:6px}.purchasing-order-lines>div{grid-template-columns:1fr auto}.purchasing-order-lines small{grid-column:1}.purchasing-cancel-form{align-items:stretch;flex-direction:column}.purchasing-cancel-form label{width:100%}}

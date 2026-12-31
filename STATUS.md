@@ -372,3 +372,12 @@ The planned Inventory coding scope is implemented and merged across frontend and
 
 - Frontend PR #88 merged to `main` as `372f0da2480a3b7fbcb824a1a4bcaf840cc70daa`; exact decimal-string recipe conversion replaces JavaScript floating-point g→kg and ml→L arithmetic. Frontend CI run #52920731962 passed API-client/structure tests and the Vite production build.
 - Frontend PR #89 merged to `main` as `cef92af0af0b9de359d6c8403b5be28cbb562c18`; recipe ingredient quantities are validated as positive decimal strings before submission, rejecting zero, negative, malformed and exponent notation. Frontend CI run #52920955863 passed API-client/structure tests and the Vite production build.
+
+
+## Purchasing — first frontend increment in progress
+- Branch: feature/purchasing-purchase-orders; matching backend work is backend PR #71.
+- Manager Finance now loads the Purchasing orders API and includes a Purchase Orders workspace alongside supplier/expense bookkeeping.
+- UI supports supplier selection, free-description line entry, quantities/units/unit prices, draft create/edit, submit, and reasoned cancellation.
+- Purchase order lines do not require Inventory APIs, ingredients, or purchase packs. Inventory continues to load and operate independently.
+- Frontend CI passed on the initial PR head; backend CI is being corrected after a Java test-source compilation issue. Do not merge either PR until backend CI passes.
+- Receiving, partial receiving, invoice matching and stock-ledger integration are subsequent increments.

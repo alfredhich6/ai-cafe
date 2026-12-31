@@ -6,6 +6,7 @@ const app = await readFile(new URL('./App.jsx', import.meta.url), 'utf8');
 const styles = await readFile(new URL('./styles.css', import.meta.url), 'utf8');
 const valuation = await readFile(new URL('./InventoryValuation.jsx', import.meta.url), 'utf8');
 const recipeCostEstimates = await readFile(new URL('./InventoryRecipeCostEstimates.jsx', import.meta.url), 'utf8');
+const purchasing = await readFile(new URL('./PurchasingManagement.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -561,4 +562,18 @@ test('Finance reports posted ingredient COGS separately by currency and exposes 
   assert.match(app, /COGS currency/);
   assert.match(app, /not labor, packaging/);
   assert.match(styles, /\.finance-cogs-coverage/);
+});
+
+test('Manager Purchasing manages purchase orders without making Inventory depend on Purchasing', () => {
+  assert.ok(app.includes("apiRequest('/staff/purchasing/orders', options)"));
+  assert.ok(app.includes('<PurchasingManagement suppliers={data?.suppliers} purchaseOrders={data?.purchaseOrders}'));
+  assert.ok(purchasing.includes("'/staff/purchasing/orders'"));
+  assert.ok(purchasing.includes("'/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/submit'"));
+  assert.ok(purchasing.includes("'/staff/purchasing/orders/' + encodeURIComponent(cancellingId) + '/cancel'"));
+  assert.ok(purchasing.includes('Save draft changes'));
+  assert.ok(purchasing.includes('Expected delivery'));
+  assert.ok(purchasing.includes('Estimated order total'));
+  assert.ok(!purchasing.includes('/staff/inventory/'));
+  assert.match(styles, /\.purchasing-form/);
+  assert.match(styles, /\.purchasing-order-card/);
 });
