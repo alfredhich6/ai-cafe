@@ -585,5 +585,6 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Add journal history, Manager posting and linked reversal workflow; posted entries are presented as immutable.
 - [x] Include loading, error and empty states, responsive layouts, and structure tests.
 - [x] Frontend PR #118 merged to main as `8a2b377e58f59ea69cc571f4636e82a588f66a8c`; exact-head CI passed on `fb5408e4fc2d2e9c390914e1308ab26ae69a5a1e` (run 53005885318).
+- [x] Post-merge frontend workflow and GitHub Pages build/deployment passed on main commit `f1e158ecab1a8149c75e0a0953c7ca98944ed873` (run 53006002871).
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
