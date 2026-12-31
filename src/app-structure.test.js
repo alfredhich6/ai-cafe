@@ -379,7 +379,7 @@ test('Manager Finance loads and records supplier bills and append-only expense p
 
 test('Manager Inventory works independently without Purchasing or supplier records', () => {
   assert.ok(app.includes("['inventory', 'Inventory', '▣']"));
-  assert.ok(app.includes("!['finance', 'inventory'].includes(id) || staffIdentity?.role === 'MANAGER'"));
+  assert.ok(app.includes("!['finance', 'inventory', 'purchasing'].includes(id) || staffIdentity?.role === 'MANAGER'"));
   assert.ok(app.includes("apiRequest('/staff/inventory/ingredients', options)"));
   assert.ok(app.includes("apiRequest('/staff/inventory/locations', options)"));
   assert.ok(app.includes("apiRequest('/staff/inventory/balances', options)"));
@@ -566,7 +566,7 @@ test('Finance reports posted ingredient COGS separately by currency and exposes 
 
 test('Manager Purchasing manages purchase orders without making Inventory depend on Purchasing', () => {
   assert.ok(app.includes("apiRequest('/staff/purchasing/orders', options)"));
-  assert.ok(app.includes('<PurchasingManagement suppliers={data?.suppliers} purchaseOrders={data?.purchaseOrders}'));
+  assert.ok(app.includes('<PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders}'));
   assert.ok(purchasing.includes("'/staff/purchasing/orders'"));
   assert.ok(purchasing.includes("'/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/submit'"));
   assert.ok(purchasing.includes("'/staff/purchasing/orders/' + encodeURIComponent(cancellingId) + '/cancel'"));
