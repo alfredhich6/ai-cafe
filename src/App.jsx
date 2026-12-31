@@ -1709,6 +1709,18 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [completionMethod, setCompletionMethod] = useState('CASH');
   const [completionAmount, setCompletionAmount] = useState('');
   const [completionError, setCompletionError] = useState('');
+  const [discountOrder, setDiscountOrder] = useState(null);
+  const [discountType, setDiscountType] = useState('PERCENTAGE');
+  const [discountValue, setDiscountValue] = useState('10');
+  const [discountReason, setDiscountReason] = useState('');
+  const [discountError, setDiscountError] = useState('');
+  const [refundOrder, setRefundOrder] = useState(null);
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundMethod, setRefundMethod] = useState('CARD');
+  const [refundReason, setRefundReason] = useState('');
+  const [refundReference, setRefundReference] = useState('');
+  const [refundRequestKey, setRefundRequestKey] = useState(() => globalThis.crypto?.randomUUID?.() || ('refund-' + Date.now()));
+  const [refundError, setRefundError] = useState('');
   const [eyebrow, title, description] = copy[section] || copy.overview;
 
   useEffect(() => {
@@ -1945,6 +1957,87 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     setCompletionMethod('CASH');
     setCompletionAmount(String(order.total ?? ''));
     setCompletionError('');
+  }
+
+  function openOrderDiscount(order) {
+    setDiscountOrder(order);
+    setDiscountType('PERCENTAGE');
+    setDiscountValue('10');
+    setDiscountReason('');
+    setDiscountError('');
+  }
+
+  function openOrderRefund(order) {
+    setRefundOrder(order);
+    setRefundAmount(String(order.remainingRefundableAmount ?? ''));
+    setRefundMethod(order.paymentMethod || 'CARD');
+    setRefundReason('');
+    setRefundReference('');
+    setRefundRequestKey(globalThis.crypto?.randomUUID?.() || ('refund-' + Date.now() + '-' + Math.random().toString(36).slice(2)));
+    setRefundError('');
+  }
+
+  async function submitOrderDiscount(event) {
+    event.preventDefault();
+    if (!discountOrder) return;
+    const value = Number(discountValue);
+    const subtotal = Number(discountOrder.subtotal ?? discountOrder.total);
+    if (!Number.isFinite(value) || value <= 0
+        || (discountType === 'PERCENTAGE' && value > 100)
+        || (discountType === 'FIXED_AMOUNT' && value > subtotal)
+        || !discountReason.trim()) {
+      setDiscountError('Enter a valid discount and a reason. Percentage discounts cannot exceed 100%; fixed discounts cannot exceed the subtotal.');
+      return;
+    }
+    setBusyId(discountOrder.id);
+    setDiscountError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(discountOrder.id) + '/discount', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ type: discountType, value, reason: discountReason.trim() }),
+      });
+      setNotice('Manager discount applied to the order.');
+      setDiscountOrder(null);
+      setRefresh(current => current + 1);
+    } catch (error) {
+      setDiscountError(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function submitOrderRefund(event) {
+    event.preventDefault();
+    if (!refundOrder) return;
+    const amount = Number(refundAmount);
+    const remaining = Number(refundOrder.remainingRefundableAmount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > remaining || !refundReason.trim()) {
+      setRefundError('Enter a positive refund no greater than the remaining refundable amount, and provide a reason.');
+      return;
+    }
+    setBusyId(refundOrder.id);
+    setRefundError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(refundOrder.id) + '/refunds', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({
+          requestKey: refundRequestKey, amount, method: refundMethod,
+          reason: refundReason.trim(), reference: refundReference.trim() || null,
+        }),
+      });
+      setNotice('Refund recorded. Inventory stock was not changed; record any physical return separately.');
+      setRefundOrder(null);
+      setRefundRequestKey(globalThis.crypto?.randomUUID?.() || ('refund-' + Date.now() + '-' + Math.random().toString(36).slice(2)));
+      setRefresh(current => current + 1);
+    } catch (error) {
+      setRefundError(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function updateOrder(id, status, payment = null) {
