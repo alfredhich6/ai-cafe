@@ -577,6 +577,6 @@ This update supersedes earlier entries in this document that describe discount/r
 
 - Added Manager source posting activity UI for the backend sales/tender/refund posting ledger.
 - Displays POSTED/BLOCKED/EXCLUDED states, reasons, source references, linked journal IDs and append-only attempt history; Manager can retry blocked events.
-- Backend PR #94 and frontend PR #120 are merged. Exact-head CI passed in both repositories; backend post-merge workflow is running and frontend post-merge workflow is pending.
+- Backend PR #94 and frontend PR #120 are merged. Exact-head CI passed in both repositories; backend post-merge CI passed (run 53009924235) and frontend post-merge workflow passed (run 53010044703).
 - Local Windows SQLite/browser verification remains deferred.
 
