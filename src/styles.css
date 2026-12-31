@@ -911,3 +911,12 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-inventory-mapping select{width:100%;min-width:0;min-height:34px;padding:6px 8px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
 .purchasing-inventory-mapping>small{grid-column:1/-1;color:#718071;font-size:10px}
 @media(max-width:600px){.purchasing-inventory-mapping{grid-template-columns:1fr}.purchasing-inventory-mapping>small{grid-column:auto}}
+
+
+/* Supplier purchase-pack setup inside the optional Purchasing workspace */
+.purchasing-pack-panel{display:grid;gap:12px;padding:14px;border:1px solid #e8ebe4;background:#fbfcfa;border-radius:6px}
+.purchasing-pack-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.purchasing-pack-form label{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700;min-width:0}
+.purchasing-pack-form input,.purchasing-pack-form select{width:100%;min-width:0;min-height:36px;padding:7px 9px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+@media(max-width:900px){.purchasing-pack-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.purchasing-pack-form{grid-template-columns:1fr}}

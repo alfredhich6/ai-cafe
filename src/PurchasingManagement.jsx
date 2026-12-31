@@ -9,6 +9,7 @@ const localDateTime = () => {
 };
 const blankLine = () => ({ description: '', quantity: '1', unit: 'EACH', unitPrice: '0.00' });
 const blankForm = () => ({ supplierId: '', orderDate: today(), expectedDeliveryDate: '', currency: 'EUR', notes: '', lines: [blankLine()] });
+const blankPackForm = () => ({ supplierId: '', ingredientId: '', packLabel: '', packQuantity: '1', packUnit: 'KG' });
 const amount = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
 const requestKey = () => globalThis.crypto?.randomUUID?.() || ('receipt-' + Date.now() + '-' + Math.random().toString(36).slice(2));
 
@@ -30,6 +31,8 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
   const [receiptHistory, setReceiptHistory] = useState([]);
   const [historyBusy, setHistoryBusy] = useState('');
   const [inventoryPacks, setInventoryPacks] = useState([]);
+  const [inventoryIngredients, setInventoryIngredients] = useState([]);
+  const [packForm, setPackForm] = useState(blankPackForm);
   const [inventoryLocations, setInventoryLocations] = useState([]);
   const [inventoryOptionsReady, setInventoryOptionsReady] = useState(false);
   const [inventoryOptionsError, setInventoryOptionsError] = useState(false);
@@ -40,10 +43,12 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
     Promise.all([
       apiRequest('/staff/inventory/purchase-packs', { credentials: 'include' }),
       apiRequest('/staff/inventory/locations', { credentials: 'include' }),
-    ]).then(([packs, locations]) => {
+      apiRequest('/staff/inventory/ingredients', { credentials: 'include' }),
+    ]).then(([packs, locations, ingredients]) => {
       if (!active) return;
       setInventoryPacks(Array.isArray(packs) ? packs : []);
       setInventoryLocations(Array.isArray(locations) ? locations : []);
+      setInventoryIngredients(Array.isArray(ingredients) ? ingredients : []);
       setInventoryOptionsReady(true);
     }).catch(() => {
       if (!active) return;
@@ -201,6 +206,39 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
     );
   }
 
+  async function createPurchasePack(event) {
+    event.preventDefault();
+    if (!packForm.supplierId || !packForm.ingredientId || !packForm.packLabel.trim() || !(Number(packForm.packQuantity) > 0)) {
+      setError('Choose a supplier and ingredient, then enter a pack label and positive quantity.');
+      return;
+    }
+    const saved = await request('/staff/inventory/purchase-packs', 'POST', {
+      supplierId: packForm.supplierId,
+      ingredientId: packForm.ingredientId,
+      packLabel: packForm.packLabel.trim(),
+      packQuantity: packForm.packQuantity,
+      packUnit: packForm.packUnit,
+    }, 'Supplier purchase pack created.');
+    if (saved) {
+      setPackForm(blankPackForm());
+      try {
+        const refreshed = await apiRequest('/staff/inventory/purchase-packs', { credentials: 'include' });
+        setInventoryPacks(Array.isArray(refreshed) ? refreshed : []);
+      } catch {
+        setInventoryOptionsError(true);
+      }
+    }
+  }
+
+  function packUnitsFor(ingredientId) {
+    const ingredient = inventoryIngredients.find(item => item.id === ingredientId);
+    const unit = String(ingredient?.baseUnit || '').toUpperCase();
+    if (unit === 'G' || unit === 'KG') return ['G', 'KG'];
+    if (unit === 'ML' || unit === 'L') return ['ML', 'L'];
+    if (unit === 'EACH') return ['EACH'];
+    return [];
+  }
+
   const sorted = [...purchaseOrders].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   const previewTotal = form.lines.reduce((sum, line) => sum + (Number(line.quantity) || 0) * (Number(line.unitPrice) || 0), 0);
 
@@ -209,6 +247,29 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
       <div><p className="eyebrow">SUPPLIER PROCUREMENT</p><h2>Purchase orders</h2><p className="table-panel-subtitle">Prepare supplier orders, record deliveries and track outstanding quantities.</p></div>
       <span>{purchaseOrders.length} orders</span>
     </div>
+
+    {inventoryOptionsReady && !inventoryOptionsError && <section className="purchasing-pack-panel">
+      <div className="purchasing-form-heading"><div><h3>Supplier purchase packs</h3><p className="table-panel-subtitle">Link supplier pack definitions to Inventory ingredients so received quantities can be converted into stock units.</p></div><span>{inventoryPacks.length} packs</span></div>
+      {inventoryIngredients.length && suppliers.some(item => item.active) ? <form className="purchasing-pack-form" onSubmit={createPurchasePack}>
+        <label>Supplier<select value={packForm.supplierId} onChange={event => setPackForm(current => ({ ...current, supplierId: event.target.value }))} required>
+          <option value="">Choose supplier…</option>{suppliers.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>
+        <label>Inventory ingredient<select value={packForm.ingredientId} onChange={event => {
+          const ingredientId = event.target.value;
+          const units = packUnitsFor(ingredientId);
+          setPackForm(current => ({ ...current, ingredientId, packUnit: units[0] || '' }));
+        }} required>
+          <option value="">Choose ingredient…</option>{inventoryIngredients.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name} ({item.baseUnit})</option>)}
+        </select></label>
+        <label>Pack label<input value={packForm.packLabel} maxLength={120} onChange={event => setPackForm(current => ({ ...current, packLabel: event.target.value }))} placeholder="e.g. 1 kg bag" required /></label>
+        <label>Pack quantity<input type="number" min="0.000001" step="0.000001" value={packForm.packQuantity} onChange={event => setPackForm(current => ({ ...current, packQuantity: event.target.value }))} required /></label>
+        <label>Pack unit<select value={packForm.packUnit} onChange={event => setPackForm(current => ({ ...current, packUnit: event.target.value }))} required>
+          {packUnitsFor(packForm.ingredientId).map(unit => <option key={unit} value={unit}>{unit}</option>)}
+        </select></label>
+        <button className="quiet-button" type="submit" disabled={Boolean(busy) || !packForm.supplierId || !packForm.ingredientId || !packForm.packLabel.trim() || !packUnitsFor(packForm.ingredientId).length}>Create purchase pack</button>
+      </form> : <p className="finance-footnote">Add an active supplier and at least one active Inventory ingredient to define supplier packs. Purchasing orders and receiving remain available without this setup.</p>}
+    </section>}
+    {inventoryOptionsReady && inventoryOptionsError && <p className="finance-footnote">Inventory purchase-pack setup is unavailable. You can still create and receive purchase orders without Inventory.</p>}
 
     <form className="purchasing-form" onSubmit={saveOrder}>
       <div className="purchasing-form-heading"><h3>{editingId ? 'Edit draft purchase order' : 'Create purchase order'}</h3>{editingId && <button className="text-button" type="button" onClick={() => { setEditingId(''); setForm(blankForm()); }}>Stop editing</button>}</div>
