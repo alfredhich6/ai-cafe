@@ -932,3 +932,31 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-fx-retry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;padding:9px;background:#f8faf6;border:1px solid #e8ebe4;border-radius:4px}
 .purchasing-fx-retry .text-button{grid-column:1/-1;justify-self:start}
 @media(max-width:650px){.purchasing-fx-fields,.purchasing-fx-retry{grid-template-columns:1fr}.purchasing-fx-fields>strong,.purchasing-fx-fields>p,.purchasing-fx-retry .text-button{grid-column:auto}}
+
+
+/* Supplier invoice entry and three-way matching */
+.purchasing-invoice-panel{display:grid;gap:14px;margin:18px 0;padding:14px;border:1px solid #e8ebe4;border-radius:6px;background:#fff}
+.purchasing-invoice-form{display:grid;gap:12px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fbfcfa}
+.purchasing-invoice-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.purchasing-invoice-fields label,.purchasing-invoice-line label{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700;min-width:0}
+.purchasing-invoice-fields input,.purchasing-invoice-fields select,.purchasing-invoice-line input{width:100%;min-width:0;min-height:35px;padding:7px 8px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.purchasing-invoice-lines{display:grid;gap:7px}
+.purchasing-invoice-line{display:grid;grid-template-columns:minmax(150px,1.4fr) minmax(100px,.7fr) minmax(100px,.7fr) auto auto;gap:9px;align-items:end;padding:9px;background:#fff;border:1px solid #e8ebe4;border-radius:4px}
+.purchasing-invoice-line>div{display:grid;gap:3px;align-self:center;min-width:0}
+.purchasing-invoice-line>div strong{font-size:11px}
+.purchasing-invoice-line>div small{font-size:10px;color:#718071}
+.purchasing-invoice-line>strong{font-size:11px;white-space:nowrap;align-self:center}
+.purchasing-invoice-list{display:grid;gap:10px}
+.purchasing-invoice-card{display:grid;gap:10px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fff}
+.purchasing-invoice-card-lines{display:grid;gap:6px}
+.purchasing-invoice-card-lines>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:start;padding:7px 0;border-bottom:1px solid #eef0eb}
+.purchasing-invoice-card-lines>div:last-child{border-bottom:0}
+.purchasing-invoice-card-lines>div>span{display:grid;gap:3px;min-width:0}
+.purchasing-invoice-card-lines small{font-size:10px;color:#718071;line-height:1.45}
+.purchasing-invoice-card-lines>div>small,.purchasing-invoice-card-lines>div>strong{font-size:11px;white-space:nowrap}
+.purchasing-invoice-status-matched{background:#e8f3e8;color:#2d6735}
+.purchasing-invoice-status-pending_receipt{background:#f7f0dc;color:#80611e}
+.purchasing-invoice-status-discrepancy{background:#f8e9e6;color:#9a4134}
+.purchasing-invoice-status-draft{background:#eef0eb;color:#667061}
+@media(max-width:850px){.purchasing-invoice-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-invoice-line{grid-template-columns:1fr 1fr}.purchasing-invoice-line>div{grid-column:1/-1}}
+@media(max-width:560px){.purchasing-invoice-fields,.purchasing-invoice-line{grid-template-columns:1fr}.purchasing-invoice-line>div{grid-column:auto}.purchasing-invoice-card-lines>div{grid-template-columns:1fr auto}.purchasing-invoice-card-lines>div>span{grid-column:1/-1}}

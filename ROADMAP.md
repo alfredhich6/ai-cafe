@@ -427,3 +427,14 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [x] Add safe retry controls for pending, failed and unvalued receipt posting/valuation.
 - [ ] Merge frontend PR #99 after backend PR #74 is merged and exact-head frontend CI passes.
 - [ ] Verify on local Windows SQLite: mapped base-currency delivery, foreign-currency delivery with FX evidence, missing-FX unvalued delivery and safe retry after later stock movements.
+
+
+## Supplier invoices
+- [x] Add Supplier invoices to the dedicated Purchasing workspace.
+- [x] Create and edit supplier invoice drafts against submitted purchase orders.
+- [x] Enter invoice number/date/due date, explicit tax and invoice line quantities/prices.
+- [x] Display server-calculated totals and three-way match statuses with line explanations.
+- [x] Show recorded/current received quantities and cumulative invoiced quantities.
+- [x] Keep invoice matching independent of Inventory.
+- [ ] Pass exact-head frontend CI and merge PR #100 after backend PR #75 is merged.
+- [ ] Locally test matched, pending receipt, price mismatch and cumulative over-billing scenarios.

@@ -7,6 +7,7 @@ const styles = await readFile(new URL('./styles.css', import.meta.url), 'utf8');
 const valuation = await readFile(new URL('./InventoryValuation.jsx', import.meta.url), 'utf8');
 const recipeCostEstimates = await readFile(new URL('./InventoryRecipeCostEstimates.jsx', import.meta.url), 'utf8');
 const purchasing = await readFile(new URL('./PurchasingManagement.jsx', import.meta.url), 'utf8');
+const supplierInvoices = await readFile(new URL('./SupplierInvoiceManagement.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -615,6 +616,24 @@ test('Purchasing supports partial/final delivery receipts and visible outstandin
   assert.match(styles, /\.purchasing-history/);
 });
 
+
+test('Purchasing records supplier invoices and matches ordered, received and invoiced quantities', () => {
+  assert.ok(purchasing.includes("import SupplierInvoiceManagement from './SupplierInvoiceManagement.jsx'"));
+  assert.match(purchasing, /<SupplierInvoiceManagement purchaseOrders=\{purchaseOrders\}/);
+  assert.match(supplierInvoices, /\/staff\/purchasing\/invoices/);
+  assert.match(supplierInvoices, /Create supplier invoice/);
+  assert.match(supplierInvoices, /Record and match invoice/);
+  assert.match(supplierInvoices, /taxAmount/);
+  assert.match(supplierInvoices, /currentlyReceivedQuantity/);
+  assert.match(supplierInvoices, /receivedQuantityAtRecord/);
+  assert.match(supplierInvoices, /cumulativeInvoicedQuantity/);
+  assert.match(supplierInvoices, /line\.matchStatus/);
+  assert.match(supplierInvoices, /replaceAll\('_', ' '\)/);
+  assert.match(supplierInvoices, /no exchange rate is inferred/);
+  assert.doesNotMatch(supplierInvoices, /\/staff\/inventory\//);
+  assert.match(styles, /\.purchasing-invoice-panel/);
+  assert.match(styles, /\.purchasing-invoice-status-discrepancy/);
+});
 
 test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {
   assert.match(app, /\['purchasing', 'Purchasing'/);
