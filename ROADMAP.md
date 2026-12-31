@@ -438,3 +438,12 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [x] Keep invoice matching independent of Inventory.
 - [ ] Pass exact-head frontend CI and merge PR #100 after backend PR #75 is merged.
 - [ ] Locally test matched, pending receipt, price mismatch and cumulative over-billing scenarios.
+
+
+## Supplier payments and accounts payable
+- [ ] Add supplier payment recording and allocation to recorded invoices, including partial payments and multi-invoice settlement for one supplier/currency.
+- [ ] Keep retries idempotent and reject allocations above outstanding balances.
+- [ ] Display payment history, invoice paid/outstanding balances and AP aging buckets by currency.
+- [ ] Keep supplier credit balances and invoices without due dates visible as separate categories.
+- [ ] Pass frontend CI and merge after backend payment API PR #77 passes and merges.
+- [ ] Locally test partial/final payment, multi-invoice allocation, retry safety, overpayment protection and AP aging on Windows SQLite.
