@@ -409,3 +409,12 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Finance retains sales reporting, closeouts and expense bookkeeping. Inventory remains independent.
 - Existing purchase orders and delivery-receiving workflows are reused; this is a navigation relocation, not a second purchasing system.
 - CI and merge are pending. Local browser verification remains required.
+
+
+## Purchasing-to-Inventory receiving integration — frontend in progress
+- Frontend branch: `feature/purchasing-post-receipts-to-inventory` (PR #99).
+- Purchasing order lines display their selected Inventory ingredient, supplier pack and stock location.
+- Delivery history shows per-line Inventory posting status, posted base quantity, valuation amount/currency and reconciliation notes.
+- The delivery form reads the configured Inventory base currency and requests documented rate/date/source for foreign-currency valuation.
+- Managers can retry pending, failed or unvalued receipt posting/valuation without creating duplicate physical stock movements.
+- Frontend CI run #52946576327 passed API client tests and production build. Backend PR #74 must pass exact-head CI and merge before this UI is merged.

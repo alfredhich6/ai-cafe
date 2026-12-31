@@ -920,3 +920,15 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-pack-form input,.purchasing-pack-form select{width:100%;min-width:0;min-height:36px;padding:7px 9px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
 @media(max-width:900px){.purchasing-pack-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.purchasing-pack-form{grid-template-columns:1fr}}
+
+
+/* Supplier delivery stock-posting and FX evidence controls */
+.purchasing-fx-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px;border:1px solid #e8e4d7;background:#fcfbf7;border-radius:5px}
+.purchasing-fx-fields>strong,.purchasing-fx-fields>p{grid-column:1/-1}
+.purchasing-fx-fields>strong{font-size:11px;color:#4e5949}
+.purchasing-fx-fields label,.purchasing-fx-retry label{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700;min-width:0}
+.purchasing-fx-fields input,.purchasing-fx-retry input{width:100%;min-width:0;min-height:34px;padding:7px 8px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.purchasing-inventory-status{display:block;margin-top:3px;color:#687466;font-size:10px;line-height:1.45}
+.purchasing-fx-retry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;padding:9px;background:#f8faf6;border:1px solid #e8ebe4;border-radius:4px}
+.purchasing-fx-retry .text-button{grid-column:1/-1;justify-self:start}
+@media(max-width:650px){.purchasing-fx-fields,.purchasing-fx-retry{grid-template-columns:1fr}.purchasing-fx-fields>strong,.purchasing-fx-fields>p,.purchasing-fx-retry .text-button{grid-column:auto}}

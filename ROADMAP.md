@@ -417,3 +417,13 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [ ] Move the existing Purchase Orders and Delivery Receiving workspace into that tab without duplicating records or changing APIs.
 - [ ] Keep Finance focused on financial reporting, cash closeouts and expense bookkeeping; keep Inventory usable without Purchasing.
 - [ ] Pass frontend CI and verify the navigation locally in the Windows browser.
+
+
+## Purchasing-to-Inventory receiving integration
+- [x] Show optional supplier-pack and stock-location mapping on Purchasing order lines.
+- [x] Manage supplier purchase packs within the dedicated Purchasing workspace, not Inventory.
+- [x] Show per-delivery-line Inventory posting status and reconciliation note in receiving history.
+- [x] Request documented FX evidence when the PO currency differs from Inventory base currency.
+- [x] Add safe retry controls for pending, failed and unvalued receipt posting/valuation.
+- [ ] Merge frontend PR #99 after backend PR #74 is merged and exact-head frontend CI passes.
+- [ ] Verify on local Windows SQLite: mapped base-currency delivery, foreign-currency delivery with FX evidence, missing-FX unvalued delivery and safe retry after later stock movements.

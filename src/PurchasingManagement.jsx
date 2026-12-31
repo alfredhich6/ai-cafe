@@ -27,6 +27,10 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
   const [receiveReference, setReceiveReference] = useState('');
   const [receiveNotes, setReceiveNotes] = useState('');
   const [receiveKey, setReceiveKey] = useState('');
+  const [receiveFxRate, setReceiveFxRate] = useState('');
+  const [receiveFxDate, setReceiveFxDate] = useState(today());
+  const [receiveFxSource, setReceiveFxSource] = useState('');
+  const [retryFx, setRetryFx] = useState({});
   const [historyOrderId, setHistoryOrderId] = useState('');
   const [receiptHistory, setReceiptHistory] = useState([]);
   const [historyBusy, setHistoryBusy] = useState('');
@@ -36,6 +40,7 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
   const [inventoryLocations, setInventoryLocations] = useState([]);
   const [inventoryOptionsReady, setInventoryOptionsReady] = useState(false);
   const [inventoryOptionsError, setInventoryOptionsError] = useState(false);
+  const [inventoryBaseCurrency, setInventoryBaseCurrency] = useState('EUR');
   const [mappingDrafts, setMappingDrafts] = useState({});
 
   useEffect(() => {
@@ -44,11 +49,13 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
       apiRequest('/staff/inventory/purchase-packs', { credentials: 'include' }),
       apiRequest('/staff/inventory/locations', { credentials: 'include' }),
       apiRequest('/staff/inventory/ingredients', { credentials: 'include' }),
-    ]).then(([packs, locations, ingredients]) => {
+      apiRequest('/staff/inventory/valuation/settings', { credentials: 'include' }),
+    ]).then(([packs, locations, ingredients, costingSettings]) => {
       if (!active) return;
       setInventoryPacks(Array.isArray(packs) ? packs : []);
       setInventoryLocations(Array.isArray(locations) ? locations : []);
       setInventoryIngredients(Array.isArray(ingredients) ? ingredients : []);
+      if (costingSettings?.baseCurrency) setInventoryBaseCurrency(costingSettings.baseCurrency);
       setInventoryOptionsReady(true);
     }).catch(() => {
       if (!active) return;
@@ -144,6 +151,9 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
     setReceiveReference('');
     setReceiveNotes('');
     setReceiveKey(requestKey());
+    setReceiveFxRate('');
+    setReceiveFxDate(today());
+    setReceiveFxSource('');
     setError('');
   }
 
@@ -162,12 +172,47 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
       reference: receiveReference.trim() || null,
       notes: receiveNotes.trim() || null,
       lines,
+      exchangeRateToBase: receiveFxRate.trim() ? Number(receiveFxRate) : null,
+      exchangeRateDate: receiveFxRate.trim() ? (receiveFxDate || null) : null,
+      exchangeRateSource: receiveFxRate.trim() ? (receiveFxSource.trim() || null) : null,
     };
     const saved = await request('/staff/purchasing/orders/' + encodeURIComponent(receivingId) + '/receipts', 'POST', payload, 'Delivery recorded. Received and outstanding quantities have been refreshed.');
     if (saved) {
+      const completedOrderId = receivingId;
       setReceivingId('');
       setReceiveKey('');
       setReceiveQuantities({});
+      setHistoryOrderId(completedOrderId);
+      try {
+        const result = await apiRequest('/staff/purchasing/orders/' + encodeURIComponent(completedOrderId) + '/receipts', { credentials: 'include' });
+        setReceiptHistory(Array.isArray(result) ? result : []);
+      } catch {
+        setReceiptHistory([]);
+      }
+    }
+  }
+
+  async function retryInventoryPosting(order, receipt, line) {
+    const draft = retryFx[line.id] || {};
+    const payload = {
+      exchangeRateToBase: draft.rate?.trim() ? Number(draft.rate) : null,
+      exchangeRateDate: draft.rate?.trim() ? (draft.date || null) : null,
+      exchangeRateSource: draft.rate?.trim() ? (draft.source?.trim() || null) : null,
+    };
+    const saved = await request(
+      '/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/receipts/' + encodeURIComponent(receipt.id)
+        + '/lines/' + encodeURIComponent(line.id) + '/inventory-posting/retry',
+      'POST',
+      payload,
+      'Inventory posting retry completed.',
+    );
+    if (saved) {
+      try {
+        const result = await apiRequest('/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/receipts', { credentials: 'include' });
+        setReceiptHistory(Array.isArray(result) ? result : []);
+      } catch (requestError) {
+        setError(requestError?.body?.detail || requestError?.message || 'Could not refresh delivery history.');
+      }
     }
   }
 
@@ -202,7 +247,7 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
       '/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/lines/' + encodeURIComponent(line.id) + '/inventory-mapping',
       'PUT',
       { purchasePackId: purchasePackId || null, locationId: locationId || null },
-      purchasePackId ? 'Inventory link saved. Future deliveries can be posted to the selected stock location once receipt integration is enabled.' : 'Inventory link cleared.',
+      purchasePackId ? 'Inventory link saved. Future deliveries will add the received quantity to the selected stock location.' : 'Inventory link cleared.',
     );
   }
 
@@ -244,12 +289,12 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
 
   return <section className="data-panel purchasing-panel">
     <div className="panel-heading">
-      <div><p className="eyebrow">SUPPLIER PROCUREMENT</p><h2>Purchase orders</h2><p className="table-panel-subtitle">Prepare supplier orders, record deliveries and track outstanding quantities.</p></div>
+      <div><p className="eyebrow">SUPPLIER PROCUREMENT</p><h2>Purchase orders</h2><p className="table-panel-subtitle">Prepare supplier orders, record deliveries, post mapped stock to Inventory and track outstanding quantities.</p></div>
       <span>{purchaseOrders.length} orders</span>
     </div>
 
     {inventoryOptionsReady && !inventoryOptionsError && <section className="purchasing-pack-panel">
-      <div className="purchasing-form-heading"><div><h3>Supplier purchase packs</h3><p className="table-panel-subtitle">Link supplier pack definitions to Inventory ingredients so received quantities can be converted into stock units.</p></div><span>{inventoryPacks.length} packs</span></div>
+      <div className="purchasing-form-heading"><div><h3>Supplier purchase packs</h3><p className="table-panel-subtitle">Define supplier pack sizes for Inventory ingredients. Mapped deliveries post stock to the selected location.</p></div><span>{inventoryPacks.length} packs</span></div>
       {inventoryIngredients.length && suppliers.some(item => item.active) ? <form className="purchasing-pack-form" onSubmit={createPurchasePack}>
         <label>Supplier<select value={packForm.supplierId} onChange={event => setPackForm(current => ({ ...current, supplierId: event.target.value }))} required>
           <option value="">Choose supplier…</option>{suppliers.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -372,6 +417,13 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
               <label>Delivery note / reference<input value={receiveReference} maxLength={120} onChange={event => setReceiveReference(event.target.value)} placeholder="Optional delivery note number" /></label>
               <label>Notes<input value={receiveNotes} maxLength={1000} onChange={event => setReceiveNotes(event.target.value)} placeholder="Optional condition or discrepancy notes" /></label>
             </div>
+            {order.currency !== inventoryBaseCurrency && <div className="purchasing-fx-fields">
+              <strong>Foreign-currency inventory valuation</strong>
+              <p className="finance-footnote">Inventory base currency is {inventoryBaseCurrency}. Enter a documented rate from {order.currency} to {inventoryBaseCurrency}. If omitted, delivered stock is still recorded but remains unvalued until evidence is supplied.</p>
+              <label>Exchange rate ({order.currency} → {inventoryBaseCurrency})<input type="number" min="0.000000000001" step="0.000000000001" value={receiveFxRate} onChange={event => setReceiveFxRate(event.target.value)} placeholder="e.g. 0.92" /></label>
+              <label>Rate date<input type="date" value={receiveFxDate} onChange={event => setReceiveFxDate(event.target.value)} /></label>
+              <label>Rate source / evidence<input value={receiveFxSource} maxLength={200} onChange={event => setReceiveFxSource(event.target.value)} placeholder="Invoice, bank rate or documented source" /></label>
+            </div>}
             <div className="purchasing-receive-lines">{order.lines.filter(line => Number(line.outstandingQuantity ?? line.quantity) > 0).map(line => <label key={line.id}>
               <span><strong>{line.description}</strong><small>Outstanding: {line.outstandingQuantity ?? line.quantity} {line.unit} of {line.quantity} {line.unit}</small></span>
               <input aria-label={'Delivered quantity for ' + line.description} type="number" min="0" max={line.outstandingQuantity ?? line.quantity} step="0.000001" value={receiveQuantities[line.id] ?? '0'} onChange={event => setReceiveQuantities(current => ({ ...current, [line.id]: event.target.value }))} />
@@ -383,7 +435,19 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
             <h3>Delivery history</h3>
             {receiptHistory.length ? receiptHistory.map(receipt => <article className="purchasing-history-entry" key={receipt.id}>
               <div><strong>{receipt.reference || 'Delivery receipt'}</strong><small>{new Date(receipt.receivedAt).toLocaleString()} · Recorded by {receipt.createdBy}</small>{receipt.notes && <small>{receipt.notes}</small>}</div>
-              <ul>{receipt.lines.map(line => <li key={line.purchaseOrderLineId}>{line.description}: {line.receivedQuantity} {line.unit}</li>)}</ul>
+              <ul>{receipt.lines.map(line => <li key={line.id || line.purchaseOrderLineId}>
+                <strong>{line.description}: {line.receivedQuantity} {line.unit}</strong>
+                <small className="purchasing-inventory-status">Inventory: {String(line.inventoryPostingStatus || 'NOT_LINKED').replaceAll('_', ' ').toLowerCase()}</small>
+                {line.inventoryPostedQuantityBase != null && <small className="purchasing-inventory-status">Stock added: {line.inventoryPostedQuantityBase} base units</small>}
+                {line.inventoryBaseValue != null && <small className="purchasing-inventory-status">Valued at {amount(line.inventoryBaseValue)} {line.inventoryBaseCurrency}</small>}
+                {line.inventoryPostingNote && <small className="purchasing-inventory-status">{line.inventoryPostingNote}</small>}
+                {(line.inventoryPostingStatus === 'POSTED_UNVALUED' || line.inventoryPostingStatus === 'FAILED' || line.inventoryPostingStatus === 'PENDING') && <div className="purchasing-fx-retry">
+                  {order.currency !== inventoryBaseCurrency && <><label>Exchange rate ({order.currency} → {inventoryBaseCurrency})<input type="number" min="0.000000000001" step="0.000000000001" value={retryFx[line.id]?.rate || ''} onChange={event => setRetryFx(current => ({ ...current, [line.id]: { ...current[line.id], rate: event.target.value } }))} placeholder="Documented rate" /></label>
+                    <label>Rate date<input type="date" value={retryFx[line.id]?.date || today()} onChange={event => setRetryFx(current => ({ ...current, [line.id]: { ...current[line.id], date: event.target.value } }))} /></label>
+                    <label>Rate source<input value={retryFx[line.id]?.source || ''} maxLength={200} onChange={event => setRetryFx(current => ({ ...current, [line.id]: { ...current[line.id], source: event.target.value } }))} placeholder="Invoice or rate source" /></label></>}
+                  <button type="button" className="text-button" onClick={() => retryInventoryPosting(order, receipt, line)} disabled={Boolean(busy)}>Retry Inventory posting / valuation</button>
+                </div>}
+              </li>)}</ul>
             </article>) : <p className="panel-empty">No deliveries recorded for this order yet.</p>}
           </div>}
           {order.cancellationReason && <p className="finance-footnote">Cancellation reason: {order.cancellationReason}</p>}
