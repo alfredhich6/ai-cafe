@@ -463,3 +463,9 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [ ] Show spend and balances grouped by currency, without FX conversion.
 - [ ] Pass frontend CI and merge after backend supplier history API passes and merges.
 - [ ] Locally verify history filters and supplier performance views.
+
+
+## Purchasing actual receipt-cost capture
+- [x] Capture optional actual supplier unit cost per delivered line, separate from planned PO pricing.
+- [x] Display recorded actual cost in delivery history and allow missing cost to be supplied during reconciliation retry.
+- [ ] Verify with backend API and local browser on Windows SQLite; merge only after CI passes.
