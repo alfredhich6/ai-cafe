@@ -1049,3 +1049,15 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 
 .purchasing-history-financial-events{display:grid;gap:4px;padding-top:5px}
 .purchasing-history-financial-events small{color:#718071;font-size:10px}
+
+/* Order-level discounts and refund audit */
+.order-card-total{display:grid;gap:3px;text-align:right}
+.order-card-total small{color:#718071;font-size:10px;font-weight:500}
+.order-discount-audit{margin:0;color:#718071;font-size:11px}
+.order-refund-history{display:grid;gap:6px;padding:9px 10px;border:1px solid #e8ebe4;border-radius:4px;background:#fbfcfa}
+.order-refund-history>strong{font-size:11px;color:#52604e}
+.order-refund-history>div{display:grid;gap:2px;font-size:10px}
+.order-refund-history small{color:#718071}
+.order-finance-dialog>label{display:grid;gap:5px;margin:9px 0;color:#667061;font-size:11px;font-weight:700}
+.order-finance-dialog input,.order-finance-dialog select,.order-finance-dialog textarea{width:100%;min-height:38px;padding:8px 10px;border:1px solid #dfe5dc;border-radius:5px;background:#fff;color:#354034;font:inherit;font-size:12px}
+.order-finance-dialog textarea{resize:vertical;min-height:70px}
