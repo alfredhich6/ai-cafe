@@ -961,6 +961,7 @@ function FinanceWorkspace({
   const orderRows = Array.isArray(overview?.orders) ? overview.orders : [];
   const cogsTotalsByCurrency = Array.isArray(overview?.cogsTotalsByCurrency) ? overview.cogsTotalsByCurrency : [];
   const dailyCogs = Array.isArray(overview?.dailyCogs) ? overview.dailyCogs : [];
+  const refundRows = Array.isArray(overview?.refunds) ? overview.refunds : [];
   const [openingCash, setOpeningCash] = useState('0.00');
   const [timeZoneDraft, setTimeZoneDraft] = useState(timeZone);
   const [countedCash, setCountedCash] = useState('');
@@ -1035,9 +1036,9 @@ function FinanceWorkspace({
     });
   }
 
-  const gross = Number(overview?.grossSales || 0);
+  const gross = Number(overview?.netSales ?? overview?.grossSales ?? 0);
   const collected = Number(overview?.cashCollected || 0) + Number(overview?.cardCollected || 0) + Number(overview?.otherCollected || 0);
-  const previousGross = Number(comparison?.grossSales || 0);
+  const previousGross = Number(comparison?.netSales ?? comparison?.grossSales ?? 0);
   const previousOrders = Number(comparison?.completedOrderCount || 0);
   const averageOrder = overview?.completedOrderCount ? gross / overview.completedOrderCount : null;
   const previousAverage = previousOrders ? previousGross / previousOrders : null;
@@ -1050,11 +1051,14 @@ function FinanceWorkspace({
   }
 
   const kpis = [
-    { label: 'Gross completed sales', value: overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Includes paid and unpaid completed orders.' },
+    { label: 'Gross subtotal', value: overview?.grossSubtotal, comparison: 'Before discounts', hint: 'Original menu value before discounts.' },
+    { label: 'Discounts', value: overview?.discountTotal, comparison: 'Recorded Manager discounts', hint: 'Order-level and item-level discounts.' },
+    { label: 'Net sales after discounts', value: overview?.netSales ?? overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Gross subtotal less recorded discounts.' },
+    { label: 'Refunds recorded', value: overview?.refundTotal, comparison: String(refundRows.length) + ' refund records', hint: 'Refunds recorded during the selected reporting period.' },
     { label: 'Completed orders', value: overview?.completedOrderCount, comparison: delta(Number(overview?.completedOrderCount || 0), previousOrders, value => String(Math.round(value))), hint: 'Cancelled and unfinished orders excluded.' },
     { label: 'Collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Cash + external card terminal + other.' },
     { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders.' },
-    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Gross completed sales ÷ completed orders.' },
+    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Net sales after discounts ÷ completed orders.' },
     { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender only.' },
   ];
 
@@ -1064,7 +1068,7 @@ function FinanceWorkspace({
     { key: 'OTHER', label: 'Other', value: Number(overview?.otherCollected || 0) },
   ];
   const tenderTotal = tenderData.reduce((sum, item) => sum + item.value, 0);
-  const maxDaily = Math.max(1, ...daily.map(item => Number(item.grossSales || 0)));
+  const maxDaily = Math.max(1, ...daily.map(item => Number(item.netSales ?? item.grossSales ?? 0)));
 
   const filteredRows = orderRows.filter(row => {
     const matchesText = !detailQuery.trim() || String(row.publicId).toLowerCase().includes(detailQuery.trim().toLowerCase()) || String(row.orderType).toLowerCase().includes(detailQuery.trim().toLowerCase());
@@ -1136,17 +1140,17 @@ function FinanceWorkspace({
 
     <div className="finance-bi-chart-grid">
       <section className="data-panel finance-bi-panel">
-        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Gross completed sales by café business date.</p></div><span>{daily.length} days</span></div>
-        {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily gross completed sales chart. Select a day to filter order details.">
+        <div className="panel-heading"><div><h2>Daily net sales trend</h2><p className="table-panel-subtitle">Completed order totals after discounts, before refunds.</p></div><span>{daily.length} days</span></div>
+        {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily net sales chart. Select a day to filter order details.">
           {daily.map((item, index) => {
-            const amount = Number(item.grossSales || 0);
+            const amount = Number(item.netSales ?? item.grossSales ?? 0);
             const selected = selectedDay === item.businessDate;
             return <button type="button" key={item.businessDate} className={'finance-day-bar' + (selected ? ' selected' : '')} title={item.businessDate + ': ' + money(amount) + ', ' + item.completedOrderCount + ' completed orders'} aria-pressed={selected} onClick={() => setSelectedDay(selected ? '' : item.businessDate)}>
               <span className="finance-bar-value">{amount ? money(amount) : '—'}</span><span className="finance-bar-track"><span style={{ height: Math.max(amount > 0 ? 4 : 0, (amount / maxDaily) * 100) + '%' }} /></span><span className="finance-bar-label">{index === 0 || index === daily.length - 1 || index % Math.max(1, Math.ceil(daily.length / 7)) === 0 ? new Date(item.businessDate + 'T00:00:00Z').toLocaleDateString(undefined, { day: '2-digit', month: 'short', timeZone: 'UTC' }) : ''}</span>
             </button>;
           })}
         </div> : <p className="panel-empty">No daily data is available for this period.</p>}
-        <p className="finance-footnote">Bars use the same gross-sales definition as the KPI cards. Select a bar to inspect its source orders.</p>
+        <p className="finance-footnote">Bars show net sales after discounts; refunds are reported separately. Select a bar to inspect its source orders.</p>
       </section>
 
       <section className="data-panel finance-bi-panel">
