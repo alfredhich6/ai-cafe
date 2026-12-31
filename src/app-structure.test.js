@@ -693,6 +693,22 @@ test('Purchasing provides searchable supplier history and performance reporting'
   assert.match(styles, /\.purchasing-history-filters/);
 });
 
+test('Orders support Manager discounts, comped orders and auditable refunds', () => {
+  assert.match(app, /canManageDiscounts=\{staffIdentity\?\.role === 'MANAGER'\}/);
+  assert.match(app, /\/staff\/orders\/.*\/discount/);
+  assert.match(app, /\/staff\/orders\/.*\/refunds/);
+  assert.match(app, /refundRequestKey/);
+  assert.match(app, /PARTIALLY_REFUNDED/);
+  assert.match(app, /REFUNDED/);
+  assert.match(app, /COMPED/);
+  assert.match(app, /remainingRefundableAmount/);
+  assert.match(app, /Discount reason:/);
+  assert.match(app, /Refund history/);
+  assert.match(app, /does not automatically restore ingredients or stock/);
+  assert.match(styles, /\.order-refund-history/);
+  assert.match(styles, /\.order-finance-dialog/);
+});
+
 test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {
   assert.match(app, /\['purchasing', 'Purchasing'/);
   assert.match(app, /purchasing: \['SUPPLIER PROCUREMENT', 'Purchasing'/);
