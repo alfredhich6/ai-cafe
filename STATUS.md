@@ -368,3 +368,7 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Existing merged work also covers ingredient/location master data, transfers, waste, counts/adjustments, moving weighted-average valuation, audit history, recipe source locations, theoretical usage/cost estimates and actual COGS reporting.
 - Local Windows SQLite verification is pending. Do not mark Inventory user-verified until the user completes the agreed scenarios.
 - Purchasing remains optional and is tested separately after that module exists.
+
+
+- Frontend PR #88 merged to `main` as `372f0da2480a3b7fbcb824a1a4bcaf840cc70daa`; exact decimal-string recipe conversion replaces JavaScript floating-point g→kg and ml→L arithmetic. Frontend CI run #52920731962 passed API-client/structure tests and the Vite production build.
+- Frontend PR #89 merged to `main` as `cef92af0af0b9de359d6c8403b5be28cbb562c18`; recipe ingredient quantities are validated as positive decimal strings before submission, rejecting zero, negative, malformed and exponent notation. Frontend CI run #52920955863 passed API-client/structure tests and the Vite production build.
