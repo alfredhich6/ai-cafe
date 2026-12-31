@@ -108,6 +108,33 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
   });
   const journalValid = journalForm.effectiveDate && /^[A-Z]{3}$/.test(journalForm.currency.trim().toUpperCase())
     && journalForm.description.trim() && linesValid && totals.debit > 0 && totals.debit === totals.credit;
+  const selectedMappingKey = mappingKeys.find(item => item.mappingKey === mappingForm.mappingKey);
+  const mappingAccounts = activeAccounts.filter(account => account.accountType === selectedMappingKey?.requiredAccountType);
+  const mappingValid = Boolean(selectedMappingKey && mappingAccounts.some(account => account.id === mappingForm.accountId)
+    && mappingForm.effectiveFrom && mappingForm.reason.trim());
+  const openingTotals = useMemo(() => openingForm.lines.reduce((result, line) => {
+    result.debit += amountCents(line.debit) ?? 0;
+    result.credit += amountCents(line.credit) ?? 0;
+    return result;
+  }, { debit: 0, credit: 0 }), [openingForm.lines]);
+  const openingAccountIds = openingForm.lines.map(line => line.accountId).filter(Boolean);
+  const openingLinesValid = openingForm.lines.length > 0 && new Set(openingAccountIds).size === openingAccountIds.length
+    && openingForm.lines.every(line => {
+      const debit = amountCents(line.debit);
+      const credit = amountCents(line.credit);
+      const account = activeAccounts.find(item => item.id === line.accountId);
+      return Boolean(account && (!account.currency || account.currency === openingForm.currency.toUpperCase())
+        && debit !== null && credit !== null && ((debit > 0 && credit === 0) || (credit > 0 && debit === 0)));
+    });
+  const openingDifference = openingTotals.debit - openingTotals.credit;
+  const offsetAccounts = activeAccounts.filter(account => account.accountType === 'EQUITY'
+    && (!account.currency || account.currency === openingForm.currency.toUpperCase())
+    && !openingAccountIds.includes(account.id));
+  const openingCurrencyExists = openingBalances.some(batch => batch.currency === openingForm.currency.toUpperCase());
+  const openingValid = Boolean(openingForm.effectiveDate && /^[A-Z]{3}$/.test(openingForm.currency.trim().toUpperCase())
+    && openingForm.evidence.trim() && openingLinesValid && openingTotals.debit + openingTotals.credit > 0
+    && (openingDifference === 0 || offsetAccounts.some(account => account.id === openingForm.offsetAccountId))
+    && !openingCurrencyExists);
 
   function changeJournal(patch) {
     setJournalForm(current => ({ ...current, ...patch }));
