@@ -3,6 +3,7 @@ import { apiRequest } from './lib/api.js';
 import SupplierInvoiceManagement from './SupplierInvoiceManagement.jsx';
 import SupplierCreditNoteManagement from './SupplierCreditNoteManagement.jsx';
 import SupplierPaymentManagement from './SupplierPaymentManagement.jsx';
+import SupplierHistoryPerformance from './SupplierHistoryPerformance.jsx';
 
 const EMPTY_SUPPLIERS = [];
 const EMPTY_PURCHASE_ORDERS = [];
@@ -356,6 +357,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
     <SupplierInvoiceManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
     <SupplierCreditNoteManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
     <SupplierPaymentManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
+    <SupplierHistoryPerformance suppliers={suppliers} loading={loading} />
 
     <div className="purchasing-order-list">
       <div className="purchasing-lines-heading"><h3>Recent purchase orders</h3><span>{sorted.length} records · latest 200</span></div>
