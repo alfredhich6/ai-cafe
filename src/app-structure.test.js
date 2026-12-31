@@ -693,6 +693,35 @@ test('Purchasing provides searchable supplier history and performance reporting'
   assert.match(styles, /\.purchasing-history-filters/);
 });
 
+test('Finance reports discounts, recorded refunds and net tender closeouts', () => {
+  assert.match(app, /netSalesAfterDiscounts/);
+  assert.match(app, /netSalesAfterRefunds/);
+  assert.match(app, /refundRows/);
+  assert.match(app, /finance-refund-analysis/);
+  assert.match(app, /discountTotal/);
+  assert.match(app, /compedOrderCount/);
+  assert.match(app, /Expected cash after refunds/);
+  assert.match(app, /Net card after refunds/);
+  assert.match(app, /before tax and tips/);
+  assert.match(styles, /\.order-refund-history/);
+});
+
+test('Orders support Manager discounts, comped orders and auditable refunds', () => {
+  assert.match(app, /canManageDiscounts=\{staffIdentity\?\.role === 'MANAGER'\}/);
+  assert.match(app, /\/staff\/orders\/.*\/discount/);
+  assert.match(app, /\/staff\/orders\/.*\/refunds/);
+  assert.match(app, /refundRequestKey/);
+  assert.match(app, /PARTIALLY_REFUNDED/);
+  assert.match(app, /REFUNDED/);
+  assert.match(app, /COMPED/);
+  assert.match(app, /remainingRefundableAmount/);
+  assert.match(app, /Discount reason:/);
+  assert.match(app, /Refund history/);
+  assert.match(app, /does not automatically restore ingredients or stock/);
+  assert.match(styles, /\.order-refund-history/);
+  assert.match(styles, /\.order-finance-dialog/);
+});
+
 test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {
   assert.match(app, /\['purchasing', 'Purchasing'/);
   assert.match(app, /purchasing: \['SUPPLIER PROCUREMENT', 'Purchasing'/);
