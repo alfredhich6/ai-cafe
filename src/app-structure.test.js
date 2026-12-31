@@ -574,6 +574,10 @@ test('Manager Purchasing manages purchase orders without making Inventory depend
   assert.ok(purchasing.includes('Expected delivery'));
   assert.ok(purchasing.includes('Estimated order total'));
   assert.ok(purchasing.includes("apiRequest('/staff/inventory/purchase-packs'"));
+  assert.ok(purchasing.includes("apiRequest('/staff/inventory/ingredients'"));
+  assert.ok(purchasing.includes("request('/staff/inventory/purchase-packs', 'POST'"));
+  assert.ok(purchasing.includes('Supplier purchase packs'));
+  assert.ok(purchasing.includes('Create purchase pack'));
   assert.ok(purchasing.includes("apiRequest('/staff/inventory/locations'"));
   assert.ok(purchasing.includes('Purchase orders and delivery records continue to work without Inventory.'));
   assert.ok(purchasing.includes('A saved link does not post stock yet.'));
