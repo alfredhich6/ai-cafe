@@ -2003,6 +2003,39 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }
   }
 
+
+  async function applyOrderDiscount(id, payload) {
+    setBusyId(id); setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(id) + '/discounts', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('Discount recorded on the order.');
+      setRefresh(value => value + 1);
+      return true;
+    } catch (error) { setNotice(messageFor(error)); return false; }
+    finally { setBusyId(null); }
+  }
+
+  async function recordOrderRefund(id, payload) {
+    setBusyId(id); setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(id) + '/refunds', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('Refund recorded. Return the money through the recorded tender method.');
+      setRefresh(value => value + 1);
+      return true;
+    } catch (error) { setNotice(messageFor(error)); return false; }
+    finally { setBusyId(null); }
+  }
+
   async function retryInventoryCosting(id) {
     setBusyId(id);
     setNotice('');
@@ -2130,7 +2163,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'purchasing' ? <PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} onDiscount={applyOrderDiscount} onRefund={recordOrderRefund} canManageDiscounts={staffIdentity?.role === 'MANAGER'} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
