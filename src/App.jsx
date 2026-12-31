@@ -2,6 +2,7 @@ import Dashboard from './Dashboard.jsx';
 import InventoryValuation from './InventoryValuation.jsx';
 import InventoryRecipeCostEstimates from './InventoryRecipeCostEstimates.jsx';
 import PurchasingManagement from './PurchasingManagement.jsx';
+import TaxSettingsPanel from './TaxSettingsPanel.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
 import { isPositiveDecimalQuantity, recipeEntryUnit, recipeQuantityToStockUnit } from './inventory-units.js';
@@ -219,7 +220,9 @@ function PublicSite({ onStaff }) {
           : menu.items.length === 0 ? <div className="menu-state"><div className="menu-state-icon" aria-hidden="true">✳</div><p className="eyebrow">THE MENU</p><h2>Our menu is being prepared.</h2><p className="menu-state-copy">There are no published menu items yet. Please check back soon.</p></div>
           : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><div className="menu-item-purchase"><strong>{money(item.price)}</strong><button className="add-to-order" disabled={profile?.allowCustomerOrders === false} onClick={() => addToCart(item)}>Add</button></div></article>)}</section>)}</div>}
         {(cart.length > 0 || receipt) && <section className="customer-order-panel" aria-label="Your order">
-          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className={`receipt-payment-state ${receipt.paymentStatus === 'PAID' ? 'is-paid' : 'is-unpaid'}`}><strong>{receipt.paymentStatus === 'PAID' ? 'Payment recorded' : 'Payment not yet recorded'}</strong><span>{receipt.paymentStatus === 'PAID' ? `${receipt.paymentMethod || 'Payment'} · ${money(receipt.paidAmount ?? receipt.total)}` : 'Please pay the café team when collecting or receiving your order.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
+          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className={`receipt-payment-state ${receipt.paymentStatus === 'PAID' ? 'is-paid' : 'is-unpaid'}`}><strong>{receipt.paymentStatus === 'PAID' ? 'Payment recorded' : 'Payment not yet recorded'}</strong><span>{receipt.paymentStatus === 'PAID' ? `${receipt.paymentMethod || 'Payment'} · ${money(receipt.paidAmount ?? receipt.total)}` : 'Please pay the café team when collecting or receiving your order.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div>{receipt.taxConfigured && <div className="receipt-tax-row"><span>{receipt.taxName || 'Tax'} ({receipt.taxRate}%)</span><strong>{money(receipt.taxAmount)}</strong></div>}
+              {Number(receipt.tipAmount || 0) > 0 && <div className="receipt-tax-row"><span>Tip</span><strong>{money(receipt.tipAmount)}</strong></div>}
+              <div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
             : <form className="checkout-form" onSubmit={placeOrder}><div className="checkout-heading"><div><p className="eyebrow">YOUR ORDER</p><h2>Ready when you are.</h2></div><span>{cart.reduce((sum, line) => sum + line.quantity, 0)} items</span></div>
               {cart.map(line => <div className="cart-line" key={line.menuItemId}><div><strong>{line.name}</strong><small>{money(line.price)} each</small></div><div className="quantity-control"><button type="button" aria-label={'Remove one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={'Add one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity + 1)}>+</button></div><strong>{money(Number(line.price) * line.quantity)}</strong></div>)}
               <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => { setOrderType(event.target.value); setTableId(''); }}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label>{orderType === 'DINE_IN' && <label className="checkout-table-field">Choose your table<select required value={tableId} onChange={event => setTableId(event.target.value)}><option value="">Select an available table…</option>{tables.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats</option>)}</select>{tablesLoading && <small role="status">Loading available tables…</small>}{tablesError && <small className="table-load-error" role="alert">{tablesError} <button type="button" className="text-button" onClick={() => setTablesRefresh(value => value + 1)}>Retry</button></small>}{!tablesLoading && !tablesError && !tables.length && <small>No tables are currently marked AVAILABLE. Please check the Tables workspace or ask a member of staff.</small>}</label>}</div>
@@ -409,6 +412,8 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
       <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {order.orderType?.replace('_', ' ') || 'Order'}{order.orderType === 'DINE_IN' && (order.tableId ? ` · Table ${tables.find(table => table.id === order.tableId)?.label || String(order.tableId).slice(0, 8)}` : ' · Table not assigned')}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
       <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}{Number(item.discountTotal || 0) > 0 ? ' · discount -' + money(item.discountTotal) : ''}</span><span>{money(Number(item.unitPrice) * item.quantity - Number(item.discountTotal || 0))}</span></li>)}</ul>
       <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><strong>Total {money(order.total)}</strong></div>
+      {order.taxConfigured && <p className="order-tax-summary">{order.taxName || 'Tax'} · {money(order.taxAmount)} ({order.taxRate}% · {order.taxPricingMode === 'INCLUSIVE' ? 'included in menu prices' : 'added to menu prices'})</p>}
+      {Number(order.tipAmount || 0) > 0 && <p className="order-tax-summary">Tip recorded separately · {money(order.tipAmount)}</p>}
       <div className="order-payment-row">
         {order.paymentStatus === 'PAID'
           ? <div className="order-payment-paid"><strong>Paid</strong><span>{order.paymentMethod || 'Payment recorded'} · {money(order.paidAmount ?? order.total)}{order.paidAt ? ` · ${new Date(order.paidAt).toLocaleString()}` : ''}</span></div>
@@ -1070,13 +1075,17 @@ function FinanceWorkspace({
   const kpis = [
     { label: 'Gross subtotal', value: overview?.grossSubtotal, comparison: 'Before discounts', hint: 'Original menu value before discounts.' },
     { label: 'Discounts', value: overview?.discountTotal, comparison: 'Recorded Manager discounts', hint: 'Order-level and item-level discounts.' },
-    { label: 'Net sales after discounts', value: overview?.netSales ?? overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Gross subtotal less recorded discounts.' },
+    { label: 'Net sales after discounts', value: overview?.netSales ?? overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Sales excluding tax, after recorded discounts; tips are separate.' },
+    { label: 'Tax collected', value: overview?.taxCollected, comparison: 'Tax included in completed orders', hint: 'Tax calculated from each order’s saved tax configuration.' },
+    { label: 'Tips collected', value: overview?.tipsCollected, comparison: 'Separate from sales', hint: 'Tips recorded with paid order completion; not counted as sales revenue.' },
+    { label: 'Tax refunded', value: overview?.taxRefundTotal, comparison: 'Allocated from refunds', hint: 'Tax portion of recorded refunds, allocated proportionally.' },
+    { label: 'Tips refunded', value: overview?.tipRefundTotal, comparison: 'Allocated from refunds', hint: 'Tip portion of recorded refunds, allocated proportionally.' },
     { label: 'Refunds recorded', value: overview?.refundTotal, comparison: String(refundRows.length) + ' refund records', hint: 'Refunds recorded during the selected reporting period.' },
     { label: 'Completed orders', value: overview?.completedOrderCount, comparison: delta(Number(overview?.completedOrderCount || 0), previousOrders, value => String(Math.round(value))), hint: 'Cancelled and unfinished orders excluded.' },
     { label: 'Collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Cash + external card terminal + other.' },
     { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders.' },
-    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Net sales after discounts ÷ completed orders.' },
-    { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender only.' },
+    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Net sales excluding tax ÷ completed orders.' },
+    { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender, including any tip paid in cash.' },
   ];
 
   const tenderData = [
@@ -1149,6 +1158,8 @@ function FinanceWorkspace({
       <label>Business time zone (IANA)<input value={timeZoneDraft} onChange={event => setTimeZoneDraft(event.target.value)} onBlur={() => { const next = timeZoneDraft.trim(); if (next && next !== timeZone) onTimeZoneChange(next); }} aria-label="Business time zone" placeholder="Europe/Berlin" /></label>
       <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh report</button>
     </section>
+
+    <TaxSettingsPanel settings={data?.taxSettings} onSaved={onRefresh} loading={loading} />
 
     {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Auto-refreshes every 30 seconds</span></p>}
     {overview && <section className="finance-bi-kpis" aria-label="Finance key performance indicators">
@@ -1767,6 +1778,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [completionPaid, setCompletionPaid] = useState(false);
   const [completionMethod, setCompletionMethod] = useState('CASH');
   const [completionAmount, setCompletionAmount] = useState('');
+  const [completionTipAmount, setCompletionTipAmount] = useState('0.00');
   const [completionError, setCompletionError] = useState('');
   const [eyebrow, title, description] = copy[section] || copy.overview;
 
@@ -1841,11 +1853,13 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         apiRequest('/staff/finance/closeouts', options),
         apiRequest('/staff/finance/suppliers', options),
         apiRequest('/staff/finance/expenses', options),
-      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses]) => ({
+        apiRequest('/staff/finance/tax-settings', options),
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, taxSettings]) => ({
         overview, comparison, salesAnalysis, summary,
         closeouts: Array.isArray(closeouts) ? closeouts : [],
         suppliers: Array.isArray(suppliers) ? suppliers : [],
         expenses: Array.isArray(expenses) ? expenses : [],
+        taxSettings,
         comparisonFrom, comparisonTo,
       }));
     }
@@ -2002,7 +2016,8 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     setCompletionOrder(order);
     setCompletionPaid(order.paymentStatus === 'PAID');
     setCompletionMethod('CASH');
-    setCompletionAmount(String(order.total ?? ''));
+    setCompletionTipAmount('0.00');
+    setCompletionAmount(String(Number(order.total ?? 0).toFixed(2)));
     setCompletionError('');
   }
 
@@ -2108,15 +2123,17 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     if (completionPaid && !alreadyPaid) {
       const received = Number(completionAmount);
       const total = Number(completionOrder.total);
-      if (!Number.isFinite(received) || received <= 0) {
-        setCompletionError('Enter the amount actually received.');
+      const tip = Number(completionTipAmount || 0);
+      if (!Number.isFinite(tip) || tip < 0) {
+        setCompletionError('Enter a valid non-negative tip amount.');
         return;
       }
-      if (!Number.isFinite(total) || received.toFixed(2) !== total.toFixed(2)) {
-        setCompletionError('This first version records one full tender. The amount received must equal the order total; partial and split tenders are planned for the next payment-ledger increment.');
+      const expected = total + tip;
+      if (!Number.isFinite(received) || received <= 0 || !Number.isFinite(expected) || received.toFixed(2) !== expected.toFixed(2)) {
+        setCompletionError('The recorded tender must equal the order total plus the tip.');
         return;
       }
-      payment = { paid: true, method: completionMethod, amount: received };
+      payment = { paid: true, method: completionMethod, amount: received, tipAmount: tip };
     }
     const completed = await updateOrder(completionOrder.id, 'COMPLETED', payment);
     if (completed) setCompletionOrder(null);
@@ -2217,16 +2234,22 @@ function StaffWorkspace({ section, navigate, onPublic }) {
             <h2 id="order-completion-title">Complete order #{String(completionOrder.id).slice(0, 8)}</h2>
             <p className="order-completion-total">Order total <strong>{money(completionOrder.total)}</strong></p>
             {completionOrder.paymentStatus === 'PAID'
-              ? <div className="order-payment-paid"><strong>Payment already recorded</strong><span>{completionOrder.paymentMethod || 'Tender recorded'} · {money(completionOrder.paidAmount ?? completionOrder.total)}</span></div>
+              ? <div className="order-payment-paid"><strong>Payment already recorded</strong><span>{completionOrder.paymentMethod || 'Tender recorded'} · {money(completionOrder.paidAmount ?? completionOrder.total)} · Tip {money(completionOrder.tipAmount || 0)}</span></div>
               : <fieldset className="order-completion-fieldset">
                 <legend>Has the café received the payment?</legend>
                 <label><input type="radio" name="completion-payment" checked={completionPaid} onChange={() => { setCompletionPaid(true); setCompletionError(''); }} /> Yes, payment received</label>
                 <label><input type="radio" name="completion-payment" checked={!completionPaid} onChange={() => { setCompletionPaid(false); setCompletionError(''); }} /> No, complete as unpaid</label>
                 {completionPaid && <div className="order-completion-tender">
-                  <label>Amount received<input type="number" min="0.01" step="0.01" max={completionOrder.total} value={completionAmount} onChange={event => setCompletionAmount(event.target.value)} required /></label>
+                  <label>Tip amount<input type="number" min="0" step="0.01" value={completionTipAmount} onChange={event => {
+                    const value = event.target.value;
+                    setCompletionTipAmount(value);
+                    const tip = Number(value);
+                    if (Number.isFinite(tip) && tip >= 0) setCompletionAmount((Number(completionOrder.total || 0) + tip).toFixed(2));
+                  }} required /></label>
+                  <label>Total collected (order + tip)<input type="number" value={completionAmount} readOnly /></label>
                   <label>Tender type<select value={completionMethod} onChange={event => setCompletionMethod(event.target.value)}><option value="CASH">Cash</option><option value="CARD">External card terminal</option><option value="OTHER">Other</option></select></label>
                   <p>Card payments are taken on your external terminal. This app only records the tender; it never processes card details.</p>
-                  <p>Initial release: one full tender per order. Partial and split tenders will be added with the tender ledger.</p>
+                  <p>One full tender is recorded for the order total plus tip. Tips are reported separately from sales; partial and split tenders remain future work.</p>
                 </div>}
               </fieldset>}
             {completionError && <p className="inline-error" role="alert">{completionError}</p>}

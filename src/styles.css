@@ -1095,3 +1095,17 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
   color: var(--muted, #777);
   font-size: 0.82rem;
 }
+
+
+/* Tax configuration and transparent order tax/tip breakdown */
+.tax-settings-panel{display:grid;gap:14px}
+.tax-settings-panel .data-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.tax-settings-form{display:grid;gap:12px}
+.tax-config-toggle{display:flex;align-items:center;gap:9px;font-weight:650}
+.tax-config-toggle input{width:18px;height:18px}
+.tax-settings-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tax-settings-fields label{display:grid;gap:6px;font-size:.84rem}
+.tax-settings-fields input,.tax-settings-fields select{width:100%;min-width:0}
+.order-tax-summary{margin:5px 0 0;color:var(--muted,#777);font-size:.82rem}
+.receipt-tax-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--muted,#777);font-size:.88rem}
+@media(max-width:720px){.tax-settings-fields{grid-template-columns:1fr}.tax-settings-panel .data-panel-heading{display:grid}}
