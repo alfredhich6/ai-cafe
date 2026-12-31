@@ -575,3 +575,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - Backend PR #89 merged to main as `a74ae3881a86f6f68d8d09c3d908bb687164416b`; exact-head CI run #52985263139 passed and post-merge backend CI run #52987017332 passed.
 - Frontend PR #115 merged to main as `b41d13bf5aed74516f5a0d48dd6f18d248dd3edd`; exact-head CI run #52984897661 passed and post-merge GitHub Pages build/deployment run #52987116856 passed.
 - Automated backend and frontend checks passed after merge. Local Windows SQLite/browser verification remains deferred by request.
+
+
+## Accounting and Financial Statements — general-ledger foundation (in progress, 2026-12-31)
+
+- [x] Keep accounting inside the existing Finance workspace; no new sidebar item.
+- [x] Add chart-of-accounts management, manual balanced journal posting, reversal controls and currency-separated trial balance.
+- [x] Label the ledger as manual-only and incomplete; do not present a P&L, balance sheet, cash-flow statement or net-profit KPI yet.
+- [ ] Pass exact-head frontend CI and merge with the backend API.
+- [ ] Local Windows browser verification remains deferred.
