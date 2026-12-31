@@ -319,9 +319,12 @@ function StaffOrderEntry({ onCreated }) {
 }
 
 
-function OrderFinancialActions({ order, onDiscount, onRefund, canManage, busy }) {
+function OrderFinancialActions({ order, onDiscount, onRefund, onReverseDiscount, canManage, busy }) {
   const [discountOpen, setDiscountOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
+  const [reversalEntryId, setReversalEntryId] = useState(null);
+  const [reversalReason, setReversalReason] = useState("");
+  const [reversalRequestId, setReversalRequestId] = useState(null);
   const [method, setMethod] = useState("PERCENTAGE");
   const [value, setValue] = useState("10");
   const [itemId, setItemId] = useState("");
@@ -352,12 +355,24 @@ function OrderFinancialActions({ order, onDiscount, onRefund, canManage, busy })
       <label>Reason<input maxLength="500" required value={refundReason} onChange={event => { setRefundReason(event.target.value); setRefundRequestId(null); }} /></label>
       <button className="action-button" disabled={busy}>Record refund</button>
     </form>}
-    {order.discounts?.map(entry => <p key={entry.id}>Discount -{money(entry.appliedAmount)} ({money(entry.amountBefore)} → {money(entry.amountAfter)}) · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
+    {order.discounts?.map(entry => {
+      const isReversal = entry.adjustmentType === "DISCOUNT_REVERSAL";
+      const alreadyReversed = order.discounts.some(candidate => candidate.reversalOfId === entry.id);
+      return <div className="order-adjustment-history" key={entry.id}>
+        <p>{isReversal ? "Discount reversed +" : "Discount -"}{money(entry.appliedAmount)} ({money(entry.amountBefore)} → {money(entry.amountAfter)}) · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}{entry.reversalOfId ? " · Reverses " + String(entry.reversalOfId).slice(0, 8) : ""}</p>
+        {active && entry.adjustmentType === "DISCOUNT" && !alreadyReversed && <button type="button" className="quiet-button" disabled={busy} onClick={() => { setReversalEntryId(reversalEntryId === entry.id ? null : entry.id); setReversalReason(""); setReversalRequestId(null); }}>Reverse this discount</button>}
+        {reversalEntryId === entry.id && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const requestId = reversalRequestId || crypto.randomUUID(); setReversalRequestId(requestId); const ok = await onReverseDiscount(order.id, entry.id, { requestId, reason: reversalReason }); if (ok) { setReversalEntryId(null); setReversalReason(""); setReversalRequestId(null); } }}>
+          <strong>Reverse discount</strong>
+          <label>Reason<input maxLength="500" required value={reversalReason} onChange={event => { setReversalReason(event.target.value); setReversalRequestId(null); }} /></label>
+          <button className="action-button" disabled={busy}>Confirm reversal</button>
+        </form>}
+      </div>;
+    })}
     {order.refunds?.map(entry => <p key={entry.id}>Refund {money(entry.amount)} · {entry.method} · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
   </div>;
 }
 
-function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, onDiscount, onRefund, canManageDiscounts = false, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, onDiscount, onRefund, onReverseDiscount, canManageDiscounts = false, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
@@ -415,7 +430,7 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
       {Number(order.discountTotal || 0) > 0 && <p className="order-discount-summary">Subtotal {money(order.subtotal)} · Discounts -{money(order.discountTotal)}</p>}
-      <OrderFinancialActions order={order} onDiscount={onDiscount} onRefund={onRefund} canManage={canManageDiscounts && !kitchen} busy={busyId === order.id} />
+      <OrderFinancialActions order={order} onDiscount={onDiscount} onRefund={onRefund} onReverseDiscount={onReverseDiscount} canManage={canManageDiscounts && !kitchen} busy={busyId === order.id} />
     </article>)}</div> : <div className="workspace-empty"><div className="empty-mark">⌕</div><p className="eyebrow">{orders.length ? 'NO MATCHES' : 'LIVE ORDER QUEUE'}</p><h2>{orders.length ? 'No orders match these filters' : 'No orders yet'}</h2><p>{orders.length ? 'Try another search term or choose a different status.' : 'Customer orders will appear here as soon as they are submitted.'}</p>{orders.length > 0 && <button className="quiet-button" onClick={() => { setQuery(''); setFilter(kitchen ? 'ACTIVE' : 'ALL'); }}>Clear filters</button>}</div>}
   </div>;
 }
@@ -2031,6 +2046,22 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     finally { setBusyId(null); }
   }
 
+  async function reverseOrderDiscount(id, adjustmentId, payload) {
+    setBusyId(id); setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(id) + '/discounts/' + encodeURIComponent(adjustmentId) + '/reversal', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('Discount reversal recorded. The original discount remains in the audit history.');
+      setRefresh(value => value + 1);
+      return true;
+    } catch (error) { setNotice(messageFor(error)); return false; }
+    finally { setBusyId(null); }
+  }
+
   async function recordOrderRefund(id, payload) {
     setBusyId(id); setNotice('');
     try {
@@ -2174,7 +2205,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'purchasing' ? <PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} onDiscount={applyOrderDiscount} onRefund={recordOrderRefund} canManageDiscounts={staffIdentity?.role === 'MANAGER'} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} onDiscount={applyOrderDiscount} onRefund={recordOrderRefund} onReverseDiscount={reverseOrderDiscount} canManageDiscounts={staffIdentity?.role === 'MANAGER'} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
