@@ -1140,6 +1140,19 @@ function FinanceWorkspace({
       </section>
     </div>
 
+    <section className="data-panel finance-bi-panel finance-refund-analysis">
+      <div className="panel-heading"><div><h2>Refunds recorded in period</h2><p className="table-panel-subtitle">Refunds are reported on the date they were recorded, including refunds for orders completed in earlier periods.</p></div><span>{refundRows.length} refund records · {money(refundTotal)}</span></div>
+      {refundRows.length ? <div className="finance-table-wrap"><table className="finance-table">
+        <thead><tr><th>Refund date</th><th>Order reference</th><th>Method</th><th>Amount</th><th>Reason</th><th>Reference</th><th>Recorded by</th></tr></thead>
+        <tbody>{refundRows.map((refund, index) => <tr key={refund.publicOrderId + ':' + refund.recordedAt + ':' + index}>
+          <td>{refund.businessDate} · {new Date(refund.recordedAt).toLocaleTimeString()}</td>
+          <td><code>{String(refund.publicOrderId).slice(0, 8)}</code></td>
+          <td>{refund.method}</td><td>{money(refund.amount)}</td><td>{refund.reason}</td><td>{refund.reference || '—'}</td><td>{refund.recordedBy}</td>
+        </tr>)}</tbody>
+      </table></div> : <p className="panel-empty">No refunds were recorded in this period.</p>}
+      <p className="finance-footnote">Refunds reduce net sales for the period in which they are recorded. They do not automatically restore stock; physical returns must be recorded separately in Inventory. This report is before tax and tips.</p>
+    </section>
+
     <section className="data-panel finance-bi-panel finance-cogs-analysis">
       <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based ingredient cost recorded when completed orders are fulfilled, including estimated shortage cost when a reliable last-known moving-average value is available.</p></div><span>{(overview?.cogsPostedOrderCount ?? 0) + (overview?.cogsPartiallyCostedOrderCount ?? 0)} orders with recorded COGS</span></div>
       <div className="finance-cogs-coverage" aria-label="Ingredient costing coverage">
@@ -1225,10 +1238,10 @@ function FinanceWorkspace({
 
     {summary?.closeoutStatus === 'OPEN' && <section className="data-panel finance-action-panel">
       <div className="panel-heading"><div><h2>Close and reconcile {businessDate}</h2><p className="table-panel-subtitle">Compare the physical cash count and external terminal batch with recorded tenders.</p></div><span>Open session</span></div>
-      <div className="finance-reconcile-facts"><span>Opening float <strong>{money(summary.openingCash)}</strong></span><span>Expected cash <strong>{money(summary.expectedCash)}</strong></span><span>Recorded card <strong>{money(summary.cardCollected)}</strong></span></div>
+      <div className="finance-reconcile-facts"><span>Opening float <strong>{money(summary.openingCash)}</strong></span><span>Expected cash after refunds <strong>{money(summary.expectedCash)}</strong></span><span>Net card after refunds <strong>{money(summary.cardCollected)}</strong></span><span>Discounts <strong>{money(summary.discountTotal)}</strong></span><span>Refunds <strong>{money(summary.refundTotal)}</strong></span><span>Comped orders <strong>{summary.compedOrderCount ?? 0}</strong></span></div>
       <form className="finance-closeout-form finance-close-form" onSubmit={closeCloseout}>
         <label>Counted cash<input type="number" min="0" step="0.01" value={countedCash} onChange={event => setCountedCash(event.target.value)} required /></label>
-        <label>External card-terminal batch total<input type="number" min="0" step="0.01" value={externalCardBatchTotal} onChange={event => setExternalCardBatchTotal(event.target.value)} required /></label>
+        <label>External card-terminal batch total (net of refunds)<input type="number" min="0" step="0.01" value={externalCardBatchTotal} onChange={event => setExternalCardBatchTotal(event.target.value)} required /></label>
         <label className="finance-wide-field">Variance reason (required if totals do not match)<textarea rows="2" value={varianceReason} onChange={event => setVarianceReason(event.target.value)} maxLength={500} placeholder="Explain any cash or terminal difference." /></label>
         <label className="finance-wide-field">Closeout notes<textarea rows="2" value={notes} onChange={event => setNotes(event.target.value)} maxLength={1000} placeholder="Optional notes for the Manager." /></label>
         <button className="action-button" type="submit" disabled={busy || loading}>{busy ? 'Reconciling…' : 'Close and lock day'}</button>
