@@ -29,6 +29,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
   const [cancelReason, setCancelReason] = useState('');
   const [receivingId, setReceivingId] = useState('');
   const [receiveQuantities, setReceiveQuantities] = useState({});
+  const [receiveActualPrices, setReceiveActualPrices] = useState({});
   const [receiveDate, setReceiveDate] = useState(localDateTime);
   const [receiveReference, setReceiveReference] = useState('');
   const [receiveNotes, setReceiveNotes] = useState('');
@@ -153,6 +154,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
   function openReceiving(order) {
     setReceivingId(order.id);
     setReceiveQuantities(Object.fromEntries(order.lines.map(line => [line.id, String(line.outstandingQuantity ?? line.quantity)])));
+    setReceiveActualPrices({});
     setReceiveDate(localDateTime());
     setReceiveReference('');
     setReceiveNotes('');
@@ -170,6 +172,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
     const lines = order.lines.map(line => ({
       purchaseOrderLineId: line.id,
       quantity: receiveQuantities[line.id] || '0',
+      actualUnitPrice: receiveActualPrices[line.id]?.trim() ? Number(receiveActualPrices[line.id]) : null,
     })).filter(line => Number(line.quantity) > 0);
     if (!lines.length) { setError('Enter a delivered quantity for at least one line.'); return; }
     const payload = {
@@ -188,6 +191,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
       setReceivingId('');
       setReceiveKey('');
       setReceiveQuantities({});
+      setReceiveActualPrices({});
       setHistoryOrderId(completedOrderId);
       try {
         const result = await apiRequest('/staff/purchasing/orders/' + encodeURIComponent(completedOrderId) + '/receipts', { credentials: 'include' });
@@ -201,6 +205,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
   async function retryInventoryPosting(order, receipt, line) {
     const draft = retryFx[line.id] || {};
     const payload = {
+      actualUnitPrice: draft.actualUnitPrice?.trim() ? Number(draft.actualUnitPrice) : null,
       exchangeRateToBase: draft.rate?.trim() ? Number(draft.rate) : null,
       exchangeRateDate: draft.rate?.trim() ? (draft.date || null) : null,
       exchangeRateSource: draft.rate?.trim() ? (draft.source?.trim() || null) : null,
@@ -435,10 +440,11 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
               <label>Rate date<input type="date" value={receiveFxDate} onChange={event => setReceiveFxDate(event.target.value)} /></label>
               <label>Rate source / evidence<input value={receiveFxSource} maxLength={200} onChange={event => setReceiveFxSource(event.target.value)} placeholder="Invoice, bank rate or documented source" /></label>
             </div>}
-            <div className="purchasing-receive-lines">{order.lines.filter(line => Number(line.outstandingQuantity ?? line.quantity) > 0).map(line => <label key={line.id}>
+            <div className="purchasing-receive-lines">{order.lines.filter(line => Number(line.outstandingQuantity ?? line.quantity) > 0).map(line => <div className="purchasing-receive-line" key={line.id}>
               <span><strong>{line.description}</strong><small>Outstanding: {line.outstandingQuantity ?? line.quantity} {line.unit} of {line.quantity} {line.unit}</small></span>
-              <input aria-label={'Delivered quantity for ' + line.description} type="number" min="0" max={line.outstandingQuantity ?? line.quantity} step="0.000001" value={receiveQuantities[line.id] ?? '0'} onChange={event => setReceiveQuantities(current => ({ ...current, [line.id]: event.target.value }))} />
-            </label>)}</div>
+              <label>Delivered quantity<input aria-label={'Delivered quantity for ' + line.description} type="number" min="0" max={line.outstandingQuantity ?? line.quantity} step="0.000001" value={receiveQuantities[line.id] ?? '0'} onChange={event => setReceiveQuantities(current => ({ ...current, [line.id]: event.target.value }))} /></label>
+              <label>Actual unit cost ({order.currency})<input aria-label={'Actual unit cost for ' + line.description} type="number" min="0.000001" step="0.000001" value={receiveActualPrices[line.id] ?? ''} onChange={event => setReceiveActualPrices(current => ({ ...current, [line.id]: event.target.value }))} placeholder="Optional; leave blank if unknown" /></label>
+            </div>)}</div>
             <div className="purchasing-actions"><button className="action-button" type="submit" disabled={Boolean(busy) || !order.lines.some(line => Number(receiveQuantities[line.id]) > 0)}>{busy ? 'Recording…' : 'Save delivery'}</button><button className="text-button" type="button" onClick={() => setReceivingId('')}>Cancel</button></div>
             <small className="finance-footnote">A retry after a network interruption uses the same request key, preventing duplicate receiving records.</small>
           </form>}
@@ -448,11 +454,13 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
               <div><strong>{receipt.reference || 'Delivery receipt'}</strong><small>{new Date(receipt.receivedAt).toLocaleString()} · Recorded by {receipt.createdBy}</small>{receipt.notes && <small>{receipt.notes}</small>}</div>
               <ul>{receipt.lines.map(line => <li key={line.id || line.purchaseOrderLineId}>
                 <strong>{line.description}: {line.receivedQuantity} {line.unit}</strong>
+                {line.actualUnitPrice != null && <small className="purchasing-inventory-status">Actual supplier unit cost recorded: {amount(line.actualUnitPrice)} {order.currency}</small>}
                 <small className="purchasing-inventory-status">Inventory: {String(line.inventoryPostingStatus || 'NOT_LINKED').replaceAll('_', ' ').toLowerCase()}</small>
                 {line.inventoryPostedQuantityBase != null && <small className="purchasing-inventory-status">Stock added: {line.inventoryPostedQuantityBase} base units</small>}
                 {line.inventoryBaseValue != null && <small className="purchasing-inventory-status">Valued at {amount(line.inventoryBaseValue)} {line.inventoryBaseCurrency}</small>}
                 {line.inventoryPostingNote && <small className="purchasing-inventory-status">{line.inventoryPostingNote}</small>}
                 {(line.inventoryPostingStatus === 'POSTED_UNVALUED' || line.inventoryPostingStatus === 'FAILED' || line.inventoryPostingStatus === 'PENDING') && <div className="purchasing-fx-retry">
+                  <label>Actual unit cost ({order.currency})<input type="number" min="0.000001" step="0.000001" value={retryFx[line.id]?.actualUnitPrice || ''} onChange={event => setRetryFx(current => ({ ...current, [line.id]: { ...current[line.id], actualUnitPrice: event.target.value } }))} placeholder={line.actualUnitPrice ?? 'Enter documented cost'} /></label>
                   {order.currency !== inventoryBaseCurrency && <><label>Exchange rate ({order.currency} → {inventoryBaseCurrency})<input type="number" min="0.000000000001" step="0.000000000001" value={retryFx[line.id]?.rate || ''} onChange={event => setRetryFx(current => ({ ...current, [line.id]: { ...current[line.id], rate: event.target.value } }))} placeholder="Documented rate" /></label>
                     <label>Rate date<input type="date" value={retryFx[line.id]?.date || today()} onChange={event => setRetryFx(current => ({ ...current, [line.id]: { ...current[line.id], date: event.target.value } }))} /></label>
                     <label>Rate source<input value={retryFx[line.id]?.source || ''} maxLength={200} onChange={event => setRetryFx(current => ({ ...current, [line.id]: { ...current[line.id], source: event.target.value } }))} placeholder="Invoice or rate source" /></label></>}
