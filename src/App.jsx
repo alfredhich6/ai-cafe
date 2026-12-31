@@ -1101,8 +1101,8 @@ function FinanceWorkspace({
       ['Generated at (UTC)', generatedAt],
       ['Applied filters', 'search=' + detailQuery, 'paymentStatus=' + detailStatus, 'tender=' + selectedTender, 'businessDate=' + (selectedDay || 'all')],
       [],
-      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
-      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
+      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross subtotal', 'Discount total', 'Net sales after discounts', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
+      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.subtotal, row.discountTotal, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
     ];
     const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1233,7 +1233,7 @@ function FinanceWorkspace({
       <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Gross {money(filteredTotal)}</span><span>Collected {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span></div>
       {filteredRows.length ? <div className="finance-table-wrap"><table className="finance-table finance-order-table">
         <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
-        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
+        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Net sales after discounts</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.publicId}>
           <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{['POSTED', 'PARTIALLY_COSTED'].includes(row.inventoryCostingStatus) && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
         </tr>)}</tbody>
