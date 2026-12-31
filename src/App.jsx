@@ -2221,6 +2221,39 @@ function StaffWorkspace({ section, navigate, onPublic }) {
             </div>
           </form>
         </div>}
+        {discountOrder && <div className="order-completion-backdrop">
+          <form className="order-completion-dialog order-finance-dialog" role="dialog" aria-modal="true" aria-labelledby="order-discount-title" onSubmit={submitOrderDiscount}>
+            <p className="eyebrow">MANAGER APPROVAL</p>
+            <h2 id="order-discount-title">Apply discount to order #{String(discountOrder.id).slice(0, 8)}</h2>
+            <p className="order-completion-total">Current subtotal <strong>{money(discountOrder.subtotal ?? discountOrder.total)}</strong></p>
+            <label>Discount type<select value={discountType} onChange={event => setDiscountType(event.target.value)}><option value="PERCENTAGE">Percentage</option><option value="FIXED_AMOUNT">Fixed amount</option></select></label>
+            <label>{discountType === 'PERCENTAGE' ? 'Discount percentage' : 'Discount amount'}<input type="number" min="0.01" step="0.01" max={discountType === 'PERCENTAGE' ? 100 : Number(discountOrder.subtotal ?? discountOrder.total)} value={discountValue} onChange={event => setDiscountValue(event.target.value)} required /></label>
+            <label>Reason for discount<textarea value={discountReason} maxLength={500} onChange={event => setDiscountReason(event.target.value)} placeholder="Required audit reason" required rows={3} /></label>
+            <p className="finance-footnote">One discount per order. A 100% discount creates a comped order. This applies to the current order subtotal; tax is not calculated by this feature.</p>
+            {discountError && <p className="inline-error" role="alert">{discountError}</p>}
+            <div className="order-completion-actions">
+              <button type="button" className="quiet-button" disabled={busyId === discountOrder.id} onClick={() => setDiscountOrder(null)}>Cancel</button>
+              <button type="submit" className="action-button" disabled={busyId === discountOrder.id}>{busyId === discountOrder.id ? 'Applying…' : 'Apply discount'}</button>
+            </div>
+          </form>
+        </div>}
+        {refundOrder && <div className="order-completion-backdrop">
+          <form className="order-completion-dialog order-finance-dialog" role="dialog" aria-modal="true" aria-labelledby="order-refund-title" onSubmit={submitOrderRefund}>
+            <p className="eyebrow">MANAGER APPROVAL</p>
+            <h2 id="order-refund-title">Refund order #{String(refundOrder.id).slice(0, 8)}</h2>
+            <p className="order-completion-total">Remaining refundable <strong>{money(refundOrder.remainingRefundableAmount)}</strong></p>
+            <label>Refund amount<input type="number" min="0.01" step="0.01" max={refundOrder.remainingRefundableAmount} value={refundAmount} onChange={event => setRefundAmount(event.target.value)} required /></label>
+            <label>Refund method<select value={refundMethod} onChange={event => setRefundMethod(event.target.value)}><option value="CASH">Cash</option><option value="CARD">External card terminal</option><option value="OTHER">Other</option></select></label>
+            <label>Reason for refund<textarea value={refundReason} maxLength={500} onChange={event => setRefundReason(event.target.value)} placeholder="Required audit reason" required rows={3} /></label>
+            <label>Refund reference<input value={refundReference} maxLength={120} onChange={event => setRefundReference(event.target.value)} placeholder="Optional terminal / cash reference" /></label>
+            <p className="finance-footnote">Refunds are recorded only; this does not automatically restore ingredients or stock. Record any physical return separately in Inventory. Retrying the same submission is protected against duplicate refunds.</p>
+            {refundError && <p className="inline-error" role="alert">{refundError}</p>}
+            <div className="order-completion-actions">
+              <button type="button" className="quiet-button" disabled={busyId === refundOrder.id} onClick={() => setRefundOrder(null)}>Cancel</button>
+              <button type="submit" className="action-button" disabled={busyId === refundOrder.id}>{busyId === refundOrder.id ? 'Recording…' : 'Record refund'}</button>
+            </div>
+          </form>
+        </div>}
         {notice && <p className="notice-message" role="status">{notice}</p>}
         <footer className="staff-footer"><span>AI CAFÉ OPERATIONS</span><span>Permissions are enforced by the café backend.</span></footer>
       </main>
