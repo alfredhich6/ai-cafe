@@ -350,8 +350,8 @@ function OrderFinancialActions({ order, onDiscount, onRefund, canManage }) {
       <label>Reason<input maxLength="500" required value={refundReason} onChange={event => setRefundReason(event.target.value)} /></label>
       <button className="action-button">Record refund</button>
     </form>}
-    {order.discounts?.map(entry => <p key={entry.id}>Discount -{money(entry.appliedAmount)} · {entry.reason}</p>)}
-    {order.refunds?.map(entry => <p key={entry.id}>Refund {money(entry.amount)} · {entry.method} · {entry.reason}</p>)}
+    {order.discounts?.map(entry => <p key={entry.id}>Discount -{money(entry.appliedAmount)} ({money(entry.amountBefore)} → {money(entry.amountAfter)}) · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
+    {order.refunds?.map(entry => <p key={entry.id}>Refund {money(entry.amount)} · {entry.method} · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
   </div>;
 }
 
