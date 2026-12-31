@@ -821,6 +821,12 @@ test('accounting workspace records one evidence-backed opening balance batch per
 });
 
 
+test('accounting source monitor distinguishes inventory valuation adjustments', () => {
+  assert.match(accountingSourcePostings, /type === 'INVENTORY_ADJUSTMENT'\) return 'Inventory valuation'/);
+  assert.match(accountingSourcePostings, /priced receipts, waste, count reductions and evidence-backed count gains/);
+  assert.match(accountingSourcePostings, /base-currency revaluations are not auto-posted/);
+});
+
 test('accounting source monitor distinguishes inventory COGS from sales and refunds', () => {
   assert.match(accountingSourcePostings, /function sourceLabel\(type\)/);
   assert.match(accountingSourcePostings, /type === 'INVENTORY_COGS'\) return 'Inventory COGS'/);
