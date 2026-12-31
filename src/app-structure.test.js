@@ -733,5 +733,5 @@ test('does not present gross order totals as tax-excluded net sales when tax is 
   assert.match(app, /Not assessed for \$\{overview\?\.taxNotAssessedOrderCount/);
   assert.match(app, /taxAssessmentStatus/);
   assert.match(app, /Unassessed days show gross order totals/);
-  assert.match(app, /Unavailable if any order has no tax assessment/);
+  assert.match(app, /unavailable if any order has no tax assessment/i);
 });
