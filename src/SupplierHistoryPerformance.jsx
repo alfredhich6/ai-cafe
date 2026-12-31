@@ -116,6 +116,10 @@ export default function SupplierHistoryPerformance({ suppliers = [], loading = f
           {order.invoices.map(invoice => <div className="purchasing-history-invoice" key={invoice.id}>
             <span><strong>{invoice.invoiceNumber}</strong><small>{invoice.invoiceDate} · Due {invoice.dueDate || 'not set'} · {invoice.status}</small></span>
             <span><small>Invoice {money(invoice.invoiceTotal)} · Credits {money(invoice.creditedAmount)} · Paid {money(invoice.paidAmount)}</small><strong>Outstanding {money(invoice.outstandingAmount)} {invoice.currency}</strong></span>
+            {(invoice.credits?.length > 0 || invoice.payments?.length > 0) && <div className="purchasing-history-financial-events">
+              {invoice.credits?.map((credit, index) => <small key={'credit-' + index}>Credit {credit.creditNoteNumber} · {credit.creditDate} · {money(credit.amount)} {credit.currency} · {credit.status}</small>)}
+              {invoice.payments?.map((payment, index) => <small key={'payment-' + index}>Payment {payment.paymentDate} · {payment.method.replaceAll('_', ' ')} · {money(payment.amount)} {invoice.currency}{payment.reference ? ' · ' + payment.reference : ''}</small>)}
+            </div>}
           </div>)}
         </div>}
       </article>) : <p className="panel-empty">{loaded ? 'No purchase history matches these filters.' : 'Select filters and search to view supplier purchase history.'}</p>}
