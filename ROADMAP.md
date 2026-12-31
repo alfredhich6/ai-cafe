@@ -563,3 +563,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - Local Windows SQLite/browser verification remains deferred.
 
 **Next Finance milestone:** Expenses integration. Keep expense bills, tax, payments and outstanding balances grouped by currency; do not combine them with ingredient COGS or label a net-profit figure until accounting treatment and category overlap are controlled.
+
+
+## Finance — Expenses reporting (implementation in progress, 2026-12-31)
+
+- [x] Extend the existing Finance expense register with date-filtered reporting by currency and category.
+- [x] Show incurred net/tax/gross bills, payments recorded in the period, and outstanding balances at period end.
+- [x] Show overdue aging without combining different currencies.
+- [x] Keep standalone expense bills separate from Purchasing supplier invoices and ingredient COGS; do not imply net profit.
+- [ ] Pass frontend CI on the exact PR head and merge with the matching backend API.
+- [ ] Local Windows SQLite/browser verification remains deferred.
