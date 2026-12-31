@@ -451,24 +451,21 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Backend contract changes and both database migration tracks are on the matching backend feature branch. Frontend CI and local browser verification are pending.
 
 
-## Finance — Discounts and refunds (in progress)
-- Added Manager-only discount and refund controls inside existing Orders cards; no sidebar item was added.
-- Supports order-level and item-level fixed/percentage discounts, reason capture, discounted totals, and an audit history showing the actor and timestamp.
-- Supports partial and full refunds for completed paid orders, showing the collected amount, prior refunds and remaining refundable balance.
-- Finance dashboard now separates gross subtotal, discounts, net sales after discounts and refund activity, including refund audit rows. Backend CI/merge and local browser verification remain pending; discount reversal/amendment workflow is still outstanding.
+## Finance — Discounts and refunds (implemented and merged)
+- Manager-only order-level and item-level fixed/percentage discounts are available before completion, with reasons and audit history.
+- Partial/full refunds are recorded for completed paid orders, capped at collected amount, with method, reason, and history.
+- Finance dashboard separates gross subtotal, discounts, net sales after discounts and refund activity.
+- Backend PR #82 and frontend PR #108 merged; exact-head CI passed.
 
+## Finance discount/refund retry protection (implemented and merged)
+- Request UUIDs and backend payload fingerprints make same-payload retries idempotent; changed-payload reuse is rejected.
+- Backend PR #83 and frontend PR #109 merged; CI passed.
 
-## Finance discount/refund retry protection — implementation in review
-- Discount and refund forms generate a request UUID and reuse it when the same submission is retried after a network or server error.
-- Editing any submitted field clears the previous UUID so the changed payload receives a new key. Successful submissions clear the key.
-- Backend fingerprint validation and unique request-ID persistence are being added in the paired backend change. CI and merge are pending; no local browser or SQLite verification is claimed.
-
-
-## Auditable discount reversals — in progress
-- Manager order cards can reverse an original order-level or item-level discount before order completion.
-- Reversal requires a reason, reuses the same request ID on retries, and is displayed as a separate compensating audit entry linked to the original discount. The original discount history is retained.
-- A discount already reversed cannot be reversed again. Backend CI and frontend CI are pending; no local browser or SQLite verification is claimed.
-
+## Auditable discount reversals (implemented and merged)
+- Manager can reverse an original order/item discount before completion with a required reason. The original remains immutable and a linked compensating audit entry records the reversal.
+- Each original discount can be reversed once; reversal requests are idempotent.
+- Backend PR #84 and frontend PR #110 merged. Post-merge backend verify and frontend build/deploy workflows passed.
+- Local Windows SQLite and browser end-to-end testing is intentionally deferred until the user requests the local test phase.
 
 ## Finance milestone update — Discounts and Refunds complete (2026-12-31)
 
@@ -484,3 +481,11 @@ This update supersedes earlier entries in this document that describe discount/r
 - [ ] Local Windows SQLite and browser workflow verification is intentionally deferred to the owner's later test session. Do not mark local verification complete until the owner reports the results.
 
 **Next Finance development milestone:** Tax and Tips. Keep tax configuration optional and distinguish not configured/not assessed from a genuine zero rate. Preserve explicit tax/tip amounts and currency; do not infer statutory rates or rewrite historical transactions.
+
+
+## Finance milestone update — Discounts and Refunds complete (2026-12-31)
+
+- Implementation, merge and online CI verification are complete for discounts, refunds, retry safety and auditable discount reversals.
+- Backend post-merge verify passed; frontend post-merge build and GitHub Pages deployment passed.
+- Local Windows SQLite and browser workflow verification is intentionally deferred to the owner's later test session. Do not mark local verification complete until results are reported.
+- Next Finance development milestone: Tax and Tips.
