@@ -11,6 +11,7 @@ const supplierInvoices = await readFile(new URL('./SupplierInvoiceManagement.jsx
 const supplierCreditNotes = await readFile(new URL('./SupplierCreditNoteManagement.jsx', import.meta.url), 'utf8');
 const supplierPayments = await readFile(new URL('./SupplierPaymentManagement.jsx', import.meta.url), 'utf8');
 const supplierHistory = await readFile(new URL('./SupplierHistoryPerformance.jsx', import.meta.url), 'utf8');
+const taxSettingsPanel = await readFile(new URL('./TaxSettingsPanel.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -704,4 +705,23 @@ test('Purchasing has its own Manager workspace and is no longer embedded in Fina
   const finance = app.slice(financeStart, financeEnd);
   assert.doesNotMatch(finance, /<PurchasingManagement/);
   assert.match(app, /apiRequest\('\/staff\/purchasing\/orders', options\)/);
+});
+
+
+test('configures optional café tax without assuming a statutory rate', () => {
+  assert.match(app, /apiRequest\('\/staff\/finance\/tax-settings', options\)/);
+  assert.match(app, /TaxSettingsPanel settings=\{data\?\.taxSettings\}/);
+  assert.match(taxSettingsPanel, /configured, name: name\.trim\(\), rate: numericRate, pricingMode/);
+  assert.match(taxSettingsPanel, /INCLUSIVE/);
+  assert.match(taxSettingsPanel, /EXCLUSIVE/);
+  assert.match(taxSettingsPanel, /configured 0% rate is recorded as assessed/);
+});
+
+test('records tips separately during the existing order completion action', () => {
+  assert.match(app, /tipAmount: tip/);
+  assert.match(app, /Total collected \(order \+ tip\)/);
+  assert.match(app, /Tips collected/);
+  assert.match(app, /Tax collected/);
+  assert.match(app, /Tax refunded/);
+  assert.match(app, /Tips refunded/);
 });
