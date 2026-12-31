@@ -429,10 +429,17 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Frontend CI is being rerun after fixing structural assertions; backend PR #75 passed backend CI before documentation updates.
 
 
-## Supplier payments and accounts payable — frontend implementation in progress
+## Supplier payments and accounts payable — implemented; local verification pending
 - Add a Manager-facing supplier payment form to the dedicated Purchasing workspace.
 - Allow partial payment and allocation across multiple recorded invoices belonging to one supplier and one currency.
 - Keep a payment request key stable across retries; show immutable payment history and allocations.
 - Show invoice paid/outstanding balances and currency-separated accounts-payable aging, including invoices without due dates and supplier credit balances.
 - Backend PR #77 is the required API dependency. No payment gateway or FX conversion is used.
-- CI and merge are pending; verify the workflow locally on Windows SQLite after both PRs merge.
+- Frontend PR #102 passed exact-head CI and merged. Verify the workflow locally on Windows SQLite after backend PR #77 and frontend PR #102 are pulled.
+
+
+## Supplier purchase history and performance — frontend implementation in progress
+- Add searchable purchase history to Staff Workspace → Purchasing using the existing supplier directory.
+- Show purchase-order lines, delivery receipt history, supplier invoices, credits and paid/outstanding balances together.
+- Add supplier performance summaries for on-time deliveries, average lead time, invoice matching and currency-separated spend.
+- Backend PR dependency is being developed in parallel; frontend CI and merge are pending.
