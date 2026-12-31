@@ -355,7 +355,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
 
     <SupplierInvoiceManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
     <SupplierCreditNoteManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
-    <SupplierPaymentManagement onRefresh={onRefresh} loading={loading} />
+    <SupplierPaymentManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
 
     <div className="purchasing-order-list">
       <div className="purchasing-lines-heading"><h3>Recent purchase orders</h3><span>{sorted.length} records · latest 200</span></div>
