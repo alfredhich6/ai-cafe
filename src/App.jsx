@@ -1999,7 +1999,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     setRefundMethod(order.paymentMethod || 'CARD');
     setRefundReason('');
     setRefundReference('');
-    setRefundRequestKey(globalThis.crypto?.randomUUID?.() || ('refund-' + Date.now() + '-' + Math.random().toString(36).slice(2)));
+
     setRefundError('');
   }
 
