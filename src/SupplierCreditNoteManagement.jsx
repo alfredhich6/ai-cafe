@@ -102,6 +102,10 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
   async function saveDraft(event) {
     event.preventDefault();
     const lines = form.lines.filter(line => Number(line.creditedQuantity) > 0 || Number(line.creditAmount) > 0);
+    if (Number(form.taxCreditAmount) > Number(selectedInvoice?.remainingCreditableTax ?? 0)) {
+      setError('Tax credit exceeds the remaining tax amount on the supplier invoice.');
+      return;
+    }
     const invalidLine = lines.find(line => Number(line.creditedQuantity) > Number(line.remainingQuantity)
       || Number(line.creditAmount) > Number(line.remainingAmount)
       || (Number(line.creditedQuantity) > 0 && Number(line.creditAmount) <= 0));
@@ -191,12 +195,12 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
         </select></label>
         <label>Credit note number<input value={form.creditNoteNumber} maxLength={120} onChange={event => setForm(current => ({ ...current, creditNoteNumber: event.target.value }))} required /></label>
         <label>Credit date<input type="date" value={form.creditDate} onChange={event => setForm(current => ({ ...current, creditDate: event.target.value }))} required /></label>
-        <label>Tax credit amount ({selectedInvoice?.currency || 'currency'})<input type="number" min="0" step="0.01" value={form.taxCreditAmount} onChange={event => setForm(current => ({ ...current, taxCreditAmount: event.target.value }))} required placeholder="Enter tax credit from note" /></label>
+        <label>Tax credit amount ({selectedInvoice?.currency || 'currency'})<input type="number" min="0" max={selectedInvoice?.remainingCreditableTax} step="0.01" value={form.taxCreditAmount} onChange={event => setForm(current => ({ ...current, taxCreditAmount: event.target.value }))} required placeholder="Enter tax credit from note" /></label>
         <label>Notes<input value={form.notes} maxLength={1000} onChange={event => setForm(current => ({ ...current, notes: event.target.value }))} placeholder="Reason for credit or return reference" /></label>
       </div>
 
       <div className="purchasing-lines-heading"><h4>Credited invoice lines</h4></div>
-      {selectedInvoice && <p className="finance-footnote">Currency is inherited from the original invoice ({selectedInvoice.currency}). Credited quantities and amounts cannot exceed the remaining invoiced quantities and line values.</p>}
+      {selectedInvoice && <p className="finance-footnote">Currency is inherited from the original invoice ({selectedInvoice.currency}). Credited quantities, line amounts and tax cannot exceed the remaining invoice balances (tax remaining: {amount(selectedInvoice.remainingCreditableTax)} {selectedInvoice.currency}).</p>}
       <div className="purchasing-credit-lines">
         {form.lines.map((line, index) => <div className="purchasing-credit-line" key={line.supplierInvoiceLineId}>
           <div><strong>{line.description}</strong><small>Original: {line.originalQuantity} {line.unit} · {amount(line.originalLineAmount)} {selectedInvoice?.currency || ''}</small><small>Remaining creditable: {line.remainingQuantity} {line.unit} · {amount(line.remainingAmount)} {selectedInvoice?.currency || ''}</small></div>
