@@ -13,14 +13,15 @@ export default function TaxSettingsPanel({ settings, onSaved, loading = false })
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
-    if (!settings) return;
+    if (!settings || dirty) return;
     setConfigured(Boolean(settings.configured));
     setName(settings.name || 'Tax');
     setRate(String(settings.rate ?? '0'));
     setPricingMode(settings.pricingMode || 'EXCLUSIVE');
-  }, [settings]);
+  }, [settings, dirty]);
 
   async function save(event) {
     event.preventDefault();
@@ -45,6 +46,7 @@ export default function TaxSettingsPanel({ settings, onSaved, loading = false })
         body: JSON.stringify({ configured, name: name.trim(), rate: numericRate, pricingMode }),
       });
       setNotice(saved.configured ? 'Tax settings saved. New orders will use this tax configuration.' : 'Tax is disabled. New orders will be marked not assessed.');
+      setDirty(false);
       onSaved?.();
     } catch (requestError) {
       setError(messageFor(requestError));
@@ -61,11 +63,11 @@ export default function TaxSettingsPanel({ settings, onSaved, loading = false })
       <span className={configured ? 'status-pill status-active' : 'status-pill'}>{configured ? 'Configured' : 'Not configured'}</span>
     </div>
     <form className="tax-settings-form" onSubmit={save}>
-      <label className="tax-config-toggle"><input type="checkbox" checked={configured} onChange={event => setConfigured(event.target.checked)} /> Enable tax for new orders</label>
+      <label className="tax-config-toggle"><input type="checkbox" checked={configured} onChange={event => { setConfigured(event.target.checked); setDirty(true); }} /> Enable tax for new orders</label>
       <div className="tax-settings-fields">
-        <label>Tax name<input value={name} onChange={event => setName(event.target.value)} maxLength={80} required /></label>
-        <label>Rate (%)<input type="number" min="0" max="100" step="0.0001" value={rate} onChange={event => setRate(event.target.value)} required /></label>
-        <label>Menu price treatment<select value={pricingMode} onChange={event => setPricingMode(event.target.value)}>
+        <label>Tax name<input value={name} onChange={event => { setName(event.target.value); setDirty(true); }} maxLength={80} required /></label>
+        <label>Rate (%)<input type="number" min="0" max="100" step="0.0001" value={rate} onChange={event => { setRate(event.target.value); setDirty(true); }} required /></label>
+        <label>Menu price treatment<select value={pricingMode} onChange={event => { setPricingMode(event.target.value); setDirty(true); }}>
           <option value="INCLUSIVE">Tax included in menu prices</option>
           <option value="EXCLUSIVE">Add tax to menu prices</option>
         </select></label>
