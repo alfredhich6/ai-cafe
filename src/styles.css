@@ -1042,3 +1042,6 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-history-invoice>span:last-child{text-align:right}
 @media(max-width:950px){.purchasing-history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-performance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.purchasing-performance-spend>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.purchasing-history-filters{grid-template-columns:1fr}.purchasing-performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-history-lines>div{grid-template-columns:minmax(0,1fr) auto}.purchasing-history-lines>div>strong{grid-column:2}.purchasing-history-receipt,.purchasing-history-invoice{grid-template-columns:1fr}.purchasing-history-invoice>span:last-child{text-align:left}}
+
+.purchasing-history-financial-events{display:grid;gap:4px;padding-top:5px}
+.purchasing-history-financial-events small{color:#718071;font-size:10px}
