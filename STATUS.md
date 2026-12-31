@@ -354,3 +354,21 @@ Next implementation work should begin with the first Accounting/BI increment in 
 - Backend PR #68 merged as `9db42ceef0fd64b596e2777f35eb65434b30aa0b`; Backend CI run #52764259054 passed.
 - Frontend PR #86 merged as `f1260a86ac69af98ce751589e98adbbf7f35f91d`; Frontend CI run #52764174217 passed API-client/structure tests and the Vite production build.
 - Local Windows SQLite verification remains required before considering this behavior complete.
+
+
+## Inventory implementation handoff — 2026-12-31
+
+The planned Inventory coding scope is implemented and merged across frontend and backend. Remaining work is local Windows SQLite/browser verification; no new Inventory feature is being held for that test pass.
+
+- Frontend PR #82 removes supplier and purchase-pack dependencies from Inventory and adds supplier-independent manual receipts; CI passed.
+- Frontend PR #83 fixes Inventory valuation detail navigation; CI passed.
+- Frontend PR #85 clarifies recipe yield and ingredient quantity units, with gram/millilitre entry converted to canonical stock units; CI passed.
+- Frontend PR #86 displays PARTIALLY_COSTED status, costing notes and COGS in order/Finance reporting, including CSV support; CI passed.
+- Backend PR #67 provides supplier-independent manual receipts; backend PR #68 supports item-level partial recipe costing; backend PR #69 estimates shortage COGS at the pre-issue moving average without inventing stock movements or asset value. All are merged with CI passed.
+- Existing merged work also covers ingredient/location master data, transfers, waste, counts/adjustments, moving weighted-average valuation, audit history, recipe source locations, theoretical usage/cost estimates and actual COGS reporting.
+- Local Windows SQLite verification is pending. Do not mark Inventory user-verified until the user completes the agreed scenarios.
+- Purchasing remains optional and is tested separately after that module exists.
+
+
+- Frontend PR #88 merged to `main` as `372f0da2480a3b7fbcb824a1a4bcaf840cc70daa`; exact decimal-string recipe conversion replaces JavaScript floating-point g→kg and ml→L arithmetic. Frontend CI run #52920731962 passed API-client/structure tests and the Vite production build.
+- Frontend PR #89 merged to `main` as `cef92af0af0b9de359d6c8403b5be28cbb562c18`; recipe ingredient quantities are validated as positive decimal strings before submission, rejecting zero, negative, malformed and exponent notation. Frontend CI run #52920955863 passed API-client/structure tests and the Vite production build.

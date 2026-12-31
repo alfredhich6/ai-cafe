@@ -280,10 +280,10 @@ The first two inventory foundations are implemented and merged:
 4. [x] Recipe/BOM definitions with ingredient quantities in canonical base units, yields and menu-item links (backend PR #33; frontend PR #53; versioned and append-only, both merged with CI passing).
 5. [x] Theoretical usage from completed sales, actual stock-count variance and waste analysis (backend PR #35; frontend PR #55; recipe revisions snapshotted on new order lines, legacy unmapped sales explicit, waste/count variance by location; both merged with CI passing).
 6. [x] Link each supplier receipt to its exact append-only supplier price record (backend PR #37; frontend PR #57; SQLite V14/PostgreSQL V20; optional source linkage, existing unpriced receipts remain valid; both merged with CI passing).
-7. [ ] Receipt price coverage report (implementation in review on `feature/inventory-cost-coverage`): identify priced/unpriced delivery quantities and observed purchase unit prices separately by currency and location, without valuing stock.
-8. [ ] Inventory valuation and COGS only after selecting and documenting a costing method (e.g. moving weighted average or FIFO), defining base currency/tax/landed-cost and opening-balance policy, and validating historical coverage. No unsupported profit or margin figures.
+7. [x] Receipt price coverage reporting was implemented in the earlier stock-receipt increment; supplier purchase-price coverage and supplier-linked purchasing analysis belong to the optional Purchasing workspace, not the independent Inventory workflow.
+8. [x] Inventory valuation and actual ingredient COGS are implemented using the selected moving weighted-average method, configurable base currency, evidence-backed opening valuation, and explicit unknown/partial-cost coverage. Contribution margin and profit remain deferred until sales currency and transaction-level discounts/refunds/tax/tips are complete.
 
-The stock-movement ledger tracks quantities and preserves the exact supplier-price source for priced receipts. The receipt price coverage report is implemented; it does not allocate cost to inventory. No inventory valuation, FIFO/weighted-average costing, recipe costing, COGS, margin or profit is claimed.
+The stock-movement ledger tracks quantities and preserves source evidence. Supplier price history/coverage is optional Purchasing functionality. Inventory valuation, recipe costing and actual ingredient COGS are implemented; no unsupported margin or net-profit metric is claimed.
 
 
 ## Costing policy decisions — 2026-12-30
@@ -292,16 +292,16 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - Initial inventory valuation base currency: EUR.
 - Base currency is configurable for future changes, but a change must be a controlled, auditable revaluation. It must not rewrite source invoice currencies, historic exchange rates or prior-period valuation snapshots.
 - Foreign-currency receipts must capture a Manager-entered exchange rate and the resulting base-currency cost at receipt time. No automatic FX lookup or inferred conversion.
-- Valuation is not yet implemented. Existing unpriced receipts and stock quantities must remain explicitly unvalued until a documented opening-cost process is applied; never invent cost or profit.
+- Valuation is implemented. Existing unpriced receipts and stock quantities remain explicitly unvalued until documented opening-cost or count-gain evidence is applied; never invent cost or profit.
 
 
 ## Inventory valuation — moving weighted average
-- [ ] Backend costing settings and append-only valuation ledger, with per-ingredient/per-location state.
-- [ ] Manager opening valuation for existing stock; preserve explicitly unvalued quantities where cost evidence is missing.
-- [ ] Receipt valuation with manual FX rate for foreign-currency supplier prices; no automatic/inferred FX.
-- [ ] Waste, transfer and count valuation; preserve transfer value and disclose unvalued count gains.
-- [ ] Manager UI for valuation state, opening valuation, receipt FX, and audit history.
-- [ ] Controlled effective-dated base-currency revaluation. EUR is initial, not permanent.
+- [x] Backend costing settings and append-only valuation ledger, with per-ingredient/per-location state.
+- [x] Manager opening valuation for existing stock; preserve explicitly unvalued quantities where cost evidence is missing.
+- [x] Receipt valuation with manual FX rate for foreign-currency supplier prices; no automatic/inferred FX.
+- [x] Waste, transfer and count valuation; preserve transfer value and disclose unvalued count gains.
+- [x] Manager UI for valuation state, opening valuation, receipt FX, and audit history.
+- [x] Controlled effective-dated base-currency revaluation. EUR is initial, not permanent.
 - Do not claim tax-adjusted landed costs, recipe cost, COGS, margin or profit until source records and workflows support them.
 
 
@@ -314,7 +314,7 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - No recipe cost, COGS, margin or profit is claimed by this increment.
 
 
-## Base-currency control UI — implementation in review
+## Base-currency control UI — delivered
 - [x] Complete Manager form and audit-history integration (frontend PR #68; backend PR #50).
 - The form requires a manual rate, effective rate date, source/evidence, reason and explicit confirmation. It is disabled when the loaded balance list contains unvalued on-hand stock or out-of-sync balances; the backend remains authoritative.
 - Historical receipt events and supplier invoice records remain unchanged. No automatic FX lookup.
@@ -328,7 +328,7 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 ## Location-based recipe cost estimate UI
 - [x] Add a Manager Inventory panel to select an active stock location and view the latest recipe version's current theoretical cost estimate (frontend PR #72; backend PR #59).
 - [x] Display batch/per-menu-unit cost only when all ingredient valuations are synchronized; show line-level missing valuation status and coverage otherwise.
-- [ ] Keep estimate distinct from actual sale COGS, margin and profit. Backend dependency: PR #59.
+- [x] Keep estimate distinct from actual sale COGS, margin and profit; actual sale COGS is a separate immutable order-level record.
 
 
 ## Recipe ingredient source-location UI
@@ -339,7 +339,7 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 ## Recipe-based COGS at order completion
 - [x] Show actual ingredient COGS for fully costed completed orders.
 - [x] Issue recipe-tracked items independently when another sold item has no recipe; mark the order PARTIALLY_COSTED.
-- [x] On stock shortage, issue only available stock down to zero; never create negative stock or cost the missing quantity.
+- [x] On stock shortage, issue only available stock down to zero; never create negative stock. Where a synchronized positive valued balance provides a reliable pre-issue average, include an explicitly disclosed estimated shortage cost in PARTIALLY_COSTED order COGS (backend PR #69); otherwise leave the shortage unvalued.
 - [x] Physically issue available unvalued stock while excluding its unknown cost from COGS and explaining the valuation gap.
 - [x] Show costing coverage and partial COGS in completed orders and Finance reporting.
 - [x] Keep historical orders NOT_ASSESSED rather than backfilling costs.
@@ -348,9 +348,9 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 
 
 ## Actual COGS reporting UI
-- [ ] Show actual posted ingredient COGS by currency and business date in Finance; distinguish pending and historical not-assessed orders.
-- [ ] Include order-level COGS status/amount/currency and costing note in the filtered CSV export.
-- Backend dependency: backend branch `feature/finance-actual-cogs-report`.
+- [x] Show actual ingredient COGS by currency and business date in Finance; distinguish posted, partially costed, pending and historical not-assessed orders.
+- [x] Include order-level COGS status/amount/currency and costing note in the filtered CSV export (frontend PR #86).
+- Backend reporting dependency is merged; frontend implementation is merged in PR #86.
 
 
 ## Inventory-only completion and verification
@@ -358,6 +358,22 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [x] Remove supplier and purchase-pack API calls from the Inventory workspace data-loading path.
 - [x] Add a supplier-independent manual stock receipt form with optional documented total value in the current inventory base currency.
 - [x] Keep supplier packs, supplier price history and supplier-linked receipts out of the Inventory UI; these are reserved for the optional Purchasing workspace.
-- [ ] Pass frontend and backend CI on the matching pull requests.
+- [x] Pass frontend and backend CI on the matching pull requests (backend PRs #67–#69; frontend PRs #82, #83, #85 and #86; all required CI passed).
 - [ ] Complete the local Windows SQLite Inventory-only scenario before marking Inventory complete.
 - [ ] After Purchasing is implemented, test (1) integrated Purchasing receipts into Inventory and (2) Purchasing workflows independently.
+
+
+## Inventory planned development — implementation complete (2026-12-31)
+
+All planned Inventory coding is implemented and merged. Only the local Windows SQLite end-to-end verification remains before the module is signed off.
+
+- [x] Ingredient/location master data, stock ledger, manual supplier-independent receipts, transfers, waste, counts and adjustments.
+- [x] Moving weighted-average valuation, opening valuation, receipt FX provenance, evidence-backed count-gain valuation, audit history and controlled base-currency revaluation.
+- [x] Recipe/BOM versioning, canonical stock-unit conversion, source-location assignment, theoretical usage and location-based recipe cost estimates; recipe quantity conversions use exact decimal-string arithmetic and positive-decimal validation (frontend PRs #88 and #89).
+- [x] Order-completion stock issue and actual ingredient COGS, including mixed recipe/no-recipe orders, insufficient-stock handling and estimated shortage COGS where a reliable positive valued average exists.
+- [x] Finance COGS coverage, status, order drill-down and filtered CSV details (frontend PR #86).
+- [x] Inventory operates independently of supplier and Purchasing APIs; manual receipts do not require a supplier.
+- [x] Frontend and backend implementation PRs passed CI: backend #67–#69; frontend #82, #83, #85, #86, #88 and #89.
+- [ ] Local Windows SQLite/browser verification and fresh/existing database migration checks.
+- [ ] After optional Purchasing is implemented, test supplier-linked receipts flowing into Inventory and test Purchasing independently.
+- Contribution margin/net profit is not an Inventory deliverable yet; it depends on shared sales currency and complete transaction-level discount/refund/tax/tip records.
