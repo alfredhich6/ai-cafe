@@ -601,12 +601,12 @@ This update supersedes earlier entries in this document that describe discount/r
 
 
 
-## Accounting — Stage C1 source posting monitor (in progress, 2026-12-31)
+## Accounting — Stage C1 source posting monitor merged (2026-12-31)
 
 - [x] Add Manager view of automatic sale/refund source posting outcomes, currencies, source references and linked journal IDs.
 - [x] Show blocked reasons and append-only attempt history.
 - [x] Add Manager retry controls for blocked events; posted/excluded events cannot be retried into duplicate journals.
 - [x] Include loading, error, empty and responsive states.
-- [ ] Merge after backend sales/tender posting APIs are merged and frontend exact-head CI passes.
+- [x] Frontend PR #120 merged as `c9fc35975020710a3adddd197d57ae5ae3b02a58`; exact-head CI passed on `2f5171c151d4609dc83189dd14a23c38330069c7` (run 53009945203). Post-merge frontend workflow is pending.
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
