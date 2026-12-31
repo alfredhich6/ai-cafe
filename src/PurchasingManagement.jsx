@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from './lib/api.js';
+import SupplierInvoiceManagement from './SupplierInvoiceManagement.jsx';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const localDateTime = () => {
@@ -348,6 +349,8 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
 
+    <SupplierInvoiceManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
+
     <div className="purchasing-order-list">
       <div className="purchasing-lines-heading"><h3>Recent purchase orders</h3><span>{sorted.length} records · latest 200</span></div>
       {sorted.length ? sorted.map(order => {
@@ -387,7 +390,7 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
                     </select>
                   </label>
                   <button type="button" className="text-button" onClick={() => saveInventoryMapping(order, line)} disabled={Boolean(busy) || !matchingPacks.length && !line.inventoryPurchasePackId || !activeLocations.length && !line.inventoryLocationId}>Save inventory link</button>
-                  <small>Optional. The pack must belong to this supplier and use the same unit as the order line. A saved link does not post stock yet.</small>
+                  <small>Optional. The pack must belong to this supplier and use the same unit as the order line. Mapped deliveries post stock to the selected location when the delivery is recorded.</small>
                 </>}
               </div>}
               {inventoryOptionsReady && received > 0 && !line.inventoryPurchasePackId && <small className="purchasing-received-note">Inventory link unavailable for this line because a delivery has already been recorded.</small>}
