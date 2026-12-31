@@ -1341,13 +1341,13 @@ function FinanceWorkspace({
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
     </section>
-    <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} onRefresh={onRefresh} loading={loading} />
+    <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} expenseReport={data?.expenseReport} onRefresh={onRefresh} loading={loading} />
     <p className="finance-footnote">Sales and closeout figures are based on completed orders and recorded tenders. Expense records are entered separately and are not yet included in profit, COGS, tax reporting or formal accounts. The first release supports one café-wide cash session per business date; multiple tills and audited closeout reopening remain future work.</p>
   </div>;
 }
 
 
-function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading = false }) {
+function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRefresh, loading = false }) {
   const [supplierForm, setSupplierForm] = useState({ name: '', contactName: '', email: '', phone: '' });
   const [billForm, setBillForm] = useState({
     supplierId: '', invoiceNumber: '', description: '', category: 'INGREDIENTS',
@@ -1424,7 +1424,26 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading 
 
   const sortedExpenses = [...expenses].sort((a, b) => String(b.incurredDate).localeCompare(String(a.incurredDate)));
   return <section className="data-panel expense-bookkeeping">
-    <div className="panel-heading"><div><p className="eyebrow">COST RECORDS</p><h2>Suppliers & expenses</h2><p className="table-panel-subtitle">Record supplier bills and actual payments. These records are not yet included in profit calculations.</p></div><span>{suppliers.length} suppliers · {expenses.length} bills</span></div>
+    <div className="panel-heading"><div><p className="eyebrow">COST RECORDS</p><h2>Suppliers & expenses</h2><p className="table-panel-subtitle">Record supplier bills and actual payments. Expense reporting is separate from ingredient contribution; no net-profit figure is calculated.</p></div><span>{suppliers.length} suppliers · {expenses.length} bills</span></div>
+    {Array.isArray(expenseReport?.currencies) && expenseReport.currencies.length > 0 && <section className="expense-report-summary" aria-label="Expense report">
+      <div className="panel-heading"><div><h3>Expense report by currency</h3><p className="table-panel-subtitle">Bills by incurred date; payment activity by payment date.</p></div><span>{expenseReport.billCount} bills · {expenseReport.paymentCount} payments</span></div>
+      <div className="finance-table-wrap"><table className="finance-table">
+        <thead><tr><th>Currency</th><th>Bills</th><th>Net expense</th><th>Tax</th><th>Gross expense</th><th>Paid against these bills (to date)</th><th>Outstanding now</th><th>Overdue</th><th>Payments in period</th></tr></thead>
+        <tbody>{expenseReport.currencies.map(row => <tr key={row.currency}>
+          <td><strong>{row.currency}</strong></td><td>{row.billCount}</td><td>{money(row.netAmount)} {row.currency}</td><td>{money(row.taxAmount)} {row.currency}</td><td>{money(row.grossAmount)} {row.currency}</td>
+          <td>{money(row.paidAgainstPeriodBillsToDate)} {row.currency}</td><td>{money(row.outstandingNow)} {row.currency}</td><td>{row.overdueBillCount} · {money(row.overdueOutstanding)} {row.currency}</td><td>{money(row.paymentsRecordedInPeriod)} {row.currency} ({row.paymentCount})</td>
+        </tr>)}</tbody>
+      </table></div>
+      {Array.isArray(expenseReport.categories) && expenseReport.categories.length > 0 && <><div className="panel-heading expense-list-heading"><div><h4>Expense categories</h4></div></div>
+        <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Currency</th><th>Category</th><th>Bills</th><th>Gross expense</th><th>Outstanding now</th></tr></thead>
+          <tbody>{expenseReport.categories.map(row => <tr key={row.currency + '|' + row.category}><td>{row.currency}</td><td>{row.category}</td><td>{row.billCount}</td><td>{money(row.grossAmount)} {row.currency}</td><td>{money(row.outstandingNow)} {row.currency}</td></tr>)}</tbody>
+        </table></div></>}
+      {Array.isArray(expenseReport.paymentsByMethod) && expenseReport.paymentsByMethod.length > 0 && <><div className="panel-heading expense-list-heading"><div><h4>Payments by method</h4></div></div>
+        <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Currency</th><th>Method</th><th>Payments</th><th>Amount</th></tr></thead>
+          <tbody>{expenseReport.paymentsByMethod.map(row => <tr key={row.currency + '|' + row.method}><td>{row.currency}</td><td>{row.method}</td><td>{row.paymentCount}</td><td>{money(row.amount)} {row.currency}</td></tr>)}</tbody>
+        </table></div></>}
+      <p className="finance-footnote">{expenseReport.reportingBasis}</p><p className="finance-footnote">{expenseReport.reportingNotes}</p>
+    </section>}
     <div className="expense-entry-grid">
       <form className="expense-form" onSubmit={createSupplier}>
         <h3>Add supplier</h3>
@@ -1884,8 +1903,9 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         apiRequest('/staff/finance/expenses', options),
         apiRequest('/staff/finance/tax-settings', options),
         apiRequest('/staff/finance/profitability?' + currentQuery.toString(), options),
-      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, taxSettings, profitability]) => ({
-        overview, comparison, salesAnalysis, summary, profitability,
+        apiRequest('/staff/finance/expense-report?' + currentQuery.toString(), options),
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, taxSettings, profitability, expenseReport]) => ({
+        overview, comparison, salesAnalysis, summary, profitability, expenseReport,
         closeouts: Array.isArray(closeouts) ? closeouts : [],
         suppliers: Array.isArray(suppliers) ? suppliers : [],
         expenses: Array.isArray(expenses) ? expenses : [],
