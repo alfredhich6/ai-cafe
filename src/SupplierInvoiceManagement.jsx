@@ -221,6 +221,8 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
         </div>
         <div className="purchasing-invoice-card-lines">{invoice.lines.map(line => <div key={line.id}>
           <span><strong>{line.description}</strong><small>{line.quantity} {line.unit} invoiced · {line.currentlyReceivedQuantity} {line.unit} received now · {line.cumulativeInvoicedQuantity} {line.unit} cumulatively invoiced</small>
+            {line.receivedQuantityAtRecord != null && <small>Received when invoice was recorded: {line.receivedQuantityAtRecord} {line.unit}</small>}
+            {Number(line.previouslyInvoicedQuantity) > 0 && <small>Previously invoiced: {line.previouslyInvoicedQuantity} {line.unit}</small>}
             {line.matchNote && <small>{line.matchNote}</small>}
           </span>
           <small>{amount(line.unitPrice)} × {line.quantity} {line.unit}</small>
