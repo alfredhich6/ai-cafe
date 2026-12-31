@@ -745,3 +745,15 @@ test('loads and displays currency-safe ingredient contribution reporting', () =>
   assert.match(app, /Contribution is not net profit/);
   assert.match(app, /COGS is never converted using an inferred exchange rate/);
 });
+
+
+test('integrates expense bills and payments into Finance without cross-currency or profit assumptions', () => {
+  assert.match(app, /\/staff\/finance\/expense-report/);
+  assert.match(app, /Expense report by currency/);
+  assert.match(app, /Paid against these bills \(to date\)/);
+  assert.match(app, /Payments in period/);
+  assert.match(app, /Expense categories/);
+  assert.match(app, /Payments by method/);
+  assert.match(app, /Expense reporting is separate from ingredient contribution/);
+  assert.match(app, /no net-profit figure is calculated/);
+});
