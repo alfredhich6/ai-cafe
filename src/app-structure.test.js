@@ -12,6 +12,7 @@ const supplierCreditNotes = await readFile(new URL('./SupplierCreditNoteManageme
 const supplierPayments = await readFile(new URL('./SupplierPaymentManagement.jsx', import.meta.url), 'utf8');
 const supplierHistory = await readFile(new URL('./SupplierHistoryPerformance.jsx', import.meta.url), 'utf8');
 const taxSettingsPanel = await readFile(new URL('./TaxSettingsPanel.jsx', import.meta.url), 'utf8');
+const accountingLedger = await readFile(new URL('./AccountingLedger.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -756,4 +757,35 @@ test('integrates expense bills and payments into Finance without cross-currency 
   assert.match(app, /Payments by method/);
   assert.match(app, /Expense reporting is separate from ingredient contribution/);
   assert.match(app, /no net-profit figure is calculated/);
+});
+
+
+test('integrates the Manager-only accounting ledger into the existing Finance workspace', () => {
+  assert.match(app, /import AccountingLedger from '\.\/AccountingLedger\.jsx'/);
+  assert.match(app, /<AccountingLedger enabled=\{canManageAccounting\} onRefresh=\{onRefresh\} \/>/);
+  assert.match(app, /canManageAccounting=\{staffIdentity\?\.role === 'MANAGER'\}/);
+  assert.match(accountingLedger, /if \(!enabled\) return null/);
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/accounts/);
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/journals/);
+});
+
+test('accounting ledger supports balanced drafts, posting and linked immutable reversals', () => {
+  assert.match(accountingLedger, /totals\.debit === totals\.credit/);
+  assert.match(accountingLedger, /Create journal draft/);
+  assert.match(accountingLedger, /Post journal/);
+  assert.match(accountingLedger, /Reverse journal/);
+  assert.match(accountingLedger, /requestId: journalRequestId/);
+  assert.match(accountingLedger, /requestId: reverseRequestId/);
+  assert.match(accountingLedger, /original entry remains unchanged/);
+  assert.match(accountingLedger, /Posted entries are immutable/);
+});
+
+test('accounting ledger exposes loading, empty and error states and responsive layouts', () => {
+  assert.match(accountingLedger, /Loading accounting records/);
+  assert.match(accountingLedger, /No accounts have been created yet/);
+  assert.match(accountingLedger, /No journals in this date range/);
+  assert.match(accountingLedger, /role="alert"/);
+  assert.match(styles, /\.accounting-ledger-grid/);
+  assert.match(styles, /@media\(max-width:980px\)\{\.accounting-ledger-grid/);
+  assert.match(styles, /@media\(max-width:560px\)\{\.accounting-form-grid/);
 });
