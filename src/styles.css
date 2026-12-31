@@ -778,3 +778,71 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
     width:100%;
   }
 }
+
+
+/* Inventory setup intro: restore the padded, considered panel treatment. */
+.inventory-workspace .inventory-intro.data-panel{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  min-width:0;
+  padding:24px 28px;
+  border:1px solid #e1e7dd;
+  border-left:4px solid #789477;
+  border-radius:8px;
+  background:linear-gradient(115deg,#f7f9f4 0%,#fff 72%);
+  box-shadow:0 3px 12px rgba(37,52,39,.045);
+}
+.inventory-workspace .inventory-intro>div{
+  min-width:0;
+  display:grid;
+  gap:0;
+}
+.inventory-workspace .inventory-intro .eyebrow{
+  margin:0 0 7px;
+  color:#71816d;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.13em;
+  line-height:1.4;
+}
+.inventory-workspace .inventory-intro h2{
+  margin:0 0 7px;
+  color:#29352b;
+  line-height:1.2;
+}
+.inventory-workspace .inventory-intro .table-panel-subtitle{
+  margin:0;
+  max-width:680px;
+  color:#687367;
+  font-size:12px;
+  line-height:1.65;
+}
+.inventory-workspace .inventory-intro>span{
+  flex:0 0 auto;
+  padding:8px 11px;
+  border:1px solid #e2e9df;
+  border-radius:999px;
+  background:#f7faf5;
+  color:#596b56;
+  font-size:10px;
+  font-weight:650;
+  line-height:1.4;
+  white-space:nowrap;
+}
+@media(max-width:720px){
+  .inventory-workspace .inventory-intro.data-panel{
+    align-items:flex-start;
+    gap:14px;
+    padding:20px;
+  }
+  .inventory-workspace .inventory-intro>span{
+    white-space:normal;
+  }
+}
+@media(max-width:520px){
+  .inventory-workspace .inventory-intro.data-panel{
+    padding:17px;
+  }
+}
