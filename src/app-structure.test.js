@@ -821,6 +821,13 @@ test('accounting workspace records one evidence-backed opening balance batch per
 });
 
 
+test('accounting source monitor distinguishes inventory COGS from sales and refunds', () => {
+  assert.match(accountingSourcePostings, /function sourceLabel\(type\)/);
+  assert.match(accountingSourcePostings, /type === 'INVENTORY_COGS'\) return 'Inventory COGS'/);
+  assert.match(accountingSourcePostings, /Estimated shortage costs are excluded from Inventory asset postings/);
+  assert.match(accountingSourcePostings, /actual valued inventory issues/);
+});
+
 test('accounting workspace monitors automatic sales and refund postings with safe retries', () => {
   assert.match(accountingLedger, /import AccountingSourcePostings from '\.\/AccountingSourcePostings\.jsx'/);
   assert.match(accountingLedger, /<AccountingSourcePostings enabled=\{enabled\} \/>/);
