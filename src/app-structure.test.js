@@ -12,6 +12,7 @@ const supplierCreditNotes = await readFile(new URL('./SupplierCreditNoteManageme
 const supplierPayments = await readFile(new URL('./SupplierPaymentManagement.jsx', import.meta.url), 'utf8');
 const supplierHistory = await readFile(new URL('./SupplierHistoryPerformance.jsx', import.meta.url), 'utf8');
 const taxSettingsPanel = await readFile(new URL('./TaxSettingsPanel.jsx', import.meta.url), 'utf8');
+const accountingLedger = await readFile(new URL('./AccountingLedger.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -756,4 +757,24 @@ test('integrates expense bills and payments into Finance without cross-currency 
   assert.match(app, /Payments by method/);
   assert.match(app, /Expense reporting is separate from ingredient contribution/);
   assert.match(app, /no net-profit figure is calculated/);
+});
+
+test('Finance Stage A exposes chart-of-accounts and draft-post-reversal controls without claiming statements', () => {
+  assert.match(app, /import AccountingLedger from '\.\/AccountingLedger\.jsx'/);
+  assert.match(app, /<AccountingLedger \/>/);
+  assert.doesNotMatch(app, /\['accounting',\s*'Accounting'/);
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/accounts/);
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/journals/);
+  assert.match(accountingLedger, /\/post/);
+  assert.match(accountingLedger, /\/reverse/);
+  assert.match(accountingLedger, /Chart of accounts/);
+  assert.match(accountingLedger, /Create a journal draft/);
+  assert.match(accountingLedger, /Save draft/);
+  assert.match(accountingLedger, /Post journal/);
+  assert.match(accountingLedger, /Reverse this journal/);
+  assert.match(accountingLedger, /Manual journals/);
+  assert.match(accountingLedger, /not a complete ledger or a set of financial statements/);
+  assert.doesNotMatch(accountingLedger, /Trial balance/);
+  assert.match(styles, /\.accounting-grid/);
+  assert.match(styles, /\.accounting-journal-card/);
 });
