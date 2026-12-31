@@ -391,3 +391,21 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Keeps the request key stable during an in-form retry so an interrupted request can be safely retried without duplicating a receipt.
 - No Inventory endpoints are called; receipt-to-stock mapping remains a later optional increment.
 - Frontend CI run #219 passed. Backend PR #72 must pass before this UI is merged.
+
+
+## Purchasing delivery receiving — merged (2026-12-31)
+
+- Backend PR #72 merged to `main` as `8b23d83c697d79560410ec90c39b89311a484c03`; backend CI run #292 passed.
+- Frontend PR #95 merged to `main` as `c5198b2d7a207c0c7fffdaaebdd81b9b98e70a4b`; frontend CI run #220 passed.
+- Submitted purchase orders now show received/outstanding quantities and derived receiving status. Managers can record partial/final delivery quantities, timestamp, delivery reference and notes, then inspect immutable receipt history.
+- Receipt request keys and payload fingerprints make retries safe; over-receiving is rejected. Orders with any recorded delivery cannot be cancelled; returns/credits require a separate auditable workflow.
+- Receiving intentionally does not yet create Inventory stock movements or update moving weighted-average valuation. Inventory mapping/stock integration remains a separate optional increment.
+
+## Dedicated Purchasing workspace — implementation in progress
+
+- Branch: `feature/purchasing-workspace-navigation`.
+- Move Purchase Orders out of Finance into a dedicated Manager-only Purchasing navigation tab.
+- The Purchasing tab loads the existing supplier directory and purchase-order/receiving records; no duplicate supplier data is created.
+- Finance retains sales reporting, closeouts and expense bookkeeping. Inventory remains independent.
+- Existing purchase orders and delivery-receiving workflows are reused; this is a navigation relocation, not a second purchasing system.
+- CI and merge are pending. Local browser verification remains required.
