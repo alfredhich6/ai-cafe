@@ -893,6 +893,10 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-receive-fields label,.purchasing-receive-lines label{display:grid;gap:6px;min-width:0;color:#667061;font-size:10px;font-weight:700}
 .purchasing-receive-fields input,.purchasing-receive-lines input{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
 .purchasing-receive-lines{display:grid;gap:8px}
+.purchasing-receive-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) minmax(140px,190px);align-items:end;gap:10px;padding:9px 0;border-top:1px solid #e8ebe4}
+.purchasing-receive-line>span{display:grid;gap:4px;color:#465246;font-size:11px}
+.purchasing-receive-line label{display:grid;gap:6px;min-width:0;color:#667061;font-size:10px;font-weight:700}
+.purchasing-receive-line input{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
 .purchasing-receive-lines label{grid-template-columns:minmax(0,1fr) minmax(110px,180px);align-items:center;padding:9px 0;border-top:1px solid #e8ebe4}
 .purchasing-receive-lines label>span{display:grid;gap:4px}
 .purchasing-receive-lines small,.purchasing-history-entry small{color:#879083;font-size:10px;font-weight:400}
@@ -902,7 +906,7 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-history-entry>div{display:grid;align-content:start;gap:4px}
 .purchasing-history-entry ul{margin:0;padding-left:18px;color:#465246;font-size:11px}
 @media(max-width:700px){.purchasing-receive-fields{grid-template-columns:1fr 1fr}.purchasing-history-entry{grid-template-columns:1fr}}
-@media(max-width:520px){.purchasing-status-group{justify-content:flex-start}.purchasing-receive-fields{grid-template-columns:1fr}.purchasing-receive-lines label{grid-template-columns:minmax(0,1fr) 100px}.purchasing-receive-form{padding:11px}}
+@media(max-width:520px){.purchasing-receive-line{grid-template-columns:1fr 1fr}.purchasing-receive-line>span{grid-column:1/-1}.purchasing-status-group{justify-content:flex-start}.purchasing-receive-fields{grid-template-columns:1fr}.purchasing-receive-lines label{grid-template-columns:minmax(0,1fr) 100px}.purchasing-receive-form{padding:11px}}
 
 
 /* Optional line-level Purchasing to Inventory mapping */
