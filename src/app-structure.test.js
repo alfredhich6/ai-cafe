@@ -9,6 +9,7 @@ const recipeCostEstimates = await readFile(new URL('./InventoryRecipeCostEstimat
 const purchasing = await readFile(new URL('./PurchasingManagement.jsx', import.meta.url), 'utf8');
 const supplierInvoices = await readFile(new URL('./SupplierInvoiceManagement.jsx', import.meta.url), 'utf8');
 const supplierCreditNotes = await readFile(new URL('./SupplierCreditNoteManagement.jsx', import.meta.url), 'utf8');
+const supplierPayments = await readFile(new URL('./SupplierPaymentManagement.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -649,9 +650,29 @@ test('Purchasing records supplier credits against invoices without changing Inve
   assert.match(supplierCreditNotes, /does not change Inventory stock/);
   assert.doesNotMatch(supplierCreditNotes, /\/staff\/inventory\//);
   assert.match(supplierInvoices, /creditedAmount/);
-  assert.match(supplierInvoices, /netPayableAmount/);
+  assert.match(supplierCreditNotes, /netPayableAmount/);
+  assert.match(supplierInvoices, /outstandingAmount/);
   assert.match(styles, /\.purchasing-credit-panel/);
   assert.match(styles, /\.purchasing-credit-status-recorded/);
+});
+
+test('Purchasing records supplier payments and shows currency-separated accounts payable aging', () => {
+  assert.ok(purchasing.includes("import SupplierPaymentManagement from './SupplierPaymentManagement.jsx'"));
+  assert.match(purchasing, /<SupplierPaymentManagement purchaseOrders=\{purchaseOrders\}/);
+  assert.match(supplierPayments, /\/staff\/purchasing\/payments/);
+  assert.match(supplierPayments, /\/staff\/purchasing\/payables\?asOf=/);
+  assert.match(supplierPayments, /Record supplier payment/);
+  assert.match(supplierPayments, /Invoice allocations/);
+  assert.match(supplierPayments, /BANK_TRANSFER/);
+  assert.match(supplierPayments, /Accounts payable aging/);
+  assert.match(supplierPayments, /No due date/);
+  assert.match(supplierPayments, /Supplier credit/);
+  assert.match(supplierPayments, /cannot mix suppliers or currencies/);
+  assert.match(supplierInvoices, /invoice\.paidAmount/);
+  assert.match(supplierInvoices, /invoice\.outstandingAmount/);
+  assert.doesNotMatch(supplierPayments, /\/staff\/inventory\//);
+  assert.match(styles, /\.purchasing-aging-grid/);
+  assert.match(styles, /\.purchasing-payment-allocation/);
 });
 
 test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {

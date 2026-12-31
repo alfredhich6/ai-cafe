@@ -984,3 +984,30 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-credit-status-void{background:#f8e9e6;color:#9a4134}
 @media(max-width:850px){.purchasing-credit-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.purchasing-credit-fields,.purchasing-credit-line{grid-template-columns:1fr}}
+
+
+/* Supplier payment allocation and accounts-payable aging */
+.purchasing-payment-panel{display:grid;gap:14px;margin:18px 0;padding:14px;border:1px solid #e8ebe4;border-radius:6px;background:#fff}
+.purchasing-payment-form,.purchasing-payables{display:grid;gap:12px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fbfcfa}
+.purchasing-payment-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.purchasing-payment-fields label,.purchasing-payment-allocation label,.purchasing-asof{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700;min-width:0}
+.purchasing-payment-fields input,.purchasing-payment-fields select,.purchasing-payment-allocation input,.purchasing-payment-allocation select,.purchasing-asof input{width:100%;min-width:0;min-height:35px;padding:7px 8px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.purchasing-payment-allocations,.purchasing-payment-history,.purchasing-payables-list{display:grid;gap:8px}
+.purchasing-payment-allocation{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(110px,.7fr) auto;gap:10px;align-items:end;padding:9px;border:1px solid #e8ebe4;border-radius:4px;background:#fff}
+.purchasing-payment-allocation>small{grid-column:1/-1;color:#718071;font-size:10px}
+.purchasing-payables-currency,.purchasing-payment-card{display:grid;gap:10px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fff}
+.purchasing-asof{min-width:150px}
+.purchasing-aging-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.purchasing-aging-grid>div{display:grid;gap:4px;padding:9px;border:1px solid #e8ebe4;border-radius:4px;background:#fbfcfa;min-width:0}
+.purchasing-aging-grid small,.purchasing-payable-row small{color:#718071;font-size:10px}
+.purchasing-aging-grid strong{font-size:12px;overflow-wrap:anywhere}
+.purchasing-payable-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef0eb}
+.purchasing-payable-row:last-child{border-bottom:0}
+.purchasing-payable-row>span{display:grid;gap:3px;min-width:0}
+.purchasing-payable-row>span:last-child{text-align:right}
+.purchasing-credit-balance{color:#8a5c2c}
+.purchasing-payment-card-lines{display:grid;gap:6px}
+.purchasing-payment-card-lines>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef0eb}
+.purchasing-payment-card-lines>div:last-child{border-bottom:0}
+@media(max-width:850px){.purchasing-payment-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-aging-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.purchasing-payment-fields,.purchasing-payment-allocation{grid-template-columns:1fr}.purchasing-aging-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-payable-row{grid-template-columns:1fr}.purchasing-payable-row>span:last-child{text-align:left}}
