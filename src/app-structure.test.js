@@ -379,7 +379,7 @@ test('Manager Finance loads and records supplier bills and append-only expense p
 
 test('Manager Inventory works independently without Purchasing or supplier records', () => {
   assert.ok(app.includes("['inventory', 'Inventory', '▣']"));
-  assert.ok(app.includes("!['finance', 'inventory'].includes(id) || staffIdentity?.role === 'MANAGER'"));
+  assert.ok(app.includes("!['finance', 'inventory', 'purchasing'].includes(id) || staffIdentity?.role === 'MANAGER'"));
   assert.ok(app.includes("apiRequest('/staff/inventory/ingredients', options)"));
   assert.ok(app.includes("apiRequest('/staff/inventory/locations', options)"));
   assert.ok(app.includes("apiRequest('/staff/inventory/balances', options)"));
@@ -566,7 +566,7 @@ test('Finance reports posted ingredient COGS separately by currency and exposes 
 
 test('Manager Purchasing manages purchase orders without making Inventory depend on Purchasing', () => {
   assert.ok(app.includes("apiRequest('/staff/purchasing/orders', options)"));
-  assert.ok(app.includes('<PurchasingManagement suppliers={data?.suppliers} purchaseOrders={data?.purchaseOrders}'));
+  assert.ok(app.includes('<PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders}'));
   assert.ok(purchasing.includes("'/staff/purchasing/orders'"));
   assert.ok(purchasing.includes("'/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/submit'"));
   assert.ok(purchasing.includes("'/staff/purchasing/orders/' + encodeURIComponent(cancellingId) + '/cancel'"));
@@ -593,4 +593,18 @@ test('Purchasing supports partial/final delivery receipts and visible outstandin
   assert.doesNotMatch(purchasing, /\/staff\/inventory\//);
   assert.match(styles, /\.purchasing-receive-form/);
   assert.match(styles, /\.purchasing-history/);
+});
+
+
+test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {
+  assert.match(app, /\['purchasing', 'Purchasing'/);
+  assert.match(app, /purchasing: \['SUPPLIER PROCUREMENT', 'Purchasing'/);
+  assert.match(app, /else if \(section === 'purchasing'\) load = Promise\.all/);
+  assert.match(app, /<PurchasingManagement suppliers=\{state\.data\?\.suppliers\} purchaseOrders=\{state\.data\?\.purchaseOrders\}/);
+  assert.match(app, /!\['finance', 'inventory', 'purchasing'\]\.includes\(id\) \|\| staffIdentity\?\.role === 'MANAGER'/);
+  const financeStart = app.indexOf('function FinanceWorkspace');
+  const financeEnd = app.indexOf('function ExpenseBookkeeping', financeStart);
+  const finance = app.slice(financeStart, financeEnd);
+  assert.doesNotMatch(finance, /<PurchasingManagement/);
+  assert.match(app, /apiRequest\('\/staff\/purchasing\/orders', options\)/);
 });

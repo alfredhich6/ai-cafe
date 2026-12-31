@@ -396,3 +396,24 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [x] Preserve request key for retry safety while the receipt form remains open.
 - [x] Keep Purchasing UI independent from Inventory API calls.
 - [ ] Merge only after matching backend PR #72 and frontend CI pass.
+
+
+## Purchasing delivery receiving — merged (2026-12-31)
+
+- [x] Record partial and final deliveries against submitted purchase-order lines.
+- [x] Calculate received and outstanding quantities and derive NOT_RECEIVED / PARTIALLY_RECEIVED / RECEIVED status.
+- [x] Retain immutable receipt history with timestamp, reference, notes and actor.
+- [x] Protect retries with stable request keys and payload fingerprints; reject over-receiving.
+- [x] Prevent cancellation after any delivery has been recorded; returns/credits remain a separate auditable workflow.
+- Backend PR #72 merged as `8b23d83c697d79560410ec90c39b89311a484c03` (CI run #292 passed); frontend PR #95 merged as `c5198b2d7a207c0c7fffdaaebdd81b9b98e70a4b` (CI run #220 passed).
+- [ ] Optional Inventory linkage: map received PO lines to ingredients/purchase packs and locations, create stock ledger receipt movements exactly once, and update moving weighted-average valuation without double-counting.
+- [ ] Supplier invoice matching, discrepancies, credits and accounts-payable aging.
+- [ ] Searchable purchase history and supplier performance views.
+- [ ] Test Purchasing independently without Inventory and then test Purchasing + Inventory together.
+
+## Dedicated Purchasing navigation — implementation in progress
+
+- [ ] Add a Manager-only Purchasing tab separate from Finance and Inventory.
+- [ ] Move the existing Purchase Orders and Delivery Receiving workspace into that tab without duplicating records or changing APIs.
+- [ ] Keep Finance focused on financial reporting, cash closeouts and expense bookkeeping; keep Inventory usable without Purchasing.
+- [ ] Pass frontend CI and verify the navigation locally in the Windows browser.
