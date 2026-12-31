@@ -387,3 +387,12 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [ ] Supplier invoice matching, discrepancies, credits and AP aging.
 - [ ] Searchable purchase history and supplier performance views.
 - [ ] Test Purchasing independently without Inventory and then test Purchasing + Inventory together.
+
+
+## Purchasing delivery receiving — frontend
+- [x] Show received and outstanding quantities on each submitted purchase-order line.
+- [x] Add partial/final delivery entry with reference, timestamp and notes.
+- [x] Show receiving status and immutable receipt history.
+- [x] Preserve request key for retry safety while the receipt form remains open.
+- [x] Keep Purchasing UI independent from Inventory API calls.
+- [ ] Merge only after matching backend PR #72 and frontend CI pass.
