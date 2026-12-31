@@ -218,8 +218,9 @@ test('Orders retain searchable management and capture payment inside Complete or
   assert.match(app, /Payment is confirmed when the order is completed/);
   assert.match(app, /Outstanding balance/);
   assert.match(app, /Has the café received the payment/);
-  assert.match(app, /Amount received/);
-  assert.match(app, /one full tender per order/);
+  assert.match(app, /Total collected \(order \+ tip\)/);
+  assert.match(app, /Tip amount/);
+  assert.match(app, /One full tender is recorded for the order total plus tip/);
   assert.match(app, /JSON\.stringify\(\{ status, \.\.\.\(payment \? \{ payment \} : \{\}\) \}\)/);
   assert.match(app, /Search orders/);
   assert.match(app, /Status<select value=\{filter\}/);
