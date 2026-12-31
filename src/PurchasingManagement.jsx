@@ -2,9 +2,15 @@ import { useState } from 'react';
 import { apiRequest } from './lib/api.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
+const localDateTime = () => {
+  const date = new Date();
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+};
 const blankLine = () => ({ description: '', quantity: '1', unit: 'EACH', unitPrice: '0.00' });
 const blankForm = () => ({ supplierId: '', orderDate: today(), expectedDeliveryDate: '', currency: 'EUR', notes: '', lines: [blankLine()] });
 const amount = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
+const requestKey = () => globalThis.crypto?.randomUUID?.() || ('receipt-' + Date.now() + '-' + Math.random().toString(36).slice(2));
 
 export default function PurchasingManagement({ suppliers = [], purchaseOrders = [], onRefresh, loading = false }) {
   const [form, setForm] = useState(blankForm);
@@ -14,6 +20,15 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
   const [notice, setNotice] = useState('');
   const [cancellingId, setCancellingId] = useState('');
   const [cancelReason, setCancelReason] = useState('');
+  const [receivingId, setReceivingId] = useState('');
+  const [receiveQuantities, setReceiveQuantities] = useState({});
+  const [receiveDate, setReceiveDate] = useState(localDateTime);
+  const [receiveReference, setReceiveReference] = useState('');
+  const [receiveNotes, setReceiveNotes] = useState('');
+  const [receiveKey, setReceiveKey] = useState('');
+  const [historyOrderId, setHistoryOrderId] = useState('');
+  const [receiptHistory, setReceiptHistory] = useState([]);
+  const [historyBusy, setHistoryBusy] = useState('');
 
   async function request(path, method, payload, success) {
     setBusy(path);
@@ -94,12 +109,65 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
     if (saved) { setCancellingId(''); setCancelReason(''); }
   }
 
+  function openReceiving(order) {
+    setReceivingId(order.id);
+    setReceiveQuantities(Object.fromEntries(order.lines.map(line => [line.id, String(line.outstandingQuantity ?? line.quantity)])));
+    setReceiveDate(localDateTime());
+    setReceiveReference('');
+    setReceiveNotes('');
+    setReceiveKey(requestKey());
+    setError('');
+  }
+
+  async function receiveDelivery(event) {
+    event.preventDefault();
+    const order = purchaseOrders.find(item => item.id === receivingId);
+    if (!order) return;
+    const lines = order.lines.map(line => ({
+      purchaseOrderLineId: line.id,
+      quantity: receiveQuantities[line.id] || '0',
+    })).filter(line => Number(line.quantity) > 0);
+    if (!lines.length) { setError('Enter a delivered quantity for at least one line.'); return; }
+    const payload = {
+      requestKey: receiveKey,
+      receivedAt: receiveDate ? new Date(receiveDate).toISOString() : null,
+      reference: receiveReference.trim() || null,
+      notes: receiveNotes.trim() || null,
+      lines,
+    };
+    const saved = await request('/staff/purchasing/orders/' + encodeURIComponent(receivingId) + '/receipts', 'POST', payload, 'Delivery recorded. Received and outstanding quantities have been refreshed.');
+    if (saved) {
+      setReceivingId('');
+      setReceiveKey('');
+      setReceiveQuantities({});
+    }
+  }
+
+  async function toggleHistory(order) {
+    if (historyOrderId === order.id) {
+      setHistoryOrderId('');
+      return;
+    }
+    setHistoryOrderId(order.id);
+    setHistoryBusy(order.id);
+    setError('');
+    try {
+      const result = await apiRequest('/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/receipts', { credentials: 'include' });
+      setReceiptHistory(Array.isArray(result) ? result : []);
+    } catch (requestError) {
+      setError(requestError?.body?.detail || requestError?.message || 'Receiving history could not be loaded.');
+      setHistoryOrderId('');
+    } finally {
+      setHistoryBusy('');
+    }
+  }
+
   const sorted = [...purchaseOrders].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   const previewTotal = form.lines.reduce((sum, line) => sum + (Number(line.quantity) || 0) * (Number(line.unitPrice) || 0), 0);
 
   return <section className="data-panel purchasing-panel">
     <div className="panel-heading">
-      <div><p className="eyebrow">SUPPLIER PROCUREMENT</p><h2>Purchase orders</h2><p className="table-panel-subtitle">Prepare supplier orders, keep drafts editable, and record when an order is submitted.</p></div>
+      <div><p className="eyebrow">SUPPLIER PROCUREMENT</p><h2>Purchase orders</h2><p className="table-panel-subtitle">Prepare supplier orders, record deliveries and track outstanding quantities.</p></div>
       <span>{purchaseOrders.length} orders</span>
     </div>
 
@@ -137,26 +205,60 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
 
     <div className="purchasing-order-list">
       <div className="purchasing-lines-heading"><h3>Recent purchase orders</h3><span>{sorted.length} records · latest 200</span></div>
-      {sorted.length ? sorted.map(order => <article className="purchasing-order-card" key={order.id}>
-        <div className="purchasing-order-head">
-          <div><strong>{order.supplierName}</strong><small>PO {order.id.slice(0, 8).toUpperCase()} · Ordered {order.orderDate}{order.expectedDeliveryDate ? ' · Expected ' + order.expectedDeliveryDate : ''}</small></div>
-          <span className={'purchasing-status purchasing-status-' + order.status.toLowerCase()}>{order.status}</span>
-        </div>
-        <div className="purchasing-order-lines">{order.lines.map(line => <div key={line.id}><span>{line.description}</span><small>{line.quantity} {line.unit} × {amount(line.unitPrice)} {order.currency}</small><strong>{amount(line.lineTotal)} {order.currency}</strong></div>)}</div>
-        <div className="purchasing-order-foot"><span>{order.notes || 'No notes'}</span><strong>Total {amount(order.totalAmount)} {order.currency}</strong></div>
-        {order.status === 'DRAFT' && <div className="purchasing-actions">
-          <button type="button" className="quiet-button" onClick={() => editOrder(order)} disabled={Boolean(busy)}>Edit draft</button>
-          <button type="button" className="action-button" onClick={() => submitOrder(order)} disabled={Boolean(busy)}>Submit order</button>
-          <button type="button" className="text-button" onClick={() => { setCancellingId(order.id); setCancelReason(''); }}>Cancel</button>
-        </div>}
-        {order.status === 'ORDERED' && <div className="purchasing-actions"><button type="button" className="text-button" onClick={() => { setCancellingId(order.id); setCancelReason(''); }} disabled={Boolean(busy)}>Cancel order</button></div>}
-        {cancellingId === order.id && <form className="purchasing-cancel-form" onSubmit={cancelOrder}>
-          <label>Cancellation reason<input value={cancelReason} maxLength={500} onChange={event => setCancelReason(event.target.value)} required /></label>
-          <button className="quiet-button" type="submit" disabled={Boolean(busy) || !cancelReason.trim()}>Confirm cancellation</button>
-          <button className="text-button" type="button" onClick={() => setCancellingId('')}>Keep order</button>
-        </form>}
-        {order.cancellationReason && <p className="finance-footnote">Cancellation reason: {order.cancellationReason}</p>}
-      </article>) : <p className="panel-empty">No purchase orders have been created yet.</p>}
+      {sorted.length ? sorted.map(order => {
+        const receivingStatus = order.receivingStatus || 'NOT_RECEIVED';
+        const outstandingTotal = order.lines.reduce((sum, line) => sum + Number(line.outstandingQuantity ?? line.quantity), 0);
+        return <article className="purchasing-order-card" key={order.id}>
+          <div className="purchasing-order-head">
+            <div><strong>{order.supplierName}</strong><small>PO {order.id.slice(0, 8).toUpperCase()} · Ordered {order.orderDate}{order.expectedDeliveryDate ? ' · Expected ' + order.expectedDeliveryDate : ''}</small></div>
+            <div className="purchasing-status-group"><span className={'purchasing-status purchasing-status-' + order.status.toLowerCase()}>{order.status}</span>{order.status === 'ORDERED' && <span className={'purchasing-status purchasing-receiving-' + receivingStatus.toLowerCase()}>{receivingStatus.replaceAll('_', ' ')}</span>}</div>
+          </div>
+          <div className="purchasing-order-lines">{order.lines.map(line => {
+            const received = Number(line.receivedQuantity || 0);
+            const outstanding = Number(line.outstandingQuantity ?? line.quantity);
+            return <div key={line.id}><span>{line.description}<small className="purchasing-received-note">Received {received} / {line.quantity} {line.unit} · Outstanding {outstanding} {line.unit}</small></span><small>{line.quantity} {line.unit} × {amount(line.unitPrice)} {order.currency}</small><strong>{amount(line.lineTotal)} {order.currency}</strong></div>;
+          })}</div>
+          <div className="purchasing-order-foot"><span>{order.notes || 'No notes'}</span><strong>Total {amount(order.totalAmount)} {order.currency}</strong></div>
+          {order.status === 'DRAFT' && <div className="purchasing-actions">
+            <button type="button" className="quiet-button" onClick={() => editOrder(order)} disabled={Boolean(busy)}>Edit draft</button>
+            <button type="button" className="action-button" onClick={() => submitOrder(order)} disabled={Boolean(busy)}>Submit order</button>
+            <button type="button" className="text-button" onClick={() => { setCancellingId(order.id); setCancelReason(''); }}>Cancel</button>
+          </div>}
+          {order.status === 'ORDERED' && <div className="purchasing-actions">
+            {outstandingTotal > 0 && <button type="button" className="action-button" onClick={() => openReceiving(order)} disabled={Boolean(busy)}>Record delivery</button>}
+            <button type="button" className="quiet-button" onClick={() => toggleHistory(order)} disabled={historyBusy === order.id}>{historyBusy === order.id ? 'Loading history…' : historyOrderId === order.id ? 'Hide receiving history' : 'Receiving history'}</button>
+            {receivingStatus === 'NOT_RECEIVED' && <button type="button" className="text-button" onClick={() => { setCancellingId(order.id); setCancelReason(''); }} disabled={Boolean(busy)}>Cancel order</button>}
+          </div>}
+          {cancellingId === order.id && <form className="purchasing-cancel-form" onSubmit={cancelOrder}>
+            <label>Cancellation reason<input value={cancelReason} maxLength={500} onChange={event => setCancelReason(event.target.value)} required /></label>
+            <button className="quiet-button" type="submit" disabled={Boolean(busy) || !cancelReason.trim()}>Confirm cancellation</button>
+            <button className="text-button" type="button" onClick={() => setCancellingId('')}>Keep order</button>
+          </form>}
+          {receivingId === order.id && <form className="purchasing-receive-form" onSubmit={receiveDelivery}>
+            <div className="purchasing-form-heading"><h3>Record supplier delivery</h3><button className="text-button" type="button" onClick={() => setReceivingId('')}>Close</button></div>
+            <p className="finance-footnote">Enter only the quantities physically delivered now. Remaining quantities stay outstanding for a later delivery.</p>
+            <div className="purchasing-receive-fields">
+              <label>Received at<input type="datetime-local" value={receiveDate} onChange={event => setReceiveDate(event.target.value)} /></label>
+              <label>Delivery note / reference<input value={receiveReference} maxLength={120} onChange={event => setReceiveReference(event.target.value)} placeholder="Optional delivery note number" /></label>
+              <label>Notes<input value={receiveNotes} maxLength={1000} onChange={event => setReceiveNotes(event.target.value)} placeholder="Optional condition or discrepancy notes" /></label>
+            </div>
+            <div className="purchasing-receive-lines">{order.lines.filter(line => Number(line.outstandingQuantity ?? line.quantity) > 0).map(line => <label key={line.id}>
+              <span><strong>{line.description}</strong><small>Outstanding: {line.outstandingQuantity ?? line.quantity} {line.unit} of {line.quantity} {line.unit}</small></span>
+              <input aria-label={'Delivered quantity for ' + line.description} type="number" min="0" max={line.outstandingQuantity ?? line.quantity} step="0.000001" value={receiveQuantities[line.id] ?? '0'} onChange={event => setReceiveQuantities(current => ({ ...current, [line.id]: event.target.value }))} />
+            </label>)}</div>
+            <div className="purchasing-actions"><button className="action-button" type="submit" disabled={Boolean(busy) || !order.lines.some(line => Number(receiveQuantities[line.id]) > 0)}>{busy ? 'Recording…' : 'Save delivery'}</button><button className="text-button" type="button" onClick={() => setReceivingId('')}>Cancel</button></div>
+            <small className="finance-footnote">A retry after a network interruption uses the same request key, preventing duplicate receiving records.</small>
+          </form>}
+          {historyOrderId === order.id && <div className="purchasing-history">
+            <h3>Delivery history</h3>
+            {receiptHistory.length ? receiptHistory.map(receipt => <article className="purchasing-history-entry" key={receipt.id}>
+              <div><strong>{receipt.reference || 'Delivery receipt'}</strong><small>{new Date(receipt.receivedAt).toLocaleString()} · Recorded by {receipt.createdBy}</small>{receipt.notes && <small>{receipt.notes}</small>}</div>
+              <ul>{receipt.lines.map(line => <li key={line.purchaseOrderLineId}>{line.description}: {line.receivedQuantity} {line.unit}</li>)}</ul>
+            </article>) : <p className="panel-empty">No deliveries recorded for this order yet.</p>}
+          </div>}
+          {order.cancellationReason && <p className="finance-footnote">Cancellation reason: {order.cancellationReason}</p>}
+        </article>;
+      }) : <p className="panel-empty">No purchase orders have been created yet.</p>}
     </div>
   </section>;
 }
