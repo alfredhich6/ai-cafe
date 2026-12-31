@@ -329,25 +329,27 @@ function OrderFinancialActions({ order, onDiscount, onRefund, canManage, busy })
   const [refundAmount, setRefundAmount] = useState("");
   const [refundMethod, setRefundMethod] = useState("CASH");
   const [refundReason, setRefundReason] = useState("");
+  const [discountRequestId, setDiscountRequestId] = useState(null);
+  const [refundRequestId, setRefundRequestId] = useState(null);
   const active = ["RECEIVED", "ACCEPTED", "PREPARING", "READY"].includes(order.status);
   const remaining = Math.max(0, Number(order.paidAmount || 0) - Number(order.refundedAmount || 0));
   if (!canManage) return null;
   return <div className="order-financial-actions">
     {active && <button type="button" className="quiet-button" disabled={busy} onClick={() => { setDiscountOpen(!discountOpen); setRefundOpen(false); }}>Apply discount</button>}
     {order.status === "COMPLETED" && order.paymentStatus === "PAID" && remaining > 0 && <button type="button" className="quiet-button" disabled={busy} onClick={() => { setRefundOpen(!refundOpen); setDiscountOpen(false); setRefundAmount(remaining.toFixed(2)); }}>Record refund</button>}
-    {discountOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const ok = await onDiscount(order.id, { method, value: Number(value), itemId: itemId || null, reason }); if (ok) setDiscountOpen(false); }}>
+    {discountOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const requestId = discountRequestId || crypto.randomUUID(); setDiscountRequestId(requestId); const ok = await onDiscount(order.id, { requestId, method, value: Number(value), itemId: itemId || null, reason }); if (ok) { setDiscountOpen(false); setDiscountRequestId(null); } }}>
       <strong>Discount</strong>
-      <label>Apply to<select value={itemId} onChange={event => setItemId(event.target.value)}><option value="">Entire order</option>{(order.items || []).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
-      <label>Type<select value={method} onChange={event => setMethod(event.target.value)}><option value="PERCENTAGE">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
-      <label>{method === "PERCENTAGE" ? "Percentage" : "Amount"}<input type="number" min="0.01" max={method === "PERCENTAGE" ? "100" : undefined} step="0.01" required value={value} onChange={event => setValue(event.target.value)} /></label>
-      <label>Reason<input maxLength="500" required value={reason} onChange={event => setReason(event.target.value)} /></label>
+      <label>Apply to<select value={itemId} onChange={event => { setItemId(event.target.value); setDiscountRequestId(null); }}><option value="">Entire order</option>{(order.items || []).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+      <label>Type<select value={method} onChange={event => { setMethod(event.target.value); setDiscountRequestId(null); }}><option value="PERCENTAGE">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
+      <label>{method === "PERCENTAGE" ? "Percentage" : "Amount"}<input type="number" min="0.01" max={method === "PERCENTAGE" ? "100" : undefined} step="0.01" required value={value} onChange={event => { setValue(event.target.value); setDiscountRequestId(null); }} /></label>
+      <label>Reason<input maxLength="500" required value={reason} onChange={event => { setReason(event.target.value); setDiscountRequestId(null); }} /></label>
       <button className="action-button" disabled={busy}>Save discount</button>
     </form>}
-    {refundOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const ok = await onRefund(order.id, { amount: Number(refundAmount), method: refundMethod, reason: refundReason }); if (ok) setRefundOpen(false); }}>
+    {refundOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const requestId = refundRequestId || crypto.randomUUID(); setRefundRequestId(requestId); const ok = await onRefund(order.id, { requestId, amount: Number(refundAmount), method: refundMethod, reason: refundReason }); if (ok) { setRefundOpen(false); setRefundRequestId(null); } }}>
       <strong>Refund</strong><p>Collected {money(order.paidAmount)} · Refunded {money(order.refundedAmount || 0)} · Remaining {money(remaining)}</p>
-      <label>Amount<input type="number" min="0.01" max={remaining.toFixed(2)} step="0.01" required value={refundAmount} onChange={event => setRefundAmount(event.target.value)} /></label>
-      <label>Method<select value={refundMethod} onChange={event => setRefundMethod(event.target.value)}><option value="CASH">Cash</option><option value="CARD">Card terminal</option><option value="OTHER">Other</option></select></label>
-      <label>Reason<input maxLength="500" required value={refundReason} onChange={event => setRefundReason(event.target.value)} /></label>
+      <label>Amount<input type="number" min="0.01" max={remaining.toFixed(2)} step="0.01" required value={refundAmount} onChange={event => { setRefundAmount(event.target.value); setRefundRequestId(null); }} /></label>
+      <label>Method<select value={refundMethod} onChange={event => { setRefundMethod(event.target.value); setRefundRequestId(null); }}><option value="CASH">Cash</option><option value="CARD">Card terminal</option><option value="OTHER">Other</option></select></label>
+      <label>Reason<input maxLength="500" required value={refundReason} onChange={event => { setRefundReason(event.target.value); setRefundRequestId(null); }} /></label>
       <button className="action-button" disabled={busy}>Record refund</button>
     </form>}
     {order.discounts?.map(entry => <p key={entry.id}>Discount -{money(entry.appliedAmount)} ({money(entry.amountBefore)} → {money(entry.amountAfter)}) · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
