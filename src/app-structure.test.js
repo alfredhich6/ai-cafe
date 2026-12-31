@@ -600,7 +600,7 @@ test('Purchasing supports partial/final delivery receipts and visible outstandin
   assert.match(purchasing, /retry after a network interruption uses the same request key/);
   assert.match(purchasing, /exchangeRateToBase/);
   assert.match(purchasing, /Foreign-currency inventory valuation/);
-  assert.match(purchasing, /POSTED_VALUED/);
+  assert.match(purchasing, /inventoryPostingStatus/);
   assert.match(purchasing, /POSTED_UNVALUED/);
   assert.match(purchasing, /Retry Inventory posting \/ valuation/);
   assert.match(purchasing, /inventoryPostingNote/);
