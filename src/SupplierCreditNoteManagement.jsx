@@ -84,6 +84,8 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
         unit: line.unit,
         originalQuantity: line.quantity,
         originalLineAmount: line.lineTotal,
+        remainingQuantity: line.remainingCreditableQuantity,
+        remainingAmount: line.remainingCreditableAmount,
         creditedQuantity: '0',
         creditAmount: '0.00',
       })) : [],
@@ -100,6 +102,13 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
   async function saveDraft(event) {
     event.preventDefault();
     const lines = form.lines.filter(line => Number(line.creditedQuantity) > 0 || Number(line.creditAmount) > 0);
+    const invalidLine = lines.find(line => Number(line.creditedQuantity) > Number(line.remainingQuantity)
+      || Number(line.creditAmount) > Number(line.remainingAmount)
+      || (Number(line.creditedQuantity) > 0 && Number(line.creditAmount) <= 0));
+    if (invalidLine) {
+      setError('A credit cannot exceed the remaining invoiced quantity or line amount. A returned quantity also needs a positive credit amount.');
+      return;
+    }
     if (!form.supplierInvoiceId || !form.creditNoteNumber.trim() || !form.creditDate
         || form.taxCreditAmount === '' || !lines.length) {
       setError('Choose an invoice and enter a credit note number, date, explicit tax credit and at least one credited line.');
@@ -144,6 +153,8 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
         unit: line.unit,
         originalQuantity: line.originalInvoicedQuantity,
         originalLineAmount: line.originalLineAmount,
+        remainingQuantity: Math.max(0, Number(line.originalInvoicedQuantity) - Number(line.previouslyCreditedQuantity)),
+        remainingAmount: Math.max(0, Number(line.originalLineAmount) - Number(line.previouslyCreditedAmount)),
         creditedQuantity: String(line.creditedQuantity),
         creditAmount: String(line.creditAmount),
       })),
@@ -188,9 +199,9 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
       {selectedInvoice && <p className="finance-footnote">Currency is inherited from the original invoice ({selectedInvoice.currency}). Credited quantities and amounts cannot exceed the remaining invoiced quantities and line values.</p>}
       <div className="purchasing-credit-lines">
         {form.lines.map((line, index) => <div className="purchasing-credit-line" key={line.supplierInvoiceLineId}>
-          <div><strong>{line.description}</strong><small>Original: {line.originalQuantity} {line.unit} · {amount(line.originalLineAmount)} {selectedInvoice?.currency || ''}</small></div>
-          <label>Credited quantity<input type="number" min="0" step="0.000001" max={line.originalQuantity} value={line.creditedQuantity} onChange={event => updateLine(index, 'creditedQuantity', event.target.value)} /></label>
-          <label>Credit amount<input type="number" min="0" step="0.01" max={line.originalLineAmount} value={line.creditAmount} onChange={event => updateLine(index, 'creditAmount', event.target.value)} /></label>
+          <div><strong>{line.description}</strong><small>Original: {line.originalQuantity} {line.unit} · {amount(line.originalLineAmount)} {selectedInvoice?.currency || ''}</small><small>Remaining creditable: {line.remainingQuantity} {line.unit} · {amount(line.remainingAmount)} {selectedInvoice?.currency || ''}</small></div>
+          <label>Credited quantity<input type="number" min="0" step="0.000001" max={line.remainingQuantity} value={line.creditedQuantity} onChange={event => updateLine(index, 'creditedQuantity', event.target.value)} /></label>
+          <label>Credit amount<input type="number" min="0" step="0.01" max={line.remainingAmount} value={line.creditAmount} onChange={event => updateLine(index, 'creditAmount', event.target.value)} /></label>
         </div>)}
         {!form.lines.length && <p className="panel-empty">Choose a recorded supplier invoice to load its lines.</p>}
       </div>
