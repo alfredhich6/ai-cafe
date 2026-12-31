@@ -108,8 +108,8 @@ export default function AccountingLedger() {
       ...current,
       lines: current.lines.map((line, i) => i === index ? {
         ...line, [field]: value,
-        ...(field === 'debitAmount' && value ? { creditAmount: '' } : {}),
-        ...(field === 'creditAmount' && value ? { debitAmount: '' } : {}),
+        ...(field === 'debitAmount' && Number(value) > 0 ? { creditAmount: '' } : {}),
+        ...(field === 'creditAmount' && Number(value) > 0 ? { debitAmount: '' } : {}),
       } : line),
     }));
     setJournalRequestKey('');
