@@ -1,11 +1,6 @@
 import { useState } from 'react';
 import { apiRequest } from './lib/api.js';
 
-const localDate = () => {
-  const date = new Date();
-  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-  return date.toISOString().slice(0, 10);
-};
 const money = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
 
 export default function SupplierHistoryPerformance({ suppliers = [], loading = false }) {
