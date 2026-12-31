@@ -381,3 +381,13 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Purchase order lines do not require Inventory APIs, ingredients, or purchase packs. Inventory continues to load and operate independently.
 - Frontend CI passed on the initial PR head; backend CI is being corrected after a Java test-source compilation issue. Do not merge either PR until backend CI passes.
 - Receiving, partial receiving, invoice matching and stock-ledger integration are subsequent increments.
+
+
+## Purchasing delivery receiving — frontend increment in progress
+- Branch: `feature/purchasing-delivery-receiving`; PR #95.
+- Displays received and outstanding quantities for each submitted order line and derived receiving status.
+- Adds partial/final delivery entry with received timestamp, delivery note/reference, notes and per-line delivered quantities.
+- Adds immutable receiving-history view.
+- Keeps the request key stable during an in-form retry so an interrupted request can be safely retried without duplicating a receipt.
+- No Inventory endpoints are called; receipt-to-stock mapping remains a later optional increment.
+- Frontend CI run #219 passed. Backend PR #72 must pass before this UI is merged.
