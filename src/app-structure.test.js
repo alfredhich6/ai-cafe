@@ -650,7 +650,8 @@ test('Purchasing records supplier credits against invoices without changing Inve
   assert.match(supplierCreditNotes, /does not change Inventory stock/);
   assert.doesNotMatch(supplierCreditNotes, /\/staff\/inventory\//);
   assert.match(supplierInvoices, /creditedAmount/);
-  assert.match(supplierInvoices, /netPayableAmount/);
+  assert.match(supplierCreditNotes, /netPayableAmount/);
+  assert.match(supplierInvoices, /outstandingAmount/);
   assert.match(styles, /\.purchasing-credit-panel/);
   assert.match(styles, /\.purchasing-credit-status-recorded/);
 });
