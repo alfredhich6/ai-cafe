@@ -577,3 +577,20 @@ test('Manager Purchasing manages purchase orders without making Inventory depend
   assert.match(styles, /\.purchasing-form/);
   assert.match(styles, /\.purchasing-order-card/);
 });
+
+
+test('Purchasing supports partial/final delivery receipts and visible outstanding quantities without Inventory coupling', () => {
+  assert.match(purchasing, /receivingStatus/);
+  assert.match(purchasing, /outstandingQuantity/);
+  assert.match(purchasing, /receivedQuantity/);
+  assert.match(purchasing, /\/receipts/);
+  assert.match(purchasing, /requestKey: receiveKey/);
+  assert.match(purchasing, /Record delivery/);
+  assert.match(purchasing, /Receiving history/);
+  assert.match(purchasing, /Save delivery/);
+  assert.match(purchasing, /Delivered quantity for/);
+  assert.match(purchasing, /retry after a network interruption uses the same request key/);
+  assert.doesNotMatch(purchasing, /\/staff\/inventory\//);
+  assert.match(styles, /\.purchasing-receive-form/);
+  assert.match(styles, /\.purchasing-history/);
+});
