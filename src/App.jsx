@@ -318,7 +318,7 @@ function StaffOrderEntry({ onCreated }) {
   </form>;
 }
 
-function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, onDiscount, onRefund, canManageCosting = false, canManageDiscounts = false, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
@@ -354,14 +354,18 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
     {visible.length ? <div className="order-list">{visible.map(order => <article className="order-card" key={order.id}>
       <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {order.orderType?.replace('_', ' ') || 'Order'}{order.orderType === 'DINE_IN' && (order.tableId ? ` · Table ${tables.find(table => table.id === order.tableId)?.label || String(order.tableId).slice(0, 8)}` : ' · Table not assigned')}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
       <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}</span><span>{money(Number(item.unitPrice) * item.quantity)}</span></li>)}</ul>
-      <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><strong>Total {money(order.total)}</strong></div>
+      <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><div className="order-card-total">{Number(order.discountAmount) > 0 && <small>Subtotal {money(order.subtotal)} · Discount −{money(order.discountAmount)}</small>}<strong>Total {money(order.total)}</strong></div></div>
       <div className="order-payment-row">
-        {order.paymentStatus === 'PAID'
-          ? <div className="order-payment-paid"><strong>Paid</strong><span>{order.paymentMethod || 'Payment recorded'} · {money(order.paidAmount ?? order.total)}{order.paidAt ? ` · ${new Date(order.paidAt).toLocaleString()}` : ''}</span></div>
-          : order.status !== 'CANCELLED'
-            ? <div className="order-payment-unpaid"><strong>Unpaid</strong><span>{order.status === 'COMPLETED' ? 'Outstanding balance — payment was not recorded at completion' : 'Payment is confirmed when the order is completed'}</span></div>
-            : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
+        {['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(order.paymentStatus)
+          ? <div className="order-payment-paid"><strong>{order.paymentStatus === 'PAID' ? 'Paid' : order.paymentStatus === 'REFUNDED' ? 'Refunded in full' : 'Partially refunded'}</strong><span>{order.paymentMethod || 'Payment recorded'} · Paid {money(order.paidAmount ?? order.total)}{Number(order.refundedAmount) > 0 ? ` · Refunded ${money(order.refundedAmount)} · Remaining refundable ${money(order.remainingRefundableAmount)}` : ''}{order.paidAt ? ` · ${new Date(order.paidAt).toLocaleString()}` : ''}</span></div>
+          : order.paymentStatus === 'COMPED'
+            ? <div className="order-payment-paid"><strong>Comped order</strong><span>100% manager-approved discount · No payment collected</span></div>
+            : order.status !== 'CANCELLED'
+              ? <div className="order-payment-unpaid"><strong>Unpaid</strong><span>{order.status === 'COMPLETED' ? 'Outstanding balance — payment was not recorded at completion' : 'Payment is confirmed when the order is completed'}</span></div>
+              : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
       </div>
+      {order.discountReason && <p className="order-discount-audit">Discount reason: {order.discountReason}{order.discountAppliedBy ? ` · Applied by ${order.discountAppliedBy}` : ''}</p>}
+      {order.refunds?.length > 0 && <div className="order-refund-history"><strong>Refund history</strong>{order.refunds.map(refund => <div key={refund.id}><span>{money(refund.amount)} · {refund.method} · {refund.reason}</span><small>{refund.recordedAt ? new Date(refund.recordedAt).toLocaleString() : ''}{refund.reference ? ` · ${refund.reference}` : ''}</small></div>)}</div>}
       {order.status === 'COMPLETED' && <div className={`order-costing-row order-costing-${String(order.inventoryCostingStatus || 'NOT_ASSESSED').toLowerCase()}`}>
         {order.inventoryCostingStatus === 'POSTED'
           ? <><strong>Ingredient COGS recorded</strong><span>{money(order.inventoryCogsAmount)} {order.inventoryCogsCurrency || ''} · all tracked recipe ingredients issued and costed</span></>
@@ -373,6 +377,8 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
       </div>}
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
         {order.status === 'COMPLETED' && order.inventoryCostingStatus === 'PENDING' && order.inventoryCostingRetryable && canManageCosting && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRetryCosting(order.id)}>{busyId === order.id ? 'Retrying…' : 'Retry inventory costing'}</button>}
+        {canManageDiscounts && !order.discountType && order.paymentStatus === 'UNPAID' && ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'].includes(order.status) && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onDiscount(order)}>Apply discount</button>}
+        {canManageDiscounts && order.status === 'COMPLETED' && ['PAID', 'PARTIALLY_REFUNDED'].includes(order.paymentStatus) && Number(order.remainingRefundableAmount) > 0 && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRefund(order)}>Record refund</button>}
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
     </article>)}</div> : <div className="workspace-empty"><div className="empty-mark">⌕</div><p className="eyebrow">{orders.length ? 'NO MATCHES' : 'LIVE ORDER QUEUE'}</p><h2>{orders.length ? 'No orders match these filters' : 'No orders yet'}</h2><p>{orders.length ? 'Try another search term or choose a different status.' : 'Customer orders will appear here as soon as they are submitted.'}</p>{orders.length > 0 && <button className="quiet-button" onClick={() => { setQuery(''); setFilter(kitchen ? 'ACTIVE' : 'ALL'); }}>Clear filters</button>}</div>}
@@ -2091,7 +2097,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'purchasing' ? <PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} onDiscount={openOrderDiscount} onRefund={openOrderRefund} canManageCosting={staffIdentity?.role === 'MANAGER'} canManageDiscounts={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
