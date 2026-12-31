@@ -757,7 +757,7 @@ test('Finance reports standalone expenses by currency, category, payment period 
   assert.match(app, /days31To60/);
   assert.match(app, /days61To90/);
   assert.match(app, /reportCategories\.map/);
-  assert.match(app, /not Purchasing accounts payable and not ingredient COGS/);
+  assert.match(app, /report\.reportingNotes/);
   assert.match(app, /not net profit/);
   assert.match(styles, /\.expense-report-grid/);
   assert.match(styles, /\.expense-aging-summary/);
