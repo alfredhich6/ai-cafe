@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from './lib/api.js';
 import SupplierInvoiceManagement from './SupplierInvoiceManagement.jsx';
 
+const EMPTY_SUPPLIERS = [];
+const EMPTY_PURCHASE_ORDERS = [];
 const today = () => new Date().toISOString().slice(0, 10);
 const localDateTime = () => {
   const date = new Date();
@@ -14,7 +16,7 @@ const blankPackForm = () => ({ supplierId: '', ingredientId: '', packLabel: '', 
 const amount = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
 const requestKey = () => globalThis.crypto?.randomUUID?.() || ('receipt-' + Date.now() + '-' + Math.random().toString(36).slice(2));
 
-export default function PurchasingManagement({ suppliers = [], purchaseOrders = [], onRefresh, loading = false }) {
+export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purchaseOrders = EMPTY_PURCHASE_ORDERS, onRefresh, loading = false }) {
   const [form, setForm] = useState(blankForm);
   const [editingId, setEditingId] = useState('');
   const [busy, setBusy] = useState('');
