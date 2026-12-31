@@ -590,12 +590,12 @@ This update supersedes earlier entries in this document that describe discount/r
 
 
 
-## Accounting — Stage B Manager controls (in progress, 2026-12-31)
+## Accounting — Stage B Manager controls merged (2026-12-31)
 
 - [x] Add effective-dated source-account mapping configuration with required account types and immutable version history.
 - [x] Add opening balance entry with explicit evidence, one batch per currency, balanced totals and an Equity offset when required.
 - [x] Show current mappings, mapping version history and previously posted opening batches.
 - [x] Use idempotent request IDs for mapping and opening-balance submissions; preserve retry identity until the form changes.
-- [ ] Pass frontend CI on the exact PR head and merge after backend Stage B is available on main.
+- [x] Frontend PR #119 merged as `d4aacf3b60acfe1e3eaee68f2a5769c922a527dc`; exact-head CI passed on `36b5f4e198797e999b1f5bf9eb9682c0abff0612` (run 53007914654) and post-merge frontend workflow passed (run 53007985531).
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
