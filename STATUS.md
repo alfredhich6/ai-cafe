@@ -418,3 +418,12 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - The delivery form reads the configured Inventory base currency and requests documented rate/date/source for foreign-currency valuation.
 - Managers can retry pending, failed or unvalued receipt posting/valuation without creating duplicate physical stock movements.
 - Frontend CI run #52946576327 passed API client tests and production build. Backend PR #74 must pass exact-head CI and merge before this UI is merged.
+
+
+## Supplier invoices — frontend implementation in progress
+- Frontend PR #100 adds Supplier invoices inside Staff Workspace → Purchasing.
+- Managers can create/edit invoice drafts against submitted purchase orders, enter supplier invoice number/date/due date, explicit tax amount and actual invoice line quantities/prices.
+- Supplier and currency are inherited from the selected PO; tax is never estimated and no FX conversion is inferred.
+- Invoice cards show server-calculated subtotal/total, per-line match status, invoiced/received quantities and discrepancy notes.
+- Pending-receipt matches refresh when subsequent delivery records change.
+- Frontend CI is being rerun after fixing structural assertions; backend PR #75 passed backend CI before documentation updates.
