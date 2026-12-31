@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from './lib/api.js';
 import SupplierInvoiceManagement from './SupplierInvoiceManagement.jsx';
+import SupplierCreditNoteManagement from './SupplierCreditNoteManagement.jsx';
 
 const EMPTY_SUPPLIERS = [];
 const EMPTY_PURCHASE_ORDERS = [];
@@ -352,6 +353,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
     {notice && <p className="notice-message" role="status">{notice}</p>}
 
     <SupplierInvoiceManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
+    <SupplierCreditNoteManagement purchaseOrders={purchaseOrders} onRefresh={onRefresh} loading={loading} />
 
     <div className="purchasing-order-list">
       <div className="purchasing-lines-heading"><h3>Recent purchase orders</h3><span>{sorted.length} records · latest 200</span></div>
