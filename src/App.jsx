@@ -1167,7 +1167,7 @@ function FinanceWorkspace({
       <p className="finance-footnote">{data?.profitability?.contributionDefinition || 'Contribution is not net profit. Operating expenses, labour, rent and other overheads are not deducted.'}</p>
       {Array.isArray(data?.profitability?.currencies) && data.profitability.currencies.length > 0
         ? <div className="finance-table-wrap"><table className="finance-table">
-          <thead><tr><th>Currency</th><th>Orders</th><th>Gross subtotal</th><th>Discounts</th><th>Net sales after refunds</th><th>Recorded ingredient COGS</th><th>Fully costed coverage</th><th>Ingredient contribution</th></tr></thead>
+          <thead><tr><th>Currency</th><th>Orders</th><th>Gross subtotal</th><th>Discounts</th><th>Sales refunds</th><th>Net sales after refunds</th><th>Recorded ingredient COGS</th><th>Fully costed coverage</th><th>Ingredient contribution</th></tr></thead>
           <tbody>{data.profitability.currencies.map(row => {
             const cogs = Array.isArray(row.recordedCogsByCurrency) ? row.recordedCogsByCurrency : [];
             const cogsText = cogs.length ? cogs.map(item => money(item.amount) + ' ' + item.currency).join(' · ') : 'Not recorded';
@@ -1177,9 +1177,10 @@ function FinanceWorkspace({
               <td>{row.completedOrderCount}</td>
               <td>{money(row.grossSubtotal)}</td>
               <td>{money(row.discountTotal)}</td>
+              <td>{row.refundedSales == null ? 'Not assessed' : money(row.refundedSales)}</td>
               <td>{row.netSalesAfterRefunds == null ? 'Not assessed' : money(row.netSalesAfterRefunds)}</td>
               <td>{cogsText}</td>
-              <td>{row.fullyCostedOrderCoveragePercent}% ({row.fullyCostedOrderCount}/{row.completedOrderCount})</td>
+              <td>{row.fullyCostedOrderCoveragePercent}% ({row.fullyCostedOrderCount}/{row.completedOrderCount}) · {row.partiallyCostedOrderCount} partial · {row.pendingCostingOrderCount} pending · {row.notAssessedCostingOrderCount} not assessed</td>
               <td><strong>{row.ingredientContribution == null ? statusText : money(row.ingredientContribution) + ' ' + row.currency}</strong></td>
             </tr>;
           })}</tbody>
