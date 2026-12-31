@@ -960,3 +960,27 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-invoice-status-draft{background:#eef0eb;color:#667061}
 @media(max-width:850px){.purchasing-invoice-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-invoice-line{grid-template-columns:1fr 1fr}.purchasing-invoice-line>div{grid-column:1/-1}}
 @media(max-width:560px){.purchasing-invoice-fields,.purchasing-invoice-line{grid-template-columns:1fr}.purchasing-invoice-line>div{grid-column:auto}.purchasing-invoice-card-lines>div{grid-template-columns:1fr auto}.purchasing-invoice-card-lines>div>span{grid-column:1/-1}}
+
+
+/* Supplier credit note entry and history */
+.purchasing-credit-panel{display:grid;gap:14px;margin:18px 0;padding:14px;border:1px solid #e8ebe4;border-radius:6px;background:#fff}
+.purchasing-credit-form{display:grid;gap:12px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fbfcfa}
+.purchasing-credit-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.purchasing-credit-fields label,.purchasing-credit-line label{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700;min-width:0}
+.purchasing-credit-fields input,.purchasing-credit-fields select,.purchasing-credit-line input{width:100%;min-width:0;min-height:35px;padding:7px 8px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.purchasing-credit-lines,.purchasing-credit-list{display:grid;gap:8px}
+.purchasing-credit-line{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(110px,.7fr) minmax(110px,.7fr);gap:10px;align-items:end;padding:9px;border:1px solid #e8ebe4;border-radius:4px;background:#fff}
+.purchasing-credit-line>div{display:grid;gap:3px;align-self:center;min-width:0}
+.purchasing-credit-line>div strong{font-size:11px}
+.purchasing-credit-line>div small{font-size:10px;color:#718071}
+.purchasing-credit-card{display:grid;gap:10px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fff}
+.purchasing-credit-card-lines{display:grid;gap:6px}
+.purchasing-credit-card-lines>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px 0;border-bottom:1px solid #eef0eb}
+.purchasing-credit-card-lines>div:last-child{border-bottom:0}
+.purchasing-credit-card-lines>div>span{display:grid;gap:3px}
+.purchasing-credit-card-lines small{font-size:10px;color:#718071}
+.purchasing-credit-status-recorded{background:#e8f3e8;color:#2d6735}
+.purchasing-credit-status-draft{background:#eef0eb;color:#667061}
+.purchasing-credit-status-void{background:#f8e9e6;color:#9a4134}
+@media(max-width:850px){.purchasing-credit-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.purchasing-credit-fields,.purchasing-credit-line{grid-template-columns:1fr}}
