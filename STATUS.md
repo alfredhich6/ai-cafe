@@ -427,3 +427,12 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Invoice cards show server-calculated subtotal/total, per-line match status, invoiced/received quantities and discrepancy notes.
 - Pending-receipt matches refresh when subsequent delivery records change.
 - Frontend CI is being rerun after fixing structural assertions; backend PR #75 passed backend CI before documentation updates.
+
+
+## Supplier payments and accounts payable — frontend implementation in progress
+- Add a Manager-facing supplier payment form to the dedicated Purchasing workspace.
+- Allow partial payment and allocation across multiple recorded invoices belonging to one supplier and one currency.
+- Keep a payment request key stable across retries; show immutable payment history and allocations.
+- Show invoice paid/outstanding balances and currency-separated accounts-payable aging, including invoices without due dates and supplier credit balances.
+- Backend PR #77 is the required API dependency. No payment gateway or FX conversion is used.
+- CI and merge are pending; verify the workflow locally on Windows SQLite after both PRs merge.
