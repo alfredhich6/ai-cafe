@@ -427,7 +427,7 @@ export default function PurchasingManagement({ suppliers = EMPTY_SUPPLIERS, purc
           </form>}
           {receivingId === order.id && <form className="purchasing-receive-form" onSubmit={receiveDelivery}>
             <div className="purchasing-form-heading"><h3>Record supplier delivery</h3><button className="text-button" type="button" onClick={() => setReceivingId('')}>Close</button></div>
-            <p className="finance-footnote">Enter only the quantities physically delivered now. Remaining quantities stay outstanding for a later delivery.</p>
+            <p className="finance-footnote">Enter only the quantities physically delivered now. For Inventory valuation, enter the actual supplier unit cost, not the planned Purchase Order price. If the actual cost is not known yet, leave it blank; stock will still be received and valuation can be completed later.</p>
             <div className="purchasing-receive-fields">
               <label>Received at<input type="datetime-local" value={receiveDate} onChange={event => setReceiveDate(event.target.value)} /></label>
               <label>Delivery note / reference<input value={receiveReference} maxLength={120} onChange={event => setReceiveReference(event.target.value)} placeholder="Optional delivery note number" /></label>
