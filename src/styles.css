@@ -903,3 +903,11 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-history-entry ul{margin:0;padding-left:18px;color:#465246;font-size:11px}
 @media(max-width:700px){.purchasing-receive-fields{grid-template-columns:1fr 1fr}.purchasing-history-entry{grid-template-columns:1fr}}
 @media(max-width:520px){.purchasing-status-group{justify-content:flex-start}.purchasing-receive-fields{grid-template-columns:1fr}.purchasing-receive-lines label{grid-template-columns:minmax(0,1fr) 100px}.purchasing-receive-form{padding:11px}}
+
+
+/* Optional line-level Purchasing to Inventory mapping */
+.purchasing-inventory-mapping{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px;padding:9px 10px;background:#f8faf6;border:1px solid #e8ebe4;border-radius:4px}
+.purchasing-inventory-mapping label{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700;min-width:0}
+.purchasing-inventory-mapping select{width:100%;min-width:0;min-height:34px;padding:6px 8px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.purchasing-inventory-mapping>small{grid-column:1/-1;color:#718071;font-size:10px}
+@media(max-width:600px){.purchasing-inventory-mapping{grid-template-columns:1fr}.purchasing-inventory-mapping>small{grid-column:auto}}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiRequest } from './lib/api.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -29,6 +29,29 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
   const [historyOrderId, setHistoryOrderId] = useState('');
   const [receiptHistory, setReceiptHistory] = useState([]);
   const [historyBusy, setHistoryBusy] = useState('');
+  const [inventoryPacks, setInventoryPacks] = useState([]);
+  const [inventoryLocations, setInventoryLocations] = useState([]);
+  const [inventoryOptionsReady, setInventoryOptionsReady] = useState(false);
+  const [inventoryOptionsError, setInventoryOptionsError] = useState(false);
+  const [mappingDrafts, setMappingDrafts] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      apiRequest('/staff/inventory/purchase-packs', { credentials: 'include' }),
+      apiRequest('/staff/inventory/locations', { credentials: 'include' }),
+    ]).then(([packs, locations]) => {
+      if (!active) return;
+      setInventoryPacks(Array.isArray(packs) ? packs : []);
+      setInventoryLocations(Array.isArray(locations) ? locations : []);
+      setInventoryOptionsReady(true);
+    }).catch(() => {
+      if (!active) return;
+      setInventoryOptionsError(true);
+      setInventoryOptionsReady(true);
+    });
+    return () => { active = false; };
+  }, []);
 
   async function request(path, method, payload, success) {
     setBusy(path);
@@ -162,6 +185,22 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
     }
   }
 
+  async function saveInventoryMapping(order, line) {
+    const draft = mappingDrafts[line.id] || {};
+    const purchasePackId = draft.purchasePackId ?? line.inventoryPurchasePackId ?? '';
+    const locationId = draft.locationId ?? line.inventoryLocationId ?? '';
+    if (Boolean(purchasePackId) !== Boolean(locationId)) {
+      setError('Choose both a supplier purchase pack and a stock location, or clear both.');
+      return;
+    }
+    await request(
+      '/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/lines/' + encodeURIComponent(line.id) + '/inventory-mapping',
+      'PUT',
+      { purchasePackId: purchasePackId || null, locationId: locationId || null },
+      purchasePackId ? 'Inventory link saved. Future deliveries can be posted to the selected stock location once receipt integration is enabled.' : 'Inventory link cleared.',
+    );
+  }
+
   const sorted = [...purchaseOrders].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   const previewTotal = form.lines.reduce((sum, line) => sum + (Number(line.quantity) || 0) * (Number(line.unitPrice) || 0), 0);
 
@@ -216,7 +255,37 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
           <div className="purchasing-order-lines">{order.lines.map(line => {
             const received = Number(line.receivedQuantity || 0);
             const outstanding = Number(line.outstandingQuantity ?? line.quantity);
-            return <div key={line.id}><span>{line.description}<small className="purchasing-received-note">Received {received} / {line.quantity} {line.unit} · Outstanding {outstanding} {line.unit}</small></span><small>{line.quantity} {line.unit} × {amount(line.unitPrice)} {order.currency}</small><strong>{amount(line.lineTotal)} {order.currency}</strong></div>;
+            const matchingPacks = inventoryPacks.filter(pack => pack.active && pack.supplierId === order.supplierId && String(pack.packUnit).toUpperCase() === String(line.unit).toUpperCase());
+            const activeLocations = inventoryLocations.filter(location => location.active);
+            const draft = mappingDrafts[line.id] || {};
+            const selectedPackId = draft.purchasePackId ?? line.inventoryPurchasePackId ?? '';
+            const selectedLocationId = draft.locationId ?? line.inventoryLocationId ?? '';
+            return <div key={line.id}>
+              <span>{line.description}<small className="purchasing-received-note">Received {received} / {line.quantity} {line.unit} · Outstanding {outstanding} {line.unit}</small>
+                {line.inventoryPurchasePackId && <small className="purchasing-received-note">Inventory link: {line.inventoryIngredientName} · {line.inventoryPackLabel} · {line.inventoryLocationName}</small>}
+              </span><small>{line.quantity} {line.unit} × {amount(line.unitPrice)} {order.currency}</small><strong>{amount(line.lineTotal)} {order.currency}</strong>
+              {inventoryOptionsReady && (order.status === 'DRAFT' || order.status === 'ORDERED') && received === 0 && <div className="purchasing-inventory-mapping">
+                {inventoryOptionsError ? <small>Inventory link options are unavailable. Purchase orders and delivery records continue to work without Inventory.</small> : <>
+                  <label>Inventory purchase pack
+                    <select value={selectedPackId} onChange={event => setMappingDrafts(current => ({ ...current, [line.id]: { ...current[line.id], purchasePackId: event.target.value } }))}>
+                      <option value="">Not linked</option>
+                      {matchingPacks.map(pack => <option key={pack.id} value={pack.id}>{pack.ingredientName} · {pack.packLabel} ({pack.packQuantity} {pack.packUnit})</option>)}
+                      {line.inventoryPurchasePackId && !matchingPacks.some(pack => pack.id === line.inventoryPurchasePackId) && <option value={line.inventoryPurchasePackId}>{line.inventoryIngredientName} · {line.inventoryPackLabel} (existing link)</option>}
+                    </select>
+                  </label>
+                  <label>Stock location
+                    <select value={selectedLocationId} onChange={event => setMappingDrafts(current => ({ ...current, [line.id]: { ...current[line.id], locationId: event.target.value } }))}>
+                      <option value="">Not linked</option>
+                      {activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+                      {line.inventoryLocationId && !activeLocations.some(location => location.id === line.inventoryLocationId) && <option value={line.inventoryLocationId}>{line.inventoryLocationName} (existing link)</option>}
+                    </select>
+                  </label>
+                  <button type="button" className="text-button" onClick={() => saveInventoryMapping(order, line)} disabled={Boolean(busy) || !matchingPacks.length && !line.inventoryPurchasePackId || !activeLocations.length && !line.inventoryLocationId}>Save inventory link</button>
+                  <small>Optional. The pack must belong to this supplier and use the same unit as the order line. A saved link does not post stock yet.</small>
+                </>}
+              </div>}
+              {inventoryOptionsReady && received > 0 && !line.inventoryPurchasePackId && <small className="purchasing-received-note">Inventory link unavailable for this line because a delivery has already been recorded.</small>}
+            </div>;
           })}</div>
           <div className="purchasing-order-foot"><span>{order.notes || 'No notes'}</span><strong>Total {amount(order.totalAmount)} {order.currency}</strong></div>
           {order.status === 'DRAFT' && <div className="purchasing-actions">

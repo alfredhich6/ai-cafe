@@ -573,7 +573,10 @@ test('Manager Purchasing manages purchase orders without making Inventory depend
   assert.ok(purchasing.includes('Save draft changes'));
   assert.ok(purchasing.includes('Expected delivery'));
   assert.ok(purchasing.includes('Estimated order total'));
-  assert.ok(!purchasing.includes('/staff/inventory/'));
+  assert.ok(purchasing.includes("apiRequest('/staff/inventory/purchase-packs'"));
+  assert.ok(purchasing.includes("apiRequest('/staff/inventory/locations'"));
+  assert.ok(purchasing.includes('Purchase orders and delivery records continue to work without Inventory.'));
+  assert.ok(purchasing.includes('A saved link does not post stock yet.'));
   assert.match(styles, /\.purchasing-form/);
   assert.match(styles, /\.purchasing-order-card/);
 });
@@ -590,7 +593,9 @@ test('Purchasing supports partial/final delivery receipts and visible outstandin
   assert.match(purchasing, /Save delivery/);
   assert.match(purchasing, /Delivered quantity for/);
   assert.match(purchasing, /retry after a network interruption uses the same request key/);
-  assert.doesNotMatch(purchasing, /\/staff\/inventory\//);
+  assert.match(purchasing, /\/staff\/inventory\/purchase-packs/);
+  assert.match(purchasing, /\/staff\/inventory\/locations/);
+  assert.match(purchasing, /Inventory link options are unavailable/);
   assert.match(styles, /\.purchasing-receive-form/);
   assert.match(styles, /\.purchasing-history/);
 });
