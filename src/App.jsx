@@ -319,7 +319,7 @@ function StaffOrderEntry({ onCreated }) {
 }
 
 
-function OrderFinancialActions({ order, onDiscount, onRefund, canManage }) {
+function OrderFinancialActions({ order, onDiscount, onRefund, canManage, busy }) {
   const [discountOpen, setDiscountOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
   const [method, setMethod] = useState("PERCENTAGE");
@@ -333,22 +333,22 @@ function OrderFinancialActions({ order, onDiscount, onRefund, canManage }) {
   const remaining = Math.max(0, Number(order.paidAmount || 0) - Number(order.refundedAmount || 0));
   if (!canManage) return null;
   return <div className="order-financial-actions">
-    {active && <button type="button" className="quiet-button" onClick={() => { setDiscountOpen(!discountOpen); setRefundOpen(false); }}>Apply discount</button>}
-    {order.status === "COMPLETED" && order.paymentStatus === "PAID" && remaining > 0 && <button type="button" className="quiet-button" onClick={() => { setRefundOpen(!refundOpen); setDiscountOpen(false); setRefundAmount(remaining.toFixed(2)); }}>Record refund</button>}
+    {active && <button type="button" className="quiet-button" disabled={busy} onClick={() => { setDiscountOpen(!discountOpen); setRefundOpen(false); }}>Apply discount</button>}
+    {order.status === "COMPLETED" && order.paymentStatus === "PAID" && remaining > 0 && <button type="button" className="quiet-button" disabled={busy} onClick={() => { setRefundOpen(!refundOpen); setDiscountOpen(false); setRefundAmount(remaining.toFixed(2)); }}>Record refund</button>}
     {discountOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const ok = await onDiscount(order.id, { method, value: Number(value), itemId: itemId || null, reason }); if (ok) setDiscountOpen(false); }}>
       <strong>Discount</strong>
       <label>Apply to<select value={itemId} onChange={event => setItemId(event.target.value)}><option value="">Entire order</option>{(order.items || []).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
       <label>Type<select value={method} onChange={event => setMethod(event.target.value)}><option value="PERCENTAGE">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
       <label>{method === "PERCENTAGE" ? "Percentage" : "Amount"}<input type="number" min="0.01" max={method === "PERCENTAGE" ? "100" : undefined} step="0.01" required value={value} onChange={event => setValue(event.target.value)} /></label>
       <label>Reason<input maxLength="500" required value={reason} onChange={event => setReason(event.target.value)} /></label>
-      <button className="action-button">Save discount</button>
+      <button className="action-button" disabled={busy}>Save discount</button>
     </form>}
     {refundOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const ok = await onRefund(order.id, { amount: Number(refundAmount), method: refundMethod, reason: refundReason }); if (ok) setRefundOpen(false); }}>
       <strong>Refund</strong><p>Collected {money(order.paidAmount)} · Refunded {money(order.refundedAmount || 0)} · Remaining {money(remaining)}</p>
       <label>Amount<input type="number" min="0.01" max={remaining.toFixed(2)} step="0.01" required value={refundAmount} onChange={event => setRefundAmount(event.target.value)} /></label>
       <label>Method<select value={refundMethod} onChange={event => setRefundMethod(event.target.value)}><option value="CASH">Cash</option><option value="CARD">Card terminal</option><option value="OTHER">Other</option></select></label>
       <label>Reason<input maxLength="500" required value={refundReason} onChange={event => setRefundReason(event.target.value)} /></label>
-      <button className="action-button">Record refund</button>
+      <button className="action-button" disabled={busy}>Record refund</button>
     </form>}
     {order.discounts?.map(entry => <p key={entry.id}>Discount -{money(entry.appliedAmount)} ({money(entry.amountBefore)} → {money(entry.amountAfter)}) · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
     {order.refunds?.map(entry => <p key={entry.id}>Refund {money(entry.amount)} · {entry.method} · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
@@ -413,7 +413,7 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
       {Number(order.discountTotal || 0) > 0 && <p className="order-discount-summary">Subtotal {money(order.subtotal)} · Discounts -{money(order.discountTotal)}</p>}
-      <OrderFinancialActions order={order} onDiscount={onDiscount} onRefund={onRefund} canManage={canManageDiscounts && !kitchen} />
+      <OrderFinancialActions order={order} onDiscount={onDiscount} onRefund={onRefund} canManage={canManageDiscounts && !kitchen} busy={busyId === order.id} />
     </article>)}</div> : <div className="workspace-empty"><div className="empty-mark">⌕</div><p className="eyebrow">{orders.length ? 'NO MATCHES' : 'LIVE ORDER QUEUE'}</p><h2>{orders.length ? 'No orders match these filters' : 'No orders yet'}</h2><p>{orders.length ? 'Try another search term or choose a different status.' : 'Customer orders will appear here as soon as they are submitted.'}</p>{orders.length > 0 && <button className="quiet-button" onClick={() => { setQuery(''); setFilter(kitchen ? 'ACTIVE' : 'ALL'); }}>Clear filters</button>}</div>}
   </div>;
 }
