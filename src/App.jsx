@@ -3,6 +3,7 @@ import InventoryValuation from './InventoryValuation.jsx';
 import InventoryRecipeCostEstimates from './InventoryRecipeCostEstimates.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiRequest, apiRootRequest, isApiConfigured } from './lib/api.js';
+import { recipeEntryUnit, recipeQuantityToStockUnit } from './inventory-units.js';
 
 const sections = [
   ['overview', 'Overview', '⌂'], ['finance', 'Finance', '¤'], ['inventory', 'Inventory', '▣'], ['orders', 'Orders', '▤'], ['kitchen', 'Kitchen', '♨'],
@@ -32,26 +33,6 @@ function messageFor(error) {
   if (error?.status === 403) return 'Your account does not have permission to access this area.';
   return error?.body?.detail || error?.message || 'The café service returned an unexpected response.';
 }
-function recipeEntryUnit(baseUnit) {
-  switch (String(baseUnit || '').toUpperCase()) {
-    case 'KG':
-    case 'G': return 'g';
-    case 'L':
-    case 'ML': return 'ml';
-    case 'EACH': return 'each';
-    default: return baseUnit || 'unit';
-  }
-}
-
-function recipeQuantityToStockUnit(quantity, baseUnit) {
-  const value = Number(quantity);
-  switch (String(baseUnit || '').toUpperCase()) {
-    case 'KG':
-    case 'L': return value / 1000;
-    default: return value;
-  }
-}
-
 function localBusinessDate(timeZone) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
