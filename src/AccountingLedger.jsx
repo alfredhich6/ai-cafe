@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apiRequest } from './lib/api.js';
+import AccountingSourcePostings from './AccountingSourcePostings.jsx';
 
 function today() {
   const date = new Date();
@@ -444,6 +445,7 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
         <div><button className="action-button" type="submit" disabled={busy === 'reverse' || !reverseReason.trim()}>{busy === 'reverse' ? 'Posting reversal…' : 'Post reversal'}</button><button className="text-button" type="button" onClick={() => setReverseTarget(null)}>Cancel</button></div>
       </form>}
     </section>
-    <p className="finance-footnote">This foundation supports manual journals only. Opening balances, automated posting from sales, Purchasing, Inventory and expenses, period closing, and formal financial statements are not yet enabled. Do not treat this screen as a complete accounting report.</p>
+    <AccountingSourcePostings enabled={enabled} />
+    <p className="finance-footnote">Automatic posting currently covers sales, tenders and refunds only. Inventory/COGS, Purchasing, supplier payments, expenses, cash closeouts, period controls and formal financial statements are not yet enabled. Do not treat this screen as a complete accounting report.</p>
   </section>;
 }
