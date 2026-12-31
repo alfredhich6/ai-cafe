@@ -1341,13 +1341,13 @@ function FinanceWorkspace({
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No daily closeouts have been recorded yet.</p>}
     </section>
-    <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} onRefresh={onRefresh} loading={loading} />
+    <ExpenseBookkeeping suppliers={data?.suppliers} expenses={data?.expenses} report={data?.expenseReport} reportError={data?.expenseReportError} onRefresh={onRefresh} loading={loading} />
     <p className="finance-footnote">Sales and closeout figures are based on completed orders and recorded tenders. Expense records are entered separately and are not yet included in profit, COGS, tax reporting or formal accounts. The first release supports one café-wide cash session per business date; multiple tills and audited closeout reopening remain future work.</p>
   </div>;
 }
 
 
-function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading = false }) {
+function ExpenseBookkeeping({ suppliers = [], expenses = [], report, reportError = '', onRefresh, loading = false }) {
   const [supplierForm, setSupplierForm] = useState({ name: '', contactName: '', email: '', phone: '' });
   const [billForm, setBillForm] = useState({
     supplierId: '', invoiceNumber: '', description: '', category: 'INGREDIENTS',
@@ -1423,8 +1423,28 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], onRefresh, loading 
   }
 
   const sortedExpenses = [...expenses].sort((a, b) => String(b.incurredDate).localeCompare(String(a.incurredDate)));
+  const reportCurrencies = Array.isArray(report?.currencies) ? report.currencies : [];
+  const reportCategories = Array.isArray(report?.categories) ? report.categories : [];
   return <section className="data-panel expense-bookkeeping">
     <div className="panel-heading"><div><p className="eyebrow">COST RECORDS</p><h2>Suppliers & expenses</h2><p className="table-panel-subtitle">Record supplier bills and actual payments. These records are not yet included in profit calculations.</p></div><span>{suppliers.length} suppliers · {expenses.length} bills</span></div>
+    <section className="expense-report-panel" aria-label="Expense reporting">
+      <div className="panel-heading"><div><h3>Expense activity & outstanding balances</h3><p className="table-panel-subtitle">Incurred expenses and payment activity are shown separately for the selected Finance date range.</p></div><span>{report?.fromDate || '—'} to {report?.toDate || '—'}</span></div>
+      {reportError ? <p className="inline-error" role="alert">Expense report could not be loaded: {reportError}</p> : report ? <>
+        {reportCurrencies.length ? <div className="expense-report-grid">{reportCurrencies.map(row => <article className="expense-report-card" key={row.currency}>
+          <div className="expense-report-card-heading"><h4>{row.currency}</h4><span>{row.billCount} bills in period</span></div>
+          <div><span>Gross expenses incurred</span><strong>{money(row.grossExpense)} {row.currency}</strong></div>
+          <div><span>Net expense / tax</span><strong>{money(row.netExpense)} / {money(row.taxAmount)} {row.currency}</strong></div>
+          <div><span>Payments recorded in period</span><strong>{money(row.paymentsRecordedInPeriod)} {row.currency}</strong></div>
+          <div><span>Outstanding at period end</span><strong>{money(row.outstandingBalance)} {row.currency}</strong></div>
+          <div className="expense-aging-summary"><span>Current {money(row.current)}</span><span>1–30 days {money(row.days1To30)}</span><span>31–60 days {money(row.days31To60)}</span><span>61–90 days {money(row.days61To90)}</span><span>Over 90 days {money(row.over90Days)}</span><span>No due date {money(row.noDueDate)}</span></div>
+        </article>)}</div> : <p className="panel-empty">No expense bills or balances are recorded up to the end of this period.</p>}
+        {reportCategories.length > 0 && <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Currency</th><th>Category</th><th>Bills</th><th>Net incurred</th><th>Tax</th><th>Gross incurred</th></tr></thead><tbody>
+          {reportCategories.map(row => <tr key={row.currency + ':' + row.category}><td>{row.currency}</td><td>{row.category}</td><td>{row.billCount}</td><td>{money(row.netExpense)} {row.currency}</td><td>{money(row.taxAmount)} {row.currency}</td><td>{money(row.grossExpense)} {row.currency}</td></tr>)}
+        </tbody></table></div>}
+        <p className="finance-footnote">{report.dateBasis}</p>
+        <p className="finance-footnote">{report.reportingNotes}</p>
+      </> : <p className="panel-empty">{loading ? 'Loading expense report…' : 'Expense report is not available.'}</p>}
+    </section>
     <div className="expense-entry-grid">
       <form className="expense-form" onSubmit={createSupplier}>
         <h3>Add supplier</h3>
@@ -1884,8 +1904,12 @@ function StaffWorkspace({ section, navigate, onPublic }) {
         apiRequest('/staff/finance/expenses', options),
         apiRequest('/staff/finance/tax-settings', options),
         apiRequest('/staff/finance/profitability?' + currentQuery.toString(), options),
-      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, taxSettings, profitability]) => ({
+        apiRequest('/staff/finance/expenses/report?' + currentQuery.toString(), options)
+          .catch(error => ({ reportError: messageFor(error) })),
+      ]).then(([overview, comparison, salesAnalysis, summary, closeouts, suppliers, expenses, taxSettings, profitability, expenseReport]) => ({
         overview, comparison, salesAnalysis, summary, profitability,
+        expenseReport: expenseReport?.reportError ? null : expenseReport,
+        expenseReportError: expenseReport?.reportError || '',
         closeouts: Array.isArray(closeouts) ? closeouts : [],
         suppliers: Array.isArray(suppliers) ? suppliers : [],
         expenses: Array.isArray(expenses) ? expenses : [],
