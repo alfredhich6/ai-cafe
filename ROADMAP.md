@@ -577,13 +577,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - Automated backend and frontend checks passed after merge. Local Windows SQLite/browser verification remains deferred by request.
 
 
-## Accounting and Financial Statements — Stage A frontend workspace (in progress, 2026-12-31)
+## Accounting and Financial Statements — Stage A frontend workspace merged (2026-12-31)
 
 - [x] Add a Manager-only Accounting Ledger panel inside the existing Finance workspace; no new sidebar item.
 - [x] Add chart-of-accounts listing, creation and safe deactivation controls.
 - [x] Add manual journal drafts with account selection, currency, debit/credit totals and a balanced-state guard.
 - [x] Add journal history, Manager posting and linked reversal workflow; posted entries are presented as immutable.
 - [x] Include loading, error and empty states, responsive layouts, and structure tests.
-- [ ] Pass frontend CI on the exact PR head and merge only after success.
+- [x] Frontend PR #118 merged to main as `8a2b377e58f59ea69cc571f4636e82a588f66a8c`; exact-head CI passed on `fb5408e4fc2d2e9c390914e1308ab26ae69a5a1e` (run 53005885318).
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
