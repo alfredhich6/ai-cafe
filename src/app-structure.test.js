@@ -206,7 +206,7 @@ test('explains why ingredient costing is not assessed when inventory tracking is
 });
 
 test('Orders retain searchable management and capture payment inside Complete order', () => {
-  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId/);
+  assert.match(app, /function OrderList\(\{ orders, tables = \[\], onStatus, onComplete, onRetryCosting, onDiscount, onRefund, canManageCosting = false, canManageDiscounts = false, busyId/);
   assert.match(app, /Table \$\{tables\.find\(table => table\.id === order\.tableId\)\?\.label/);
   assert.match(app, /Table not assigned/);
   assert.match(app, /apiRequest\('\/staff\/tables'/);
