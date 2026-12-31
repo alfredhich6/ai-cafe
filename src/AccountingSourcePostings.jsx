@@ -4,6 +4,12 @@ import { apiRequest } from './lib/api.js';
 function errorMessage(error) {
   return error?.body?.detail || error?.message || 'The source posting request could not be completed.';
 }
+function sourceLabel(type) {
+  if (type === 'ORDER_SALE') return 'Order sale';
+  if (type === 'ORDER_REFUND') return 'Order refund';
+  if (type === 'INVENTORY_COGS') return 'Inventory COGS';
+  return type || 'Accounting source';
+}
 function dateTime(value) {
   if (!value) return '—';
   const date = new Date(value);
@@ -88,13 +94,13 @@ export default function AccountingSourcePostings({ enabled = false }) {
 
   if (!enabled) return null;
   return <section className="data-panel accounting-source-postings">
-    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales and refunds are posted only when their saved financial snapshots and effective account mappings are complete. Blocked events do not stop order completion or refund recording.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
+    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales, refunds and actual valued inventory issues are posted only when their source evidence and effective account mappings are complete. Blocked events do not stop the operational workflow.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
     {loading && <p className="panel-empty" role="status">Loading source posting activity…</p>}
     {rows.length ? <div className="accounting-source-list">{rows.map(row => <article className="accounting-source-card" key={row.id}>
       <div className="accounting-source-header">
-        <div><strong>{row.sourceType === 'ORDER_SALE' ? 'Order sale' : 'Order refund'} · {row.sourceReference}</strong><small>{row.eventType} · {row.currency || 'Currency unavailable'} · Recorded by {row.createdBy}</small></div>
+        <div><strong>{sourceLabel(row.sourceType)} · {row.sourceReference}</strong><small>{row.eventType} · {row.currency || 'Currency unavailable'} · Recorded by {row.createdBy}</small></div>
         <span className={'status-pill ' + (row.status === 'POSTED' ? 'status-configured' : row.status === 'BLOCKED' ? 'status-offline' : '')}>{row.status}</span>
       </div>
       {row.detail && <p className="accounting-source-detail">{row.detail}</p>}
@@ -109,6 +115,6 @@ export default function AccountingSourcePostings({ enabled = false }) {
         </div>) : <p className="panel-empty">{busy === 'attempts-' + row.id ? 'Loading attempt history…' : 'No attempt details are available.'}</p>}
       </div>}
     </article>)}</div> : !loading && <p className="panel-empty">No source posting events have been recorded yet.</p>}
-    <p className="finance-footnote">This activity currently covers order completion and refunds only. Inventory/COGS, Purchasing, supplier payments and expenses are not yet automatically posted.</p>
+    <p className="finance-footnote">This activity covers order completion, refunds and actual valued inventory issues. Estimated shortage costs are excluded from Inventory asset postings; Purchasing receipts, supplier payments and expenses are separate future integrations.</p>
   </section>;
 }
