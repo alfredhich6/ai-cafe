@@ -594,3 +594,17 @@ test('Purchasing supports partial/final delivery receipts and visible outstandin
   assert.match(styles, /\.purchasing-receive-form/);
   assert.match(styles, /\.purchasing-history/);
 });
+
+
+test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {
+  assert.match(app, /\['purchasing', 'Purchasing'/);
+  assert.match(app, /purchasing: \['SUPPLIER PROCUREMENT', 'Purchasing'/);
+  assert.match(app, /else if \(section === 'purchasing'\) load = Promise\.all/);
+  assert.match(app, /<PurchasingManagement suppliers=\{state\.data\?\.suppliers\} purchaseOrders=\{state\.data\?\.purchaseOrders\}/);
+  assert.match(app, /!\['finance', 'inventory', 'purchasing'\]\.includes\(id\) \|\| staffIdentity\?\.role === 'MANAGER'/);
+  const financeStart = app.indexOf('function FinanceWorkspace');
+  const financeEnd = app.indexOf('function ExpenseBookkeeping', financeStart);
+  const finance = app.slice(financeStart, financeEnd);
+  assert.doesNotMatch(finance, /<PurchasingManagement/);
+  assert.match(app, /apiRequest\('\/staff\/purchasing\/orders', options\)/);
+});
