@@ -562,3 +562,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - Frontend PR #118 merged to main as `8a2b377e58f59ea69cc571f4636e82a588f66a8c`; exact-head CI passed on `fb5408e4fc2d2e9c390914e1308ab26ae69a5a1e` (run 53005885318).
 - Post-merge frontend workflow and GitHub Pages build/deployment passed on main commit `f1e158ecab1a8149c75e0a0953c7ca98944ed873` (run 53006002871). No browser/SQLite local testing is claimed.
 
+
+
+## Accounting — Stage B frontend controls in progress (2026-12-31)
+
+- Backend Stage B opening balances and effective-dated account mappings are implemented in backend PR #93 and merged to main as `4f78694c8b21d4fae2eb14c237d7798693a8b79c`; exact-head CI passed before merge. Post-merge CI is pending.
+- Frontend branch adds Manager forms for mapping versions and opening balance batches, plus current mapping/history and opening batch views.
+- Opening balance UI requires evidence, explicit account balances, and an Equity offset if debits and credits differ. It warns when a currency already has an opening batch.
+- Local Windows SQLite/browser testing remains deferred; frontend PR and CI are pending.
+

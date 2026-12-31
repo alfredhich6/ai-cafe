@@ -795,3 +795,26 @@ test('accounting journal amounts accept only non-negative decimal values with at
   assert.match(accountingLedger, /amountCents\(line\.debit\)/);
   assert.match(accountingLedger, /amountCents\(line\.credit\)/);
 });
+
+
+test('accounting workspace supports effective-dated source mappings and audit history', () => {
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/mapping-keys/);
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/mappings\/current/);
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/mappings'/);
+  assert.match(accountingLedger, /effectiveFrom: mappingForm\.effectiveFrom/);
+  assert.match(accountingLedger, /requestId: mappingRequestId/);
+  assert.match(accountingLedger, /Mapping version history/);
+  assert.match(accountingLedger, /Earlier versions remain in history/);
+});
+
+test('accounting workspace records one evidence-backed opening balance batch per currency', () => {
+  assert.match(accountingLedger, /\/staff\/finance\/accounting\/opening-balances/);
+  assert.match(accountingLedger, /requestId: openingRequestId/);
+  assert.match(accountingLedger, /offsetAccountId: openingDifference === 0 \? null : openingForm\.offsetAccountId/);
+  assert.match(accountingLedger, /openingCurrencyExists/);
+  assert.match(accountingLedger, /active Equity account/);
+  assert.match(accountingLedger, /Each currency can have one opening batch/);
+  assert.match(accountingLedger, /Recorded opening batches/);
+  assert.match(styles, /\.accounting-configuration-grid/);
+  assert.match(styles, /\.accounting-opening-history/);
+});

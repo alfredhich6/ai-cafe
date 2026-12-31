@@ -3,7 +3,7 @@ import { apiRequest } from './lib/api.js';
 
 function today() {
   const date = new Date();
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  return date.toISOString().slice(0, 10);
 }
 function daysAgo(value, days) {
   const date = new Date(value + 'T00:00:00Z');
@@ -42,6 +42,10 @@ const accountTypes = [
 export default function AccountingLedger({ enabled = false, onRefresh }) {
   const [accounts, setAccounts] = useState([]);
   const [journals, setJournals] = useState([]);
+  const [mappingKeys, setMappingKeys] = useState([]);
+  const [currentMappings, setCurrentMappings] = useState([]);
+  const [mappingHistory, setMappingHistory] = useState([]);
+  const [openingBalances, setOpeningBalances] = useState([]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -56,6 +60,10 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
   const [reverseTarget, setReverseTarget] = useState(null);
   const [reverseReason, setReverseReason] = useState('');
   const [reverseRequestId, setReverseRequestId] = useState(requestId);
+  const [mappingForm, setMappingForm] = useState({ mappingKey: 'SALES_REVENUE', accountId: '', effectiveFrom: today(), reason: '' });
+  const [mappingRequestId, setMappingRequestId] = useState(requestId);
+  const [openingForm, setOpeningForm] = useState({ effectiveDate: today(), currency: 'EUR', evidence: '', offsetAccountId: '', lines: [{ accountId: '', description: '', debit: '', credit: '' }] });
+  const [openingRequestId, setOpeningRequestId] = useState(requestId);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -63,13 +71,22 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
     setLoading(true);
     setError('');
     const end = today();
+    const options = { credentials: 'include', signal: controller.signal };
     Promise.all([
-      apiRequest('/staff/finance/accounting/accounts', { credentials: 'include', signal: controller.signal }),
-      apiRequest('/staff/finance/accounting/journals?' + new URLSearchParams({ fromDate: daysAgo(end, 90), toDate: end }), { credentials: 'include', signal: controller.signal }),
-    ]).then(([accountRows, journalRows]) => {
+      apiRequest('/staff/finance/accounting/accounts', options),
+      apiRequest('/staff/finance/accounting/journals?' + new URLSearchParams({ fromDate: daysAgo(end, 90), toDate: end }), options),
+      apiRequest('/staff/finance/accounting/mapping-keys', options),
+      apiRequest('/staff/finance/accounting/mappings/current', options),
+      apiRequest('/staff/finance/accounting/mappings', options),
+      apiRequest('/staff/finance/accounting/opening-balances', options),
+    ]).then(([accountRows, journalRows, keyRows, currentRows, historyRows, openingRows]) => {
       if (controller.signal.aborted) return;
       setAccounts(Array.isArray(accountRows) ? accountRows : []);
       setJournals(Array.isArray(journalRows) ? journalRows : []);
+      setMappingKeys(Array.isArray(keyRows) ? keyRows : []);
+      setCurrentMappings(Array.isArray(currentRows) ? currentRows : []);
+      setMappingHistory(Array.isArray(historyRows) ? historyRows : []);
+      setOpeningBalances(Array.isArray(openingRows) ? openingRows : []);
     }).catch(requestError => {
       if (!controller.signal.aborted) setError(errorText(requestError));
     }).finally(() => {
@@ -91,6 +108,33 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
   });
   const journalValid = journalForm.effectiveDate && /^[A-Z]{3}$/.test(journalForm.currency.trim().toUpperCase())
     && journalForm.description.trim() && linesValid && totals.debit > 0 && totals.debit === totals.credit;
+  const selectedMappingKey = mappingKeys.find(item => item.mappingKey === mappingForm.mappingKey);
+  const mappingAccounts = activeAccounts.filter(account => account.accountType === selectedMappingKey?.requiredAccountType);
+  const mappingValid = Boolean(selectedMappingKey && mappingAccounts.some(account => account.id === mappingForm.accountId)
+    && mappingForm.effectiveFrom && mappingForm.reason.trim());
+  const openingTotals = useMemo(() => openingForm.lines.reduce((result, line) => {
+    result.debit += amountCents(line.debit) ?? 0;
+    result.credit += amountCents(line.credit) ?? 0;
+    return result;
+  }, { debit: 0, credit: 0 }), [openingForm.lines]);
+  const openingAccountIds = openingForm.lines.map(line => line.accountId).filter(Boolean);
+  const openingLinesValid = openingForm.lines.length > 0 && new Set(openingAccountIds).size === openingAccountIds.length
+    && openingForm.lines.every(line => {
+      const debit = amountCents(line.debit);
+      const credit = amountCents(line.credit);
+      const account = activeAccounts.find(item => item.id === line.accountId);
+      return Boolean(account && (!account.currency || account.currency === openingForm.currency.toUpperCase())
+        && debit !== null && credit !== null && ((debit > 0 && credit === 0) || (credit > 0 && debit === 0)));
+    });
+  const openingDifference = openingTotals.debit - openingTotals.credit;
+  const offsetAccounts = activeAccounts.filter(account => account.accountType === 'EQUITY'
+    && (!account.currency || account.currency === openingForm.currency.toUpperCase())
+    && !openingAccountIds.includes(account.id));
+  const openingCurrencyExists = openingBalances.some(batch => batch.currency === openingForm.currency.toUpperCase());
+  const openingValid = Boolean(openingForm.effectiveDate && /^[A-Z]{3}$/.test(openingForm.currency.trim().toUpperCase())
+    && openingForm.evidence.trim() && openingLinesValid && openingTotals.debit + openingTotals.credit > 0
+    && (openingDifference === 0 || offsetAccounts.some(account => account.id === openingForm.offsetAccountId))
+    && !openingCurrencyExists);
 
   function changeJournal(patch) {
     setJournalForm(current => ({ ...current, ...patch }));
@@ -99,6 +143,68 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
   function changeLine(index, patch) {
     setJournalForm(current => ({ ...current, lines: current.lines.map((line, i) => i === index ? { ...line, ...patch } : line) }));
     setJournalRequestId(requestId());
+  }
+  function changeMapping(patch) {
+    setMappingForm(current => ({ ...current, ...patch }));
+    setMappingRequestId(requestId());
+  }
+  function changeOpening(patch) {
+    setOpeningForm(current => ({ ...current, ...patch }));
+    setOpeningRequestId(requestId());
+  }
+  function changeOpeningLine(index, patch) {
+    setOpeningForm(current => ({ ...current, lines: current.lines.map((line, i) => i === index ? { ...line, ...patch } : line) }));
+    setOpeningRequestId(requestId());
+  }
+  async function createMapping(event) {
+    event.preventDefault();
+    if (!mappingValid || busy) return;
+    setBusy('mapping');
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/mappings', {
+        mappingKey: mappingForm.mappingKey, accountId: mappingForm.accountId,
+        effectiveFrom: mappingForm.effectiveFrom, reason: mappingForm.reason.trim(), requestId: mappingRequestId,
+      });
+      setMappingForm(current => ({ ...current, reason: '' }));
+      setMappingRequestId(requestId());
+      setNotice('A new effective-dated account mapping version was recorded. Earlier versions remain in history.');
+      setReload(value => value + 1);
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+  async function createOpeningBalance(event) {
+    event.preventDefault();
+    if (!openingValid || busy) return;
+    setBusy('opening');
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/opening-balances', {
+        effectiveDate: openingForm.effectiveDate,
+        currency: openingForm.currency.trim().toUpperCase(),
+        evidence: openingForm.evidence.trim(),
+        requestId: openingRequestId,
+        offsetAccountId: openingDifference === 0 ? null : openingForm.offsetAccountId,
+        lines: openingForm.lines.map(line => ({
+          accountId: line.accountId, description: line.description.trim() || null,
+          debit: Number(line.debit || 0), credit: Number(line.credit || 0),
+        })),
+      });
+      setOpeningForm({ effectiveDate: today(), currency: 'EUR', evidence: '', offsetAccountId: '', lines: [{ accountId: '', description: '', debit: '', credit: '' }] });
+      setOpeningRequestId(requestId());
+      setNotice('Opening balances were posted as one balanced, linked journal. This currency is now locked against a second opening batch.');
+      setReload(value => value + 1);
+      onRefresh?.();
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
   }
   async function createAccount(event) {
     event.preventDefault();
@@ -264,6 +370,60 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
           <div className="accounting-balance-row"><span>Debits <strong>{(totals.debit / 100).toFixed(2)} {journalForm.currency.toUpperCase()}</strong></span><span>Credits <strong>{(totals.credit / 100).toFixed(2)} {journalForm.currency.toUpperCase()}</strong></span><strong className={totals.debit === totals.credit && totals.debit > 0 ? 'accounting-balanced' : 'accounting-unbalanced'}>{totals.debit === totals.credit && totals.debit > 0 ? 'Balanced' : 'Not balanced'}</strong></div>
           <button className="action-button" type="submit" disabled={busy === 'journal' || !journalValid}>{busy === 'journal' ? 'Saving draft…' : 'Create journal draft'}</button>
         </form>}
+      </section>
+    </div>
+
+    <div className="accounting-configuration-grid">
+      <section className="accounting-subpanel">
+        <div className="panel-heading"><div><p className="eyebrow">SOURCE ACCOUNTING</p><h3>Account mappings</h3><p className="table-panel-subtitle">Choose which ledger account will be used when each operational source is posted later. Mapping changes are effective-dated and never rewrite earlier versions.</p></div></div>
+        <form className="accounting-form" onSubmit={createMapping}>
+          <div className="accounting-form-grid">
+            <label>Source role<select value={mappingForm.mappingKey} onChange={event => changeMapping({ mappingKey: event.target.value, accountId: '' })}>{mappingKeys.map(item => <option value={item.mappingKey} key={item.mappingKey}>{item.mappingKey} · {item.requiredAccountType}</option>)}</select></label>
+            <label>Ledger account<select required value={mappingForm.accountId} onChange={event => changeMapping({ accountId: event.target.value })}><option value="">Choose {selectedMappingKey?.requiredAccountType || 'required'} account…</option>{mappingAccounts.map(account => <option value={account.id} key={account.id}>{account.accountCode} · {account.name}</option>)}</select></label>
+            <label>Effective from<input type="date" required min={today()} value={mappingForm.effectiveFrom} onChange={event => changeMapping({ effectiveFrom: event.target.value })} /></label>
+            <label>Reason<input required maxLength={300} value={mappingForm.reason} onChange={event => changeMapping({ reason: event.target.value })} placeholder="Why this mapping is being configured" /></label>
+          </div>
+          {selectedMappingKey && <p className="finance-footnote">{selectedMappingKey.description} Required account type: {selectedMappingKey.requiredAccountType}. Currency-restricted accounts can only be used for matching source currencies.</p>}
+          <button className="quiet-button" type="submit" disabled={busy === 'mapping' || !mappingValid}>{busy === 'mapping' ? 'Saving mapping…' : 'Save mapping version'}</button>
+        </form>
+        <div className="finance-table-wrap"><table className="finance-table">
+          <thead><tr><th>Source role</th><th>Account</th><th>Type</th><th>Effective from</th></tr></thead>
+          <tbody>{currentMappings.map(item => <tr key={item.id}><td><strong>{item.mappingKey}</strong></td><td>{item.accountCode} · {item.accountName}</td><td>{item.accountType}</td><td>{item.effectiveFrom}</td></tr>)}</tbody>
+        </table></div>
+        {!currentMappings.length && !loading && <p className="panel-empty">No source-account mappings are configured yet. Mapping configuration does not post transactions automatically.</p>}
+        <details className="accounting-history-details"><summary>Mapping version history ({mappingHistory.length})</summary>
+          {mappingHistory.length ? <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Role</th><th>Account</th><th>Effective from</th><th>Reason</th><th>Recorded by</th></tr></thead><tbody>{mappingHistory.map(item => <tr key={item.id}><td>{item.mappingKey}</td><td>{item.accountCode} · {item.accountName}</td><td>{item.effectiveFrom}</td><td>{item.reason}</td><td>{item.createdBy}</td></tr>)}</tbody></table></div> : <p className="panel-empty">No mapping versions have been recorded.</p>}
+        </details>
+      </section>
+
+      <section className="accounting-subpanel">
+        <div className="panel-heading"><div><p className="eyebrow">LEDGER SETUP</p><h3>Opening balances</h3><p className="table-panel-subtitle">Record the café’s verified starting balances. Each currency can have one opening batch.</p></div></div>
+        {openingCurrencyExists
+          ? <p className="notice-message" role="status">An opening balance batch already exists for {openingForm.currency}. Corrections must use a reversal and a separate adjustment journal.</p>
+          : <form className="accounting-form" onSubmit={createOpeningBalance}>
+            <div className="accounting-form-grid">
+              <label>Effective date<input type="date" required max={today()} value={openingForm.effectiveDate} onChange={event => changeOpening({ effectiveDate: event.target.value })} /></label>
+              <label>Currency<input required maxLength={3} minLength={3} pattern="[A-Za-z]{3}" value={openingForm.currency} onChange={event => changeOpening({ currency: event.target.value.toUpperCase(), offsetAccountId: '' })} /></label>
+              <label className="accounting-description-field">Evidence / source<input required maxLength={500} value={openingForm.evidence} onChange={event => changeOpening({ evidence: event.target.value })} placeholder="Owner-approved opening trial balance, dated statement…" /></label>
+            </div>
+            <div className="accounting-lines">
+              {openingForm.lines.map((line, index) => <div className="accounting-line" key={index}>
+                <label>Account<select required value={line.accountId} onChange={event => changeOpeningLine(index, { accountId: event.target.value })}><option value="">Choose account…</option>{activeAccounts.filter(account => !account.currency || account.currency === openingForm.currency.toUpperCase()).map(account => <option value={account.id} key={account.id}>{account.accountCode} · {account.name}</option>)}</select></label>
+                <label>Line note<input maxLength={300} value={line.description} onChange={event => changeOpeningLine(index, { description: event.target.value })} /></label>
+                <label>Debit<input inputMode="decimal" required value={line.debit} onChange={event => changeOpeningLine(index, { debit: event.target.value, credit: event.target.value ? '0' : line.credit })} placeholder="0.00" /></label>
+                <label>Credit<input inputMode="decimal" required value={line.credit} onChange={event => changeOpeningLine(index, { credit: event.target.value, debit: event.target.value ? '0' : line.debit })} placeholder="0.00" /></label>
+                {openingForm.lines.length > 1 && <button className="text-button accounting-remove-line" type="button" onClick={() => changeOpening({ lines: openingForm.lines.filter((_, i) => i !== index) })}>Remove line</button>}
+              </div>)}
+            </div>
+            <button className="text-button" type="button" disabled={openingForm.lines.length >= 100} onClick={() => changeOpening({ lines: [...openingForm.lines, { accountId: '', description: '', debit: '', credit: '' }] })}>+ Add balance line</button>
+            <div className="accounting-balance-row"><span>Debits <strong>{(openingTotals.debit / 100).toFixed(2)} {openingForm.currency.toUpperCase()}</strong></span><span>Credits <strong>{(openingTotals.credit / 100).toFixed(2)} {openingForm.currency.toUpperCase()}</strong></span><strong className={openingDifference === 0 && openingTotals.debit + openingTotals.credit > 0 ? 'accounting-balanced' : 'accounting-unbalanced'}>{openingDifference === 0 ? 'Balanced' : 'Difference ' + (Math.abs(openingDifference) / 100).toFixed(2)}</strong></div>
+            {openingDifference !== 0 && <label className="accounting-offset-field">Equity offset account<select required value={openingForm.offsetAccountId} onChange={event => changeOpening({ offsetAccountId: event.target.value })}><option value="">Choose an active Equity account…</option>{offsetAccounts.map(account => <option value={account.id} key={account.id}>{account.accountCode} · {account.name}</option>)}</select><small>The system adds the balancing debit or credit to this account. It is included in the posted opening journal.</small></label>}
+            <button className="action-button" type="submit" disabled={busy === 'opening' || !openingValid}>{busy === 'opening' ? 'Posting opening balances…' : 'Post opening balance batch'}</button>
+            <p className="finance-footnote">This posts one immutable journal immediately. It does not import historical activity or infer missing balances. Verify the source evidence before posting.</p>
+          </form>}
+        <div className="accounting-opening-history"><h4>Recorded opening batches</h4>
+          {openingBalances.length ? openingBalances.map(batch => <article key={batch.id}><strong>{batch.currency} · {batch.effectiveDate}</strong><span>{batch.evidence}</span><small>Journal {batch.journalEntryId} · Recorded by {batch.createdBy}</small></article>) : <p className="panel-empty">No opening balance batches have been recorded.</p>}
+        </div>
       </section>
     </div>
 

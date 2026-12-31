@@ -588,3 +588,14 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Post-merge frontend workflow and GitHub Pages build/deployment passed on main commit `f1e158ecab1a8149c75e0a0953c7ca98944ed873` (run 53006002871).
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
+
+
+## Accounting — Stage B Manager controls (in progress, 2026-12-31)
+
+- [x] Add effective-dated source-account mapping configuration with required account types and immutable version history.
+- [x] Add opening balance entry with explicit evidence, one batch per currency, balanced totals and an Equity offset when required.
+- [x] Show current mappings, mapping version history and previously posted opening batches.
+- [x] Use idempotent request IDs for mapping and opening-balance submissions; preserve retry identity until the form changes.
+- [ ] Pass frontend CI on the exact PR head and merge after backend Stage B is available on main.
+- [ ] Local Windows SQLite/browser verification remains deferred.
+
