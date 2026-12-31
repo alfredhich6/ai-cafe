@@ -173,8 +173,8 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
       notes: receiveNotes.trim() || null,
       lines,
       exchangeRateToBase: receiveFxRate.trim() ? Number(receiveFxRate) : null,
-      exchangeRateDate: receiveFxDate || null,
-      exchangeRateSource: receiveFxSource.trim() || null,
+      exchangeRateDate: receiveFxRate.trim() ? (receiveFxDate || null) : null,
+      exchangeRateSource: receiveFxRate.trim() ? (receiveFxSource.trim() || null) : null,
     };
     const saved = await request('/staff/purchasing/orders/' + encodeURIComponent(receivingId) + '/receipts', 'POST', payload, 'Delivery recorded. Received and outstanding quantities have been refreshed.');
     if (saved) {
@@ -196,8 +196,8 @@ export default function PurchasingManagement({ suppliers = [], purchaseOrders = 
     const draft = retryFx[line.id] || {};
     const payload = {
       exchangeRateToBase: draft.rate?.trim() ? Number(draft.rate) : null,
-      exchangeRateDate: draft.date || null,
-      exchangeRateSource: draft.source?.trim() || null,
+      exchangeRateDate: draft.rate?.trim() ? (draft.date || null) : null,
+      exchangeRateSource: draft.rate?.trim() ? (draft.source?.trim() || null) : null,
     };
     const saved = await request(
       '/staff/purchasing/orders/' + encodeURIComponent(order.id) + '/receipts/' + encodeURIComponent(receipt.id)
