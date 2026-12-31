@@ -313,7 +313,7 @@ test('Finance BI loads comparable date ranges and exports the same filtered sour
   assert.ok(app.includes('comparisonFrom, comparisonTo'));
   assert.ok(app.includes('Net sales after discounts'));
   assert.ok(app.includes('Average order value'));
-  assert.ok(app.includes('Daily net sales trend'));
+  assert.ok(app.includes('Daily sales trend'));
   assert.ok(app.includes('Tender mix'));
   assert.ok(app.includes('Completed order detail'));
   assert.ok(app.includes('Export filtered CSV'));
@@ -335,7 +335,7 @@ test('Finance BI loads comparable date ranges and exports the same filtered sour
   assert.ok(app.includes('comparisonFrom, comparisonTo'));
   assert.ok(app.includes('Net sales after discounts'));
   assert.ok(app.includes('Average order value'));
-  assert.ok(app.includes('Daily net sales trend'));
+  assert.ok(app.includes('Daily sales trend'));
   assert.ok(app.includes('Tender mix'));
   assert.ok(app.includes('Completed order detail'));
   assert.ok(app.includes('Export filtered CSV'));
@@ -725,4 +725,13 @@ test('records tips separately during the existing order completion action', () =
   assert.match(app, /Tax collected/);
   assert.match(app, /Tax refunded/);
   assert.match(app, /Tips refunded/);
+});
+
+
+test('does not present gross order totals as tax-excluded net sales when tax is unassessed', () => {
+  assert.match(app, /overview\?\.taxAssessmentStatus === 'ASSESSED'/);
+  assert.match(app, /Not assessed for \$\{overview\?\.taxNotAssessedOrderCount/);
+  assert.match(app, /taxAssessmentStatus/);
+  assert.match(app, /Unassessed days show gross order totals/);
+  assert.match(app, /unavailable if any order has no tax assessment/i);
 });

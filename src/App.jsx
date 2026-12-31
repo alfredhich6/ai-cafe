@@ -1058,14 +1058,15 @@ function FinanceWorkspace({
     });
   }
 
-  const gross = Number(overview?.netSales ?? overview?.grossSales ?? 0);
+  const gross = overview?.netSales == null ? null : Number(overview.netSales);
   const collected = Number(overview?.cashCollected || 0) + Number(overview?.cardCollected || 0) + Number(overview?.otherCollected || 0);
-  const previousGross = Number(comparison?.netSales ?? comparison?.grossSales ?? 0);
+  const previousGross = comparison?.netSales == null ? null : Number(comparison.netSales);
   const previousOrders = Number(comparison?.completedOrderCount || 0);
-  const averageOrder = overview?.completedOrderCount ? gross / overview.completedOrderCount : null;
-  const previousAverage = previousOrders ? previousGross / previousOrders : null;
+  const averageOrder = overview?.completedOrderCount && gross != null ? gross / overview.completedOrderCount : null;
+  const previousAverage = previousOrders && previousGross != null ? previousGross / previousOrders : null;
 
   function delta(current, previous, formatter = money) {
+    if (current == null || previous == null) return 'Not assessed: tax is not configured for every order';
     if (previous === 0) return current === 0 ? 'No change vs previous period' : 'New activity vs previous period';
     const difference = current - previous;
     const percent = (difference / previous) * 100;
@@ -1073,10 +1074,10 @@ function FinanceWorkspace({
   }
 
   const kpis = [
-    { label: 'Gross subtotal', value: overview?.grossSubtotal, comparison: 'Before discounts', hint: 'Original menu value before discounts.' },
+    { label: 'Gross subtotal', value: overview?.grossSubtotal, comparison: 'Before discounts', hint: 'Original menu value before discounts; tax treatment follows each order snapshot.' },
     { label: 'Discounts', value: overview?.discountTotal, comparison: 'Recorded Manager discounts', hint: 'Order-level and item-level discounts.' },
-    { label: 'Net sales after discounts', value: overview?.netSales ?? overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Sales excluding tax, after recorded discounts; tips are separate.' },
-    { label: 'Tax collected', value: overview?.taxCollected, comparison: 'Tax included in completed orders', hint: 'Tax calculated from each order’s saved tax configuration.' },
+    { label: 'Net sales after discounts', value: overview?.netSales, comparison: overview?.taxAssessmentStatus === 'ASSESSED' ? delta(gross, previousGross) : overview?.taxAssessmentStatus === 'NO_ACTIVITY' ? 'No completed orders' : `Not assessed for ${overview?.taxNotAssessedOrderCount || 0} order(s)`, hint: 'Sales excluding tax, after discounts; unavailable if any order has no tax assessment. Tips are separate.' },
+    { label: 'Tax collected', value: overview?.taxCollected, comparison: `${overview?.taxAssessedOrderCount || 0} assessed orders`, hint: 'Tax calculated only for orders with a saved tax configuration.' },
     { label: 'Tips collected', value: overview?.tipsCollected, comparison: 'Separate from sales', hint: 'Tips recorded with paid order completion; not counted as sales revenue.' },
     { label: 'Tax refunded', value: overview?.taxRefundTotal, comparison: 'Allocated from refunds', hint: 'Tax portion of recorded refunds, allocated proportionally.' },
     { label: 'Tips refunded', value: overview?.tipRefundTotal, comparison: 'Allocated from refunds', hint: 'Tip portion of recorded refunds, allocated proportionally.' },
@@ -1084,7 +1085,7 @@ function FinanceWorkspace({
     { label: 'Completed orders', value: overview?.completedOrderCount, comparison: delta(Number(overview?.completedOrderCount || 0), previousOrders, value => String(Math.round(value))), hint: 'Cancelled and unfinished orders excluded.' },
     { label: 'Collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Cash + external card terminal + other.' },
     { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders.' },
-    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Net sales excluding tax ÷ completed orders.' },
+    { label: 'Average order value', value: averageOrder, comparison: averageOrder == null ? 'Unavailable until tax is assessed' : previousAverage == null ? 'No comparable assessed orders' : delta(averageOrder, previousAverage, money), hint: 'Net sales excluding tax ÷ completed orders.' },
     { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender, including any tip paid in cash.' },
   ];
 
@@ -1161,24 +1162,25 @@ function FinanceWorkspace({
 
     <TaxSettingsPanel settings={data?.taxSettings} onSaved={onRefresh} loading={loading} />
 
-    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Auto-refreshes every 30 seconds</span></p>}
+    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Tax assessment: {overview.taxAssessmentStatus} · {overview.taxAssessedOrderCount} assessed / {overview.taxNotAssessedOrderCount} not assessed</span><span>Auto-refreshes every 30 seconds</span></p>}
     {overview && <section className="finance-bi-kpis" aria-label="Finance key performance indicators">
       {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : item.label === 'Completed orders' ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
     </section>}
 
     <div className="finance-bi-chart-grid">
       <section className="data-panel finance-bi-panel">
-        <div className="panel-heading"><div><h2>Daily net sales trend</h2><p className="table-panel-subtitle">Completed order totals after discounts, before refunds.</p></div><span>{daily.length} days</span></div>
-        {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily net sales chart. Select a day to filter order details.">
+        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Net sales excluding tax when assessed; otherwise shows gross order totals and marks the day as unassessed.</p></div><span>{daily.length} days</span></div>
+        {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily sales chart. Unassessed days show gross order totals. Select a day to filter order details.">
           {daily.map((item, index) => {
+            const taxAssessed = item.taxNotAssessedOrderCount === 0;
             const amount = Number(item.netSales ?? item.grossSales ?? 0);
             const selected = selectedDay === item.businessDate;
-            return <button type="button" key={item.businessDate} className={'finance-day-bar' + (selected ? ' selected' : '')} title={item.businessDate + ': ' + money(amount) + ', ' + item.completedOrderCount + ' completed orders'} aria-pressed={selected} onClick={() => setSelectedDay(selected ? '' : item.businessDate)}>
+            return <button type="button" key={item.businessDate} className={'finance-day-bar' + (selected ? ' selected' : '')} title={item.businessDate + ': ' + money(amount) + (taxAssessed ? ' net sales' : ' gross order totals; tax not assessed') + ', ' + item.completedOrderCount + ' completed orders'} aria-pressed={selected} onClick={() => setSelectedDay(selected ? '' : item.businessDate)}>
               <span className="finance-bar-value">{amount ? money(amount) : '—'}</span><span className="finance-bar-track"><span style={{ height: Math.max(amount > 0 ? 4 : 0, (amount / maxDaily) * 100) + '%' }} /></span><span className="finance-bar-label">{index === 0 || index === daily.length - 1 || index % Math.max(1, Math.ceil(daily.length / 7)) === 0 ? new Date(item.businessDate + 'T00:00:00Z').toLocaleDateString(undefined, { day: '2-digit', month: 'short', timeZone: 'UTC' }) : ''}</span>
             </button>;
           })}
         </div> : <p className="panel-empty">No daily data is available for this period.</p>}
-        <p className="finance-footnote">Bars show net sales after discounts; refunds are reported separately. Select a bar to inspect its source orders.</p>
+        <p className="finance-footnote">Assessed days show net sales after discounts and excluding tax. If tax was not configured for any order that day, the bar shows gross order totals instead; this is not represented as net sales. Refunds are reported separately.</p>
       </section>
 
       <section className="data-panel finance-bi-panel">
