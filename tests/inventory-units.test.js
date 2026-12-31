@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recipeEntryUnit, recipeQuantityToStockUnit } from '../src/inventory-units.js';
+import { isPositiveDecimalQuantity, recipeEntryUnit, recipeQuantityToStockUnit } from '../src/inventory-units.js';
 
 test('recipe entry units are practical while preserving stock-unit meaning', () => {
   assert.equal(recipeEntryUnit('KG'), 'g');
@@ -30,4 +30,16 @@ test('invalid decimal strings are rejected for scaled units', () => {
   assert.equal(recipeQuantityToStockUnit('1e3', 'KG'), '');
   assert.equal(recipeQuantityToStockUnit('-1', 'KG'), '');
   assert.equal(recipeQuantityToStockUnit('1.2.3', 'L'), '');
+});
+
+test('recipe quantity validation rejects zero, negatives and exponent notation', () => {
+  assert.equal(isPositiveDecimalQuantity('18'), true);
+  assert.equal(isPositiveDecimalQuantity('0.001'), true);
+  assert.equal(isPositiveDecimalQuantity('0'), false);
+  assert.equal(isPositiveDecimalQuantity('0.000'), false);
+  assert.equal(isPositiveDecimalQuantity('-1'), false);
+  assert.equal(isPositiveDecimalQuantity('1e3'), false);
+  assert.equal(isPositiveDecimalQuantity('1.2.3'), false);
+  assert.equal(recipeQuantityToStockUnit('1e3', 'G'), '');
+  assert.equal(recipeQuantityToStockUnit('-1', 'EACH'), '');
 });

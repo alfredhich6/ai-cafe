@@ -9,14 +9,18 @@ export function recipeEntryUnit(baseUnit) {
   }
 }
 
+export function isPositiveDecimalQuantity(value) {
+  const raw = String(value ?? '').trim();
+  return /^\d+(?:\.\d+)?$/.test(raw) && /[1-9]/.test(raw);
+}
+
 // Convert g -> kg and ml -> L using decimal-string arithmetic. Recipe quantities
 // are business data: do not round them through JavaScript's binary floating point.
 export function recipeQuantityToStockUnit(quantity, baseUnit) {
   const unit = String(baseUnit || '').toUpperCase();
   const raw = String(quantity ?? '').trim();
-  if (!raw) return '';
+  if (!isPositiveDecimalQuantity(raw)) return '';
   if (unit !== 'KG' && unit !== 'L') return raw;
-  if (!/^\d+(?:\.\d+)?$/.test(raw)) return '';
 
   const [whole, fraction = ''] = raw.split('.');
   const digits = whole + fraction;

@@ -426,6 +426,7 @@ test('Manager Inventory works independently without Purchasing or supplier recor
   assert.ok(inventoryUnits.includes("case 'KG':\n    case 'G': return 'g'"), 'weight-based recipe quantities should be entered in grams');
   assert.ok(inventoryUnits.includes("case 'L':\n    case 'ML': return 'ml'"), 'volume-based recipe quantities should be entered in millilitres');
   assert.ok(app.includes('recipeQuantityToStockUnit(line.quantityRecipe, ingredient?.baseUnit)'), 'recipe quantities should be converted to the ingredient stock unit before saving');
+  assert.ok(app.includes('!isPositiveDecimalQuantity(line.quantityRecipe)'), 'recipe quantities should be validated as exact positive decimals before saving');
   assert.ok(app.includes('18 g = 0.018 kg'), 'kilogram stock units should receive gram recipe quantities converted to kilograms');
   assert.ok(app.includes('250 ml = 0.25 L'), 'litre stock units should receive millilitre recipe quantities converted to litres');
   assert.ok(app.includes('Saved recipe versions'));
