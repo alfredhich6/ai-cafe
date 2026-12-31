@@ -573,10 +573,10 @@ This update supersedes earlier entries in this document that describe discount/r
 
 
 
-## Accounting — Stage C1 source posting monitor (frontend in progress, 2026-12-31)
+## Accounting — Stage C1 source posting monitor merged (2026-12-31)
 
 - Added Manager source posting activity UI for the backend sales/tender/refund posting ledger.
 - Displays POSTED/BLOCKED/EXCLUDED states, reasons, source references, linked journal IDs and append-only attempt history; Manager can retry blocked events.
-- Depends on backend PR #94 (sales/tender/refund source posting). Backend exact-head CI is pending; frontend PR/CI are pending.
+- Backend PR #94 and frontend PR #120 are merged. Exact-head CI passed in both repositories; backend post-merge workflow is running and frontend post-merge workflow is pending.
 - Local Windows SQLite/browser verification remains deferred.
 
