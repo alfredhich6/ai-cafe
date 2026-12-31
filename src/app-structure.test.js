@@ -10,6 +10,7 @@ const purchasing = await readFile(new URL('./PurchasingManagement.jsx', import.m
 const supplierInvoices = await readFile(new URL('./SupplierInvoiceManagement.jsx', import.meta.url), 'utf8');
 const supplierCreditNotes = await readFile(new URL('./SupplierCreditNoteManagement.jsx', import.meta.url), 'utf8');
 const supplierPayments = await readFile(new URL('./SupplierPaymentManagement.jsx', import.meta.url), 'utf8');
+const supplierHistory = await readFile(new URL('./SupplierHistoryPerformance.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -673,6 +674,23 @@ test('Purchasing records supplier payments and shows currency-separated accounts
   assert.doesNotMatch(supplierPayments, /\/staff\/inventory\//);
   assert.match(styles, /\.purchasing-aging-grid/);
   assert.match(styles, /\.purchasing-payment-allocation/);
+});
+
+test('Purchasing provides searchable supplier history and performance reporting', () => {
+  assert.ok(purchasing.includes("import SupplierHistoryPerformance from './SupplierHistoryPerformance.jsx'"));
+  assert.match(purchasing, /<SupplierHistoryPerformance suppliers=\{suppliers\}/);
+  assert.match(supplierHistory, /\/staff\/purchasing\/history/);
+  assert.match(supplierHistory, /\/performance/);
+  assert.match(supplierHistory, /Purchase history and supplier performance/);
+  assert.match(supplierHistory, /On-time delivery rate/);
+  assert.match(supplierHistory, /Average lead time/);
+  assert.match(supplierHistory, /Invoice spend by currency/);
+  assert.match(supplierHistory, /Delivery receipts/);
+  assert.match(supplierHistory, /Supplier invoices/);
+  assert.match(supplierHistory, /invoice\.credits/);
+  assert.match(supplierHistory, /invoice\.payments/);
+  assert.match(styles, /\.purchasing-performance-grid/);
+  assert.match(styles, /\.purchasing-history-filters/);
 });
 
 test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {

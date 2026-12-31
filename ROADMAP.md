@@ -447,3 +447,19 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [ ] Keep supplier credit balances and invoices without due dates visible as separate categories.
 - [ ] Pass frontend CI and merge after backend payment API PR #77 passes and merges.
 - [ ] Locally test partial/final payment, multi-invoice allocation, retry safety, overpayment protection and AP aging on Windows SQLite.
+
+
+## Supplier payments and accounts payable
+- [x] Record supplier payments against recorded invoices, including partial payments and multi-invoice allocations for one supplier/currency.
+- [x] Keep payment retries idempotent and reject allocations above outstanding balances.
+- [x] Display payment history, invoice paid/outstanding balances and currency-separated AP aging.
+- [x] Keep no-due-date invoices and supplier credit balances visible separately.
+- [x] Pass frontend exact-head CI and merge frontend PR #102 (merge commit `be642f8`).
+- [ ] Locally test partial/final payment, multi-invoice allocation, retry safety, overpayment protection and AP aging on Windows SQLite.
+
+## Supplier purchase history and performance
+- [ ] Add searchable supplier purchase history with delivery receipts, invoice, credit and payment detail.
+- [ ] Show supplier delivery reliability, on-time rate, average lead time and invoice discrepancy metrics.
+- [ ] Show spend and balances grouped by currency, without FX conversion.
+- [ ] Pass frontend CI and merge after backend supplier history API passes and merges.
+- [ ] Locally verify history filters and supplier performance views.
