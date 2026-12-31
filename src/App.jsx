@@ -355,7 +355,7 @@ function OrderFinancialActions({ order, onDiscount, onRefund, canManage }) {
   </div>;
 }
 
-function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, onDiscount, onRefund, canManageDiscounts = false, canManageCosting = false, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, onDiscount, onRefund, canManageDiscounts = false, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
