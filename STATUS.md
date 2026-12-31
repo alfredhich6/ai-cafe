@@ -449,3 +449,10 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - The delivery form now accepts an optional actual supplier unit cost for each received line, distinct from the Purchase Order's planned unit price.
 - Delivery history displays the recorded actual unit cost. If cost is unknown, the physical receipt can still be recorded and Inventory remains unvalued; the retry panel can later capture the actual cost and documented FX evidence.
 - Backend contract changes and both database migration tracks are on the matching backend feature branch. Frontend CI and local browser verification are pending.
+
+
+## Finance — Discounts and refunds (in progress)
+- Added Manager-only discount and refund controls inside existing Orders cards; no sidebar item was added.
+- Supports order-level and item-level fixed/percentage discounts, reason capture, discounted totals, and an audit history showing the actor and timestamp.
+- Supports partial and full refunds for completed paid orders, showing the collected amount, prior refunds and remaining refundable balance.
+- Finance dashboard summaries still need to distinguish pre-discount subtotal, discounts, net sales and refunds. Backend CI/merge and local browser verification remain pending.
