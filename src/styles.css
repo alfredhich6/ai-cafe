@@ -1011,3 +1011,34 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .purchasing-payment-card-lines>div:last-child{border-bottom:0}
 @media(max-width:850px){.purchasing-payment-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-aging-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.purchasing-payment-fields,.purchasing-payment-allocation{grid-template-columns:1fr}.purchasing-aging-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-payable-row{grid-template-columns:1fr}.purchasing-payable-row>span:last-child{text-align:left}}
+
+
+/* Supplier purchase history and performance */
+.purchasing-history-performance{display:grid;gap:14px;margin:18px 0;padding:14px;border:1px solid #e8ebe4;border-radius:6px;background:#fff}
+.purchasing-history-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fbfcfa}
+.purchasing-history-filters label{display:grid;gap:5px;color:#667061;font-size:10px;font-weight:700;min-width:0}
+.purchasing-history-filters input,.purchasing-history-filters select{width:100%;min-width:0;min-height:35px;padding:7px 8px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.purchasing-history-filters button{min-height:35px}
+.purchasing-supplier-performance{display:grid;gap:12px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fbfcfa}
+.purchasing-performance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.purchasing-performance-grid>div{display:grid;gap:4px;align-content:start;padding:10px;border:1px solid #e8ebe4;border-radius:4px;background:#fff;min-width:0}
+.purchasing-performance-grid small,.purchasing-performance-grid span{color:#718071;font-size:10px}
+.purchasing-performance-grid strong{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.purchasing-performance-spend{display:grid;gap:8px}
+.purchasing-performance-spend h5,.purchasing-history-section h5{margin:0;color:#52604e;font-size:11px}
+.purchasing-performance-spend>div{display:grid;grid-template-columns:70px repeat(5,minmax(0,1fr));gap:8px;align-items:center;padding:8px;border:1px solid #e8ebe4;border-radius:4px;background:#fff;font-size:10px}
+.purchasing-history-results{display:grid;gap:9px}
+.purchasing-history-order{display:grid;gap:10px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fff}
+.purchasing-history-lines{display:grid;gap:6px}
+.purchasing-history-lines>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eef0eb}
+.purchasing-history-lines>div:last-child{border-bottom:0}
+.purchasing-history-lines>div>span:first-child{display:grid;gap:3px}
+.purchasing-history-lines small,.purchasing-history-receipt small,.purchasing-history-invoice small{color:#718071;font-size:10px}
+.purchasing-history-section{display:grid;gap:8px;padding:10px;border-radius:4px;background:#fbfcfa}
+.purchasing-history-receipt,.purchasing-history-invoice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #e8ebe4}
+.purchasing-history-receipt:last-child,.purchasing-history-invoice:last-child{border-bottom:0}
+.purchasing-history-receipt>span,.purchasing-history-invoice>span{display:grid;gap:3px;min-width:0}
+.purchasing-history-receipt>div{display:grid;gap:4px}
+.purchasing-history-invoice>span:last-child{text-align:right}
+@media(max-width:950px){.purchasing-history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-performance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.purchasing-performance-spend>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.purchasing-history-filters{grid-template-columns:1fr}.purchasing-performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.purchasing-history-lines>div{grid-template-columns:minmax(0,1fr) auto}.purchasing-history-lines>div>strong{grid-column:2}.purchasing-history-receipt,.purchasing-history-invoice{grid-template-columns:1fr}.purchasing-history-invoice>span:last-child{text-align:left}}
