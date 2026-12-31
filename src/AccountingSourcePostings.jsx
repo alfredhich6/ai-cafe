@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import { apiRequest } from './lib/api.js';
+
+function errorMessage(error) {
+  return error?.body?.detail || error?.message || 'The source posting request could not be completed.';
+}
+function dateTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+async function postJson(path) {
+  const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+  return apiRequest(path, {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+    body: '{}',
+  });
+}
+
+export default function AccountingSourcePostings({ enabled = false }) {
+  const [rows, setRows] = useState([]);
+  const [expandedId, setExpandedId] = useState('');
+  const [attemptRows, setAttemptRows] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    apiRequest('/staff/finance/accounting/source-postings', {
+      credentials: 'include', signal: controller.signal,
+    }).then(data => {
+      if (!controller.signal.aborted) setRows(Array.isArray(data) ? data : []);
+    }).catch(requestError => {
+      if (!controller.signal.aborted) setError(errorMessage(requestError));
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [enabled, reload]);
+
+  async function toggleAttempts(id) {
+    if (expandedId === id) {
+      setExpandedId('');
+      return;
+    }
+    setExpandedId(id);
+    if (attemptRows[id]) return;
+    setBusy('attempts-' + id);
+    setError('');
+    try {
+      const data = await apiRequest('/staff/finance/accounting/source-postings/' + encodeURIComponent(id) + '/attempts', { credentials: 'include' });
+      setAttemptRows(current => ({ ...current, [id]: Array.isArray(data) ? data : [] }));
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function retry(id) {
+    setBusy('retry-' + id);
+    setError('');
+    setNotice('');
+    try {
+      const result = await postJson('/staff/finance/accounting/source-postings/' + encodeURIComponent(id) + '/retry');
+      setNotice(result.status === 'POSTED'
+        ? 'The source event has now been posted. Repeated retries will not create another journal.'
+        : 'The source event remains blocked. Review the latest reason and correct the configuration.');
+      setAttemptRows(current => { const next = { ...current }; delete next[id]; return next; });
+      setReload(value => value + 1);
+      if (expandedId === id) {
+        const data = await apiRequest('/staff/finance/accounting/source-postings/' + encodeURIComponent(id) + '/attempts', { credentials: 'include' });
+        setAttemptRows(current => ({ ...current, [id]: Array.isArray(data) ? data : [] }));
+      }
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  if (!enabled) return null;
+  return <section className="data-panel accounting-source-postings">
+    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales and refunds are posted only when their saved financial snapshots and effective account mappings are complete. Blocked events do not stop order completion or refund recording.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {notice && <p className="notice-message" role="status">{notice}</p>}
+    {loading && <p className="panel-empty" role="status">Loading source posting activity…</p>}
+    {rows.length ? <div className="accounting-source-list">{rows.map(row => <article className="accounting-source-card" key={row.id}>
+      <div className="accounting-source-header">
+        <div><strong>{row.sourceType === 'ORDER_SALE' ? 'Order sale' : 'Order refund'} · {row.sourceReference}</strong><small>{row.eventType} · {row.currency || 'Currency unavailable'} · Recorded by {row.createdBy}</small></div>
+        <span className={'status-pill ' + (row.status === 'POSTED' ? 'status-configured' : row.status === 'BLOCKED' ? 'status-offline' : '')}>{row.status}</span>
+      </div>
+      {row.detail && <p className="accounting-source-detail">{row.detail}</p>}
+      <div className="accounting-source-meta"><span>{row.attemptCount} attempt{row.attemptCount === 1 ? '' : 's'}</span><span>Last attempt: {dateTime(row.lastAttemptAt)} by {row.lastAttemptBy || '—'}</span>{row.journalEntryId && <span>Journal: {row.journalEntryId}</span>}</div>
+      <div className="accounting-source-actions">
+        <button className="text-button" type="button" onClick={() => toggleAttempts(row.id)} disabled={busy === 'attempts-' + row.id}>{expandedId === row.id ? 'Hide attempts' : 'View attempts'}</button>
+        {row.status === 'BLOCKED' && <button className="quiet-button" type="button" onClick={() => retry(row.id)} disabled={Boolean(busy)}>{busy === 'retry-' + row.id ? 'Retrying…' : 'Retry posting'}</button>}
+      </div>
+      {expandedId === row.id && <div className="accounting-source-attempts">
+        {attemptRows[row.id]?.length ? attemptRows[row.id].map(attempt => <div key={attempt.attemptNumber}>
+          <strong>Attempt {attempt.attemptNumber} · {attempt.outcome}</strong><small>{dateTime(attempt.attemptedAt)} · {attempt.attemptedBy}</small>{attempt.detail && <p>{attempt.detail}</p>}
+        </div>) : <p className="panel-empty">{busy === 'attempts-' + row.id ? 'Loading attempt history…' : 'No attempt details are available.'}</p>}
+      </div>}
+    </article>)}</div> : !loading && <p className="panel-empty">No source posting events have been recorded yet.</p>}
+    <p className="finance-footnote">This activity currently covers order completion and refunds only. Inventory/COGS, Purchasing, supplier payments and expenses are not yet automatically posted.</p>
+  </section>;
+}
