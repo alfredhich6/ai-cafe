@@ -377,3 +377,13 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [ ] Local Windows SQLite/browser verification and fresh/existing database migration checks.
 - [ ] After optional Purchasing is implemented, test supplier-linked receipts flowing into Inventory and test Purchasing independently.
 - Contribution margin/net profit is not an Inventory deliverable yet; it depends on shared sales currency and complete transaction-level discount/refund/tax/tip records.
+
+
+## Purchasing module — next after Inventory
+- [x] Reuse the existing Finance supplier directory.
+- [x] First Purchase Orders increment drafted: Manager API and Finance UI for draft creation/editing, multi-line free-description orders, submission and reasoned cancellation. Backend PR #71 and frontend PR #94; final backend CI verification pending.
+- [ ] Delivery receiving, including partial deliveries and outstanding quantities.
+- [ ] Optional Inventory linkage for received lines, stock movements and moving weighted-average valuation.
+- [ ] Supplier invoice matching, discrepancies, credits and AP aging.
+- [ ] Searchable purchase history and supplier performance views.
+- [ ] Test Purchasing independently without Inventory and then test Purchasing + Inventory together.
