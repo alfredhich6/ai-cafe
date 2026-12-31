@@ -472,10 +472,10 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 
 ## Next Finance milestone: Discounts and refunds
 - [ ] Keep the existing sidebar unchanged. Discount actions belong in Orders; financial summaries belong in Finance.
-- [ ] Add order-level and item-level fixed and percentage discounts with Manager authorization, reasons and audit history.
-- [ ] Display original subtotal, discounts and payable total distinctly; prevent silent changes after completion.
-- [ ] Add full and partial refund records for completed paid orders, with amount, method, reason and audit history.
-- [ ] Prevent refunds above collected amounts and make refund records traceable and non-destructive.
-- [ ] Keep refunds separate from physical Inventory returns; never automatically restore stock or reverse ingredient COGS.
-- [ ] Update Finance summaries to separate gross sales, discounts, net sales, collected tenders and refunds.
-- [ ] Preserve the existing order lifecycle and external-terminal payment model; no payment gateway.
+- [x] Add Orders controls for order-level and item-level fixed and percentage discounts with Manager authorization, reasons and audit history.
+- [x] Display original subtotal, discounts and payable total distinctly; the backend prevents discounts after completion.
+- [x] Add Orders controls for full and partial refund records on completed paid orders, with amount, method, reason and audit history.
+- [x] Prevent refunds above collected amounts and display refund history; backend refund records are append-only.
+- [x] Keep refunds separate from physical Inventory returns; refund actions do not automatically restore stock or reverse ingredient COGS.
+- [x] Update Finance summaries to separate gross subtotal, discounts, net sales after discounts, collected tenders and refund activity.
+- [x] Preserve the existing order lifecycle and external-terminal payment model; no payment gateway.

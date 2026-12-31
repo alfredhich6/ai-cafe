@@ -318,7 +318,44 @@ function StaffOrderEntry({ onCreated }) {
   </form>;
 }
 
-function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+
+function OrderFinancialActions({ order, onDiscount, onRefund, canManage, busy }) {
+  const [discountOpen, setDiscountOpen] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [method, setMethod] = useState("PERCENTAGE");
+  const [value, setValue] = useState("10");
+  const [itemId, setItemId] = useState("");
+  const [reason, setReason] = useState("");
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundMethod, setRefundMethod] = useState("CASH");
+  const [refundReason, setRefundReason] = useState("");
+  const active = ["RECEIVED", "ACCEPTED", "PREPARING", "READY"].includes(order.status);
+  const remaining = Math.max(0, Number(order.paidAmount || 0) - Number(order.refundedAmount || 0));
+  if (!canManage) return null;
+  return <div className="order-financial-actions">
+    {active && <button type="button" className="quiet-button" disabled={busy} onClick={() => { setDiscountOpen(!discountOpen); setRefundOpen(false); }}>Apply discount</button>}
+    {order.status === "COMPLETED" && order.paymentStatus === "PAID" && remaining > 0 && <button type="button" className="quiet-button" disabled={busy} onClick={() => { setRefundOpen(!refundOpen); setDiscountOpen(false); setRefundAmount(remaining.toFixed(2)); }}>Record refund</button>}
+    {discountOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const ok = await onDiscount(order.id, { method, value: Number(value), itemId: itemId || null, reason }); if (ok) setDiscountOpen(false); }}>
+      <strong>Discount</strong>
+      <label>Apply to<select value={itemId} onChange={event => setItemId(event.target.value)}><option value="">Entire order</option>{(order.items || []).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+      <label>Type<select value={method} onChange={event => setMethod(event.target.value)}><option value="PERCENTAGE">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
+      <label>{method === "PERCENTAGE" ? "Percentage" : "Amount"}<input type="number" min="0.01" max={method === "PERCENTAGE" ? "100" : undefined} step="0.01" required value={value} onChange={event => setValue(event.target.value)} /></label>
+      <label>Reason<input maxLength="500" required value={reason} onChange={event => setReason(event.target.value)} /></label>
+      <button className="action-button" disabled={busy}>Save discount</button>
+    </form>}
+    {refundOpen && <form className="order-adjustment-form" onSubmit={async event => { event.preventDefault(); const ok = await onRefund(order.id, { amount: Number(refundAmount), method: refundMethod, reason: refundReason }); if (ok) setRefundOpen(false); }}>
+      <strong>Refund</strong><p>Collected {money(order.paidAmount)} · Refunded {money(order.refundedAmount || 0)} · Remaining {money(remaining)}</p>
+      <label>Amount<input type="number" min="0.01" max={remaining.toFixed(2)} step="0.01" required value={refundAmount} onChange={event => setRefundAmount(event.target.value)} /></label>
+      <label>Method<select value={refundMethod} onChange={event => setRefundMethod(event.target.value)}><option value="CASH">Cash</option><option value="CARD">Card terminal</option><option value="OTHER">Other</option></select></label>
+      <label>Reason<input maxLength="500" required value={refundReason} onChange={event => setRefundReason(event.target.value)} /></label>
+      <button className="action-button" disabled={busy}>Record refund</button>
+    </form>}
+    {order.discounts?.map(entry => <p key={entry.id}>Discount -{money(entry.appliedAmount)} ({money(entry.amountBefore)} → {money(entry.amountAfter)}) · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
+    {order.refunds?.map(entry => <p key={entry.id}>Refund {money(entry.amount)} · {entry.method} · {entry.reason} · {entry.recordedBy} · {new Date(entry.recordedAt).toLocaleString()}</p>)}
+  </div>;
+}
+
+function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, onDiscount, onRefund, canManageDiscounts = false, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
@@ -353,7 +390,7 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
     {refreshError && <p className="orders-refresh-error" role="status">Could not refresh orders. Showing the last successfully loaded list.</p>}
     {visible.length ? <div className="order-list">{visible.map(order => <article className="order-card" key={order.id}>
       <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {order.orderType?.replace('_', ' ') || 'Order'}{order.orderType === 'DINE_IN' && (order.tableId ? ` · Table ${tables.find(table => table.id === order.tableId)?.label || String(order.tableId).slice(0, 8)}` : ' · Table not assigned')}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
-      <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}</span><span>{money(Number(item.unitPrice) * item.quantity)}</span></li>)}</ul>
+      <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}{Number(item.discountTotal || 0) > 0 ? ' · discount -' + money(item.discountTotal) : ''}</span><span>{money(Number(item.unitPrice) * item.quantity - Number(item.discountTotal || 0))}</span></li>)}</ul>
       <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><strong>Total {money(order.total)}</strong></div>
       <div className="order-payment-row">
         {order.paymentStatus === 'PAID'
@@ -375,6 +412,8 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
         {order.status === 'COMPLETED' && order.inventoryCostingStatus === 'PENDING' && order.inventoryCostingRetryable && canManageCosting && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRetryCosting(order.id)}>{busyId === order.id ? 'Retrying…' : 'Retry inventory costing'}</button>}
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
+      {Number(order.discountTotal || 0) > 0 && <p className="order-discount-summary">Subtotal {money(order.subtotal)} · Discounts -{money(order.discountTotal)}</p>}
+      <OrderFinancialActions order={order} onDiscount={onDiscount} onRefund={onRefund} canManage={canManageDiscounts && !kitchen} busy={busyId === order.id} />
     </article>)}</div> : <div className="workspace-empty"><div className="empty-mark">⌕</div><p className="eyebrow">{orders.length ? 'NO MATCHES' : 'LIVE ORDER QUEUE'}</p><h2>{orders.length ? 'No orders match these filters' : 'No orders yet'}</h2><p>{orders.length ? 'Try another search term or choose a different status.' : 'Customer orders will appear here as soon as they are submitted.'}</p>{orders.length > 0 && <button className="quiet-button" onClick={() => { setQuery(''); setFilter(kitchen ? 'ACTIVE' : 'ALL'); }}>Clear filters</button>}</div>}
   </div>;
 }
@@ -922,6 +961,7 @@ function FinanceWorkspace({
   const orderRows = Array.isArray(overview?.orders) ? overview.orders : [];
   const cogsTotalsByCurrency = Array.isArray(overview?.cogsTotalsByCurrency) ? overview.cogsTotalsByCurrency : [];
   const dailyCogs = Array.isArray(overview?.dailyCogs) ? overview.dailyCogs : [];
+  const refundRows = Array.isArray(overview?.refunds) ? overview.refunds : [];
   const [openingCash, setOpeningCash] = useState('0.00');
   const [timeZoneDraft, setTimeZoneDraft] = useState(timeZone);
   const [countedCash, setCountedCash] = useState('');
@@ -996,9 +1036,9 @@ function FinanceWorkspace({
     });
   }
 
-  const gross = Number(overview?.grossSales || 0);
+  const gross = Number(overview?.netSales ?? overview?.grossSales ?? 0);
   const collected = Number(overview?.cashCollected || 0) + Number(overview?.cardCollected || 0) + Number(overview?.otherCollected || 0);
-  const previousGross = Number(comparison?.grossSales || 0);
+  const previousGross = Number(comparison?.netSales ?? comparison?.grossSales ?? 0);
   const previousOrders = Number(comparison?.completedOrderCount || 0);
   const averageOrder = overview?.completedOrderCount ? gross / overview.completedOrderCount : null;
   const previousAverage = previousOrders ? previousGross / previousOrders : null;
@@ -1011,11 +1051,14 @@ function FinanceWorkspace({
   }
 
   const kpis = [
-    { label: 'Gross completed sales', value: overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Includes paid and unpaid completed orders.' },
+    { label: 'Gross subtotal', value: overview?.grossSubtotal, comparison: 'Before discounts', hint: 'Original menu value before discounts.' },
+    { label: 'Discounts', value: overview?.discountTotal, comparison: 'Recorded Manager discounts', hint: 'Order-level and item-level discounts.' },
+    { label: 'Net sales after discounts', value: overview?.netSales ?? overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Gross subtotal less recorded discounts.' },
+    { label: 'Refunds recorded', value: overview?.refundTotal, comparison: String(refundRows.length) + ' refund records', hint: 'Refunds recorded during the selected reporting period.' },
     { label: 'Completed orders', value: overview?.completedOrderCount, comparison: delta(Number(overview?.completedOrderCount || 0), previousOrders, value => String(Math.round(value))), hint: 'Cancelled and unfinished orders excluded.' },
     { label: 'Collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Cash + external card terminal + other.' },
     { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders.' },
-    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Gross completed sales ÷ completed orders.' },
+    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Net sales after discounts ÷ completed orders.' },
     { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender only.' },
   ];
 
@@ -1025,7 +1068,7 @@ function FinanceWorkspace({
     { key: 'OTHER', label: 'Other', value: Number(overview?.otherCollected || 0) },
   ];
   const tenderTotal = tenderData.reduce((sum, item) => sum + item.value, 0);
-  const maxDaily = Math.max(1, ...daily.map(item => Number(item.grossSales || 0)));
+  const maxDaily = Math.max(1, ...daily.map(item => Number(item.netSales ?? item.grossSales ?? 0)));
 
   const filteredRows = orderRows.filter(row => {
     const matchesText = !detailQuery.trim() || String(row.publicId).toLowerCase().includes(detailQuery.trim().toLowerCase()) || String(row.orderType).toLowerCase().includes(detailQuery.trim().toLowerCase());
@@ -1058,8 +1101,8 @@ function FinanceWorkspace({
       ['Generated at (UTC)', generatedAt],
       ['Applied filters', 'search=' + detailQuery, 'paymentStatus=' + detailStatus, 'tender=' + selectedTender, 'businessDate=' + (selectedDay || 'all')],
       [],
-      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
-      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
+      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross subtotal', 'Discount total', 'Net sales after discounts', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
+      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.subtotal, row.discountTotal, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
     ];
     const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1097,17 +1140,17 @@ function FinanceWorkspace({
 
     <div className="finance-bi-chart-grid">
       <section className="data-panel finance-bi-panel">
-        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Gross completed sales by café business date.</p></div><span>{daily.length} days</span></div>
-        {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily gross completed sales chart. Select a day to filter order details.">
+        <div className="panel-heading"><div><h2>Daily net sales trend</h2><p className="table-panel-subtitle">Completed order totals after discounts, before refunds.</p></div><span>{daily.length} days</span></div>
+        {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily net sales chart. Select a day to filter order details.">
           {daily.map((item, index) => {
-            const amount = Number(item.grossSales || 0);
+            const amount = Number(item.netSales ?? item.grossSales ?? 0);
             const selected = selectedDay === item.businessDate;
             return <button type="button" key={item.businessDate} className={'finance-day-bar' + (selected ? ' selected' : '')} title={item.businessDate + ': ' + money(amount) + ', ' + item.completedOrderCount + ' completed orders'} aria-pressed={selected} onClick={() => setSelectedDay(selected ? '' : item.businessDate)}>
               <span className="finance-bar-value">{amount ? money(amount) : '—'}</span><span className="finance-bar-track"><span style={{ height: Math.max(amount > 0 ? 4 : 0, (amount / maxDaily) * 100) + '%' }} /></span><span className="finance-bar-label">{index === 0 || index === daily.length - 1 || index % Math.max(1, Math.ceil(daily.length / 7)) === 0 ? new Date(item.businessDate + 'T00:00:00Z').toLocaleDateString(undefined, { day: '2-digit', month: 'short', timeZone: 'UTC' }) : ''}</span>
             </button>;
           })}
         </div> : <p className="panel-empty">No daily data is available for this period.</p>}
-        <p className="finance-footnote">Bars use the same gross-sales definition as the KPI cards. Select a bar to inspect its source orders.</p>
+        <p className="finance-footnote">Bars show net sales after discounts; refunds are reported separately. Select a bar to inspect its source orders.</p>
       </section>
 
       <section className="data-panel finance-bi-panel">
@@ -1120,6 +1163,11 @@ function FinanceWorkspace({
         <p className="finance-footnote">Card means payment recorded as taken on an external terminal. This app does not process card payments.</p>
       </section>
     </div>
+
+    <section className="data-panel finance-bi-panel finance-refund-analysis">
+      <div className="panel-heading"><div><h2>Refund activity</h2><p className="table-panel-subtitle">Recorded refunds are separate from sales and collected tenders. Physical returns and Inventory adjustments are not automatic.</p></div><span>{money(overview?.refundTotal || 0)}</span></div>
+      {refundRows.length ? <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Recorded</th><th>Order</th><th>Method</th><th>Reason</th><th>Recorded by</th><th>Amount</th></tr></thead><tbody>{refundRows.map((row, index) => <tr key={row.orderPublicId + "-" + row.recordedAt + "-" + index}><td>{new Date(row.recordedAt).toLocaleString()}</td><td>#{String(row.orderPublicId).slice(0, 8)}</td><td>{row.method}</td><td>{row.reason}</td><td>{row.recordedBy}</td><td>{money(row.amount)}</td></tr>)}</tbody></table></div> : <p className="panel-empty">No refunds were recorded in this period.</p>}
+    </section>
 
     <section className="data-panel finance-bi-panel finance-cogs-analysis">
       <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based ingredient cost recorded when completed orders are fulfilled, including estimated shortage cost when a reliable last-known moving-average value is available.</p></div><span>{(overview?.cogsPostedOrderCount ?? 0) + (overview?.cogsPartiallyCostedOrderCount ?? 0)} orders with recorded COGS</span></div>
@@ -1185,7 +1233,7 @@ function FinanceWorkspace({
       <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Gross {money(filteredTotal)}</span><span>Collected {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span></div>
       {filteredRows.length ? <div className="finance-table-wrap"><table className="finance-table finance-order-table">
         <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
-        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
+        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Net sales after discounts</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.publicId}>
           <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{['POSTED', 'PARTIALLY_COSTED'].includes(row.inventoryCostingStatus) && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
         </tr>)}</tbody>
@@ -1964,6 +2012,39 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     }
   }
 
+
+  async function applyOrderDiscount(id, payload) {
+    setBusyId(id); setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(id) + '/discounts', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('Discount recorded on the order.');
+      setRefresh(value => value + 1);
+      return true;
+    } catch (error) { setNotice(messageFor(error)); return false; }
+    finally { setBusyId(null); }
+  }
+
+  async function recordOrderRefund(id, payload) {
+    setBusyId(id); setNotice('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(id) + '/refunds', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify(payload),
+      });
+      setNotice('Refund recorded. Return the money through the recorded tender method.');
+      setRefresh(value => value + 1);
+      return true;
+    } catch (error) { setNotice(messageFor(error)); return false; }
+    finally { setBusyId(null); }
+  }
+
   async function retryInventoryCosting(id) {
     setBusyId(id);
     setNotice('');
@@ -2091,7 +2172,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'purchasing' ? <PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} onDiscount={applyOrderDiscount} onRefund={recordOrderRefund} canManageDiscounts={staffIdentity?.role === 'MANAGER'} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
