@@ -7,9 +7,10 @@ const today = () => {
   return date.toISOString().slice(0, 10);
 };
 const money = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
+const newRequestKey = () => globalThis.crypto?.randomUUID?.() || ('supplier-payment-' + Date.now() + '-' + Math.random().toString(36).slice(2));
 const blankAllocation = () => ({ supplierInvoiceId: '', amount: '' });
 
-export default function SupplierPaymentManagement({ onRefresh, loading = false }) {
+export default function SupplierPaymentManagement({ purchaseOrders = [], onRefresh, loading = false }) {
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
   const [payables, setPayables] = useState(null);
@@ -20,6 +21,7 @@ export default function SupplierPaymentManagement({ onRefresh, loading = false }
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
   const [allocations, setAllocations] = useState([blankAllocation()]);
+  const [requestKey, setRequestKey] = useState(newRequestKey);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -50,7 +52,7 @@ export default function SupplierPaymentManagement({ onRefresh, loading = false }
       if (active) setError(requestError?.body?.detail || requestError?.message || 'Supplier payment information could not be loaded.');
     });
     return () => { active = false; };
-  }, []);
+  }, [purchaseOrders]);
 
   const suppliers = useMemo(() => {
     const map = new Map();
@@ -96,6 +98,7 @@ export default function SupplierPaymentManagement({ onRefresh, loading = false }
       return;
     }
     const payload = {
+      requestKey,
       paymentDate, method, reference: reference.trim() || null, notes: notes.trim() || null,
       allocations: cleanAllocations.map(line => ({
         supplierInvoiceId: line.supplierInvoiceId,
@@ -119,6 +122,7 @@ export default function SupplierPaymentManagement({ onRefresh, loading = false }
       setReference('');
       setNotes('');
       setAllocations([blankAllocation()]);
+      setRequestKey(newRequestKey());
       onRefresh?.();
       await refresh();
     } catch (requestError) {
