@@ -348,9 +348,9 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 
 
 ## Actual COGS reporting UI
-- [ ] Show actual posted ingredient COGS by currency and business date in Finance; distinguish pending and historical not-assessed orders.
-- [ ] Include order-level COGS status/amount/currency and costing note in the filtered CSV export.
-- Backend dependency: backend branch `feature/finance-actual-cogs-report`.
+- [x] Show actual ingredient COGS by currency and business date in Finance; distinguish posted, partially costed, pending and historical not-assessed orders.
+- [x] Include order-level COGS status/amount/currency and costing note in the filtered CSV export (frontend PR #86).
+- Backend reporting dependency is merged; frontend implementation is merged in PR #86.
 
 
 ## Inventory-only completion and verification
@@ -358,6 +358,22 @@ The stock-movement ledger tracks quantities and preserves the exact supplier-pri
 - [x] Remove supplier and purchase-pack API calls from the Inventory workspace data-loading path.
 - [x] Add a supplier-independent manual stock receipt form with optional documented total value in the current inventory base currency.
 - [x] Keep supplier packs, supplier price history and supplier-linked receipts out of the Inventory UI; these are reserved for the optional Purchasing workspace.
-- [ ] Pass frontend and backend CI on the matching pull requests.
+- [x] Pass frontend and backend CI on the matching pull requests (backend PRs #67–#69; frontend PRs #82, #83, #85 and #86; all required CI passed).
 - [ ] Complete the local Windows SQLite Inventory-only scenario before marking Inventory complete.
 - [ ] After Purchasing is implemented, test (1) integrated Purchasing receipts into Inventory and (2) Purchasing workflows independently.
+
+
+## Inventory planned development — implementation complete (2026-12-31)
+
+All planned Inventory coding is implemented and merged. Only the local Windows SQLite end-to-end verification remains before the module is signed off.
+
+- [x] Ingredient/location master data, stock ledger, manual supplier-independent receipts, transfers, waste, counts and adjustments.
+- [x] Moving weighted-average valuation, opening valuation, receipt FX provenance, evidence-backed count-gain valuation, audit history and controlled base-currency revaluation.
+- [x] Recipe/BOM versioning, canonical stock-unit conversion, source-location assignment, theoretical usage and location-based recipe cost estimates.
+- [x] Order-completion stock issue and actual ingredient COGS, including mixed recipe/no-recipe orders, insufficient-stock handling and estimated shortage COGS where a reliable positive valued average exists.
+- [x] Finance COGS coverage, status, order drill-down and filtered CSV details (frontend PR #86).
+- [x] Inventory operates independently of supplier and Purchasing APIs; manual receipts do not require a supplier.
+- [x] Frontend and backend implementation PRs passed CI: backend #67–#69; frontend #82, #83, #85 and #86.
+- [ ] Local Windows SQLite/browser verification and fresh/existing database migration checks.
+- [ ] After optional Purchasing is implemented, test supplier-linked receipts flowing into Inventory and test Purchasing independently.
+- Contribution margin/net profit is not an Inventory deliverable yet; it depends on shared sales currency and complete transaction-level discount/refund/tax/tip records.
