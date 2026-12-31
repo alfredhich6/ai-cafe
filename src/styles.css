@@ -1109,3 +1109,31 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .order-tax-summary{margin:5px 0 0;color:var(--muted,#777);font-size:.82rem}
 .receipt-tax-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--muted,#777);font-size:.88rem}
 @media(max-width:720px){.tax-settings-fields{grid-template-columns:1fr}.tax-settings-panel .data-panel-heading{display:grid}}
+
+
+.accounting-ledger{display:grid;gap:16px}
+.accounting-warning{margin:0;padding:12px 14px;border:1px solid var(--border,#dedede);border-radius:10px}
+.accounting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.accounting-subpanel{display:grid;gap:12px;padding:14px;border:1px solid var(--border,#dedede);border-radius:12px;background:var(--panel,#fff);min-width:0}
+.accounting-form{display:grid;gap:10px}
+.accounting-form label{display:grid;gap:5px;font-size:.86rem}
+.accounting-form input,.accounting-form select{width:100%;min-width:0}
+.accounting-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.accounting-lines-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.accounting-lines-heading h4{margin:0}
+.accounting-journal-line{display:grid;gap:8px;padding:10px;border:1px solid var(--border,#dedede);border-radius:10px;background:var(--surface,#fafafa)}
+.accounting-remove-line{justify-self:start}
+.accounting-balance-check{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:8px;background:var(--surface,#f6f6f6);font-variant-numeric:tabular-nums}
+.accounting-balanced{color:var(--success,#18794e)}
+.accounting-unbalanced{color:var(--danger,#b42318)}
+.accounting-date-filter{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.accounting-date-filter input{max-width:160px}
+.accounting-journal-history{grid-column:1/-1}
+.accounting-journal-list{display:grid;gap:10px}
+.accounting-journal-card{display:grid;gap:10px;padding:12px;border:1px solid var(--border,#dedede);border-radius:10px}
+.accounting-journal-card-heading{display:flex;justify-content:space-between;gap:12px}
+.accounting-journal-card-heading>div{display:grid;gap:4px;min-width:0}
+.accounting-journal-card-heading>div span{color:var(--muted,#666);font-size:.82rem}
+.accounting-reversal{border-top:1px solid var(--border,#dedede);padding-top:8px}
+@media(max-width:850px){.accounting-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.accounting-subpanel{padding:11px}.accounting-form-row{grid-template-columns:1fr}.accounting-date-filter{align-items:flex-start;flex-direction:column}.accounting-journal-card-heading{flex-direction:column}}
