@@ -376,7 +376,7 @@ test('Manager Finance loads and records supplier bills and append-only expense p
   assert.ok(app.includes('Outstanding'));
   assert.ok(app.includes('Payments are recorded as separate entries'));
   assert.ok(app.includes('Recurring is a classification only'));
-  assert.ok(app.includes('not yet included in profit calculations'));
+  assert.ok(app.includes('Expense reporting is separate from ingredient contribution; no net-profit figure is calculated.'));
   assert.match(styles, /\.expense-entry-grid/);
   assert.match(styles, /\.expense-payment-form/);
   assert.match(styles, /\.expense-table/);
