@@ -443,3 +443,15 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Show purchase-order lines, delivery receipt history, supplier invoices, credits and paid/outstanding balances together.
 - Add supplier performance summaries for on-time deliveries, average lead time, invoice matching and currency-separated spend.
 - Backend PR dependency is being developed in parallel; frontend CI and merge are pending.
+
+
+## Purchasing completion
+- Supplier purchase history and performance UI is implemented and merged in frontend PR #103. Local Windows verification is still pending.
+
+## Discounts and refunds — frontend implementation in progress
+- Add Manager-only discount and refund actions to Staff Workspace → Orders.
+- Provide percentage/fixed discounts with required reason and a clear 100% comped workflow.
+- Provide partial/full refund entry with method, reason, optional reference and stable retry key.
+- Show discount/refund summaries and audit history on staff order cards and customer order tracking.
+- Update Finance overview, refund history, payment-state filters and daily closeout reconciliation; clearly label sales before tax/tips and keep physical stock returns separate.
+- Backend PR dependency is being developed in parallel; frontend CI and merge are pending.
