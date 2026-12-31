@@ -479,3 +479,9 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [x] Keep refunds separate from physical Inventory returns; refund actions do not automatically restore stock or reverse ingredient COGS.
 - [x] Update Finance summaries to separate gross subtotal, discounts, net sales after discounts, collected tenders and refund activity.
 - [x] Preserve the existing order lifecycle and external-terminal payment model; no payment gateway.
+
+
+## Finance discount/refund retry protection — implementation in review
+- Discount and refund forms generate a request UUID and reuse it when the same submission is retried after a network or server error.
+- Editing any submitted field clears the previous UUID so the changed payload receives a new key. Successful submissions clear the key.
+- Backend fingerprint validation and unique request-ID persistence are being added in the paired backend change. CI and merge are pending; no local browser or SQLite verification is claimed.

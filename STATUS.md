@@ -456,3 +456,9 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Supports order-level and item-level fixed/percentage discounts, reason capture, discounted totals, and an audit history showing the actor and timestamp.
 - Supports partial and full refunds for completed paid orders, showing the collected amount, prior refunds and remaining refundable balance.
 - Finance dashboard now separates gross subtotal, discounts, net sales after discounts and refund activity, including refund audit rows. Backend CI/merge and local browser verification remain pending; discount reversal/amendment workflow is still outstanding.
+
+
+## Finance discount/refund retry protection — implementation in review
+- Discount and refund forms generate a request UUID and reuse it when the same submission is retried after a network or server error.
+- Editing any submitted field clears the previous UUID so the changed payload receives a new key. Successful submissions clear the key.
+- Backend fingerprint validation and unique request-ID persistence are being added in the paired backend change. CI and merge are pending; no local browser or SQLite verification is claimed.
