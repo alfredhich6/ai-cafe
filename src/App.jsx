@@ -219,7 +219,9 @@ function PublicSite({ onStaff }) {
           : menu.items.length === 0 ? <div className="menu-state"><div className="menu-state-icon" aria-hidden="true">✳</div><p className="eyebrow">THE MENU</p><h2>Our menu is being prepared.</h2><p className="menu-state-copy">There are no published menu items yet. Please check back soon.</p></div>
           : <div className="public-menu-list">{grouped.map(category => <section className="public-menu-category" key={category.id}><h3>{category.name}</h3>{category.items.map(item => <article className="public-menu-item" key={item.id}><div><h4>{item.name}</h4>{item.description && <p>{item.description}</p>}</div><div className="menu-item-purchase"><strong>{money(item.price)}</strong><button className="add-to-order" disabled={profile?.allowCustomerOrders === false} onClick={() => addToCart(item)}>Add</button></div></article>)}</section>)}</div>}
         {(cart.length > 0 || receipt) && <section className="customer-order-panel" aria-label="Your order">
-          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className={`receipt-payment-state ${receipt.paymentStatus === 'PAID' ? 'is-paid' : 'is-unpaid'}`}><strong>{receipt.paymentStatus === 'PAID' ? 'Payment recorded' : 'Payment not yet recorded'}</strong><span>{receipt.paymentStatus === 'PAID' ? `${receipt.paymentMethod || 'Payment'} · ${money(receipt.paidAmount ?? receipt.total)}` : 'Please pay the café team when collecting or receiving your order.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div><div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div><button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
+          {receipt ? <div className="receipt-panel"><p className="eyebrow">ORDER RECEIVED</p><h2>Thank you for your order.</h2><p>Order reference <strong>{String(receipt.id).slice(0, 8)}</strong> · {statusLabel[receipt.status] || 'Checking status…'}</p><div className="customer-order-progress" role="status"><strong>{statusLabel[receipt.status] || 'Checking order status'}</strong><span>{receipt.status === 'RECEIVED' ? 'Your order has reached the café.' : receipt.status === 'ACCEPTED' ? 'The team has accepted your order.' : receipt.status === 'PREPARING' ? 'The kitchen is preparing your order.' : receipt.status === 'READY' ? 'Your order is ready for collection or handover.' : receipt.status === 'COMPLETED' ? 'Your order has been handed over. Thank you!' : receipt.status === 'CANCELLED' ? 'This order was cancelled.' : 'We are checking the latest update.'}</span></div><div className={`receipt-payment-state ${['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'COMPED'].includes(receipt.paymentStatus) ? 'is-paid' : 'is-unpaid'}`}><strong>{receipt.paymentStatus === 'COMPED' ? 'Complimentary order' : receipt.paymentStatus === 'REFUNDED' ? 'Payment refunded in full' : receipt.paymentStatus === 'PARTIALLY_REFUNDED' ? 'Payment partially refunded' : receipt.paymentStatus === 'PAID' ? 'Payment recorded' : 'Payment not yet recorded'}</strong><span>{receipt.paymentStatus === 'COMPED' ? 'A manager-approved discount covered the full order.' : ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(receipt.paymentStatus) ? `${receipt.paymentMethod || 'Payment'} · Paid ${money(receipt.paidAmount ?? receipt.total)}${Number(receipt.refundedAmount) > 0 ? ` · Refunded ${money(receipt.refundedAmount)}` : ''}` : 'Please pay the café team when collecting or receiving your order.'}</span></div><div className="receipt-lines">{(receipt.items || []).map((line, index) => <div key={line.menuItemId + '-' + index}><span>{line.quantity} × {line.name}</span><strong>{money(Number(line.unitPrice) * line.quantity)}</strong></div>)}</div>{Number(receipt.discountAmount) > 0 && <><div className="receipt-total"><span>Subtotal</span><strong>{money(receipt.subtotal)}</strong></div><div className="receipt-total"><span>Discount</span><strong>−{money(receipt.discountAmount)}</strong></div></>}
+              <div className="receipt-total"><span>Total</span><strong>{money(receipt.total)}</strong></div>
+              {Number(receipt.refundedAmount) > 0 && <div className="receipt-total"><span>Refunded</span><strong>{money(receipt.refundedAmount)}</strong></div>}<button className="quiet-button" onClick={refreshReceipt} disabled={receiptBusy}>{receiptBusy ? 'Refreshing…' : 'Refresh order status'}</button><button className="text-button" onClick={() => { setReceipt(null); try { window.localStorage.removeItem('aicafe-active-order'); } catch {} }}>Start another order</button></div>
             : <form className="checkout-form" onSubmit={placeOrder}><div className="checkout-heading"><div><p className="eyebrow">YOUR ORDER</p><h2>Ready when you are.</h2></div><span>{cart.reduce((sum, line) => sum + line.quantity, 0)} items</span></div>
               {cart.map(line => <div className="cart-line" key={line.menuItemId}><div><strong>{line.name}</strong><small>{money(line.price)} each</small></div><div className="quantity-control"><button type="button" aria-label={'Remove one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={'Add one ' + line.name} onClick={() => changeQuantity(line.menuItemId, line.quantity + 1)}>+</button></div><strong>{money(Number(line.price) * line.quantity)}</strong></div>)}
               <div className="checkout-fields"><label>Order type<select value={orderType} onChange={event => { setOrderType(event.target.value); setTableId(''); }}><option value="TAKEAWAY">Takeaway</option><option value="DINE_IN">Dine in</option><option value="DELIVERY">Delivery</option></select></label><label>Name (optional)<input maxLength={100} value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Your name" /></label>{orderType === 'DINE_IN' && <label className="checkout-table-field">Choose your table<select required value={tableId} onChange={event => setTableId(event.target.value)}><option value="">Select an available table…</option>{tables.map(table => <option value={table.id} key={table.id}>{table.label} · {table.seats} seats</option>)}</select>{tablesLoading && <small role="status">Loading available tables…</small>}{tablesError && <small className="table-load-error" role="alert">{tablesError} <button type="button" className="text-button" onClick={() => setTablesRefresh(value => value + 1)}>Retry</button></small>}{!tablesLoading && !tablesError && !tables.length && <small>No tables are currently marked AVAILABLE. Please check the Tables workspace or ask a member of staff.</small>}</label>}</div>
@@ -318,7 +320,7 @@ function StaffOrderEntry({ onCreated }) {
   </form>;
 }
 
-function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, canManageCosting = false, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
+function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, onDiscount, onRefund, canManageCosting = false, canManageDiscounts = false, busyId, kitchen = false, onRefresh, loading = false, refreshError = null }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(kitchen ? 'ACTIVE' : 'ALL');
   const activeStatuses = ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'];
@@ -354,14 +356,18 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
     {visible.length ? <div className="order-list">{visible.map(order => <article className="order-card" key={order.id}>
       <div className="order-card-heading"><div><strong>#{String(order.id).slice(0, 8)}</strong><span>{order.customerName || 'Guest'} · {order.orderType?.replace('_', ' ') || 'Order'}{order.orderType === 'DINE_IN' && (order.tableId ? ` · Table ${tables.find(table => table.id === order.tableId)?.label || String(order.tableId).slice(0, 8)}` : ' · Table not assigned')}</span></div><span className={`order-status status-${String(order.status).toLowerCase()}`}>{statusLabel[order.status] || order.status}</span></div>
       <ul className="order-lines">{(order.items || []).map((item, index) => <li key={`${item.menuItemId}-${index}`}><span>{item.quantity} × {item.name}</span><span>{money(Number(item.unitPrice) * item.quantity)}</span></li>)}</ul>
-      <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><strong>Total {money(order.total)}</strong></div>
+      <div className="order-card-footer"><span>Placed {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'time unavailable'}{order.completedAt ? ` · Completed ${new Date(order.completedAt).toLocaleString()}` : ''}{order.updatedAt ? ` · Updated ${new Date(order.updatedAt).toLocaleString()}` : ''}</span><div className="order-card-total">{Number(order.discountAmount) > 0 && <small>Subtotal {money(order.subtotal)} · Discount −{money(order.discountAmount)}</small>}<strong>Total {money(order.total)}</strong></div></div>
       <div className="order-payment-row">
-        {order.paymentStatus === 'PAID'
-          ? <div className="order-payment-paid"><strong>Paid</strong><span>{order.paymentMethod || 'Payment recorded'} · {money(order.paidAmount ?? order.total)}{order.paidAt ? ` · ${new Date(order.paidAt).toLocaleString()}` : ''}</span></div>
-          : order.status !== 'CANCELLED'
-            ? <div className="order-payment-unpaid"><strong>Unpaid</strong><span>{order.status === 'COMPLETED' ? 'Outstanding balance — payment was not recorded at completion' : 'Payment is confirmed when the order is completed'}</span></div>
-            : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
+        {['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(order.paymentStatus)
+          ? <div className="order-payment-paid"><strong>{order.paymentStatus === 'PAID' ? 'Paid' : order.paymentStatus === 'REFUNDED' ? 'Refunded in full' : 'Partially refunded'}</strong><span>{order.paymentMethod || 'Payment recorded'} · Paid {money(order.paidAmount ?? order.total)}{Number(order.refundedAmount) > 0 ? ` · Refunded ${money(order.refundedAmount)} · Remaining refundable ${money(order.remainingRefundableAmount)}` : ''}{order.paidAt ? ` · ${new Date(order.paidAt).toLocaleString()}` : ''}</span></div>
+          : order.paymentStatus === 'COMPED'
+            ? <div className="order-payment-paid"><strong>Comped order</strong><span>100% manager-approved discount · No payment collected</span></div>
+            : order.status !== 'CANCELLED'
+              ? <div className="order-payment-unpaid"><strong>Unpaid</strong><span>{order.status === 'COMPLETED' ? 'Outstanding balance — payment was not recorded at completion' : 'Payment is confirmed when the order is completed'}</span></div>
+              : <div className="order-payment-unpaid"><strong>Unpaid</strong><span>Cancelled orders cannot be paid</span></div>}
       </div>
+      {order.discountReason && <p className="order-discount-audit">Discount reason: {order.discountReason}{order.discountAppliedBy ? ` · Applied by ${order.discountAppliedBy}` : ''}</p>}
+      {order.refunds?.length > 0 && <div className="order-refund-history"><strong>Refund history</strong>{order.refunds.map(refund => <div key={refund.id}><span>{money(refund.amount)} · {refund.method} · {refund.reason}</span><small>{refund.recordedAt ? new Date(refund.recordedAt).toLocaleString() : ''}{refund.reference ? ` · ${refund.reference}` : ''}</small></div>)}</div>}
       {order.status === 'COMPLETED' && <div className={`order-costing-row order-costing-${String(order.inventoryCostingStatus || 'NOT_ASSESSED').toLowerCase()}`}>
         {order.inventoryCostingStatus === 'POSTED'
           ? <><strong>Ingredient COGS recorded</strong><span>{money(order.inventoryCogsAmount)} {order.inventoryCogsCurrency || ''} · all tracked recipe ingredients issued and costed</span></>
@@ -373,6 +379,8 @@ function OrderList({ orders, tables = [], onStatus, onComplete, onRetryCosting, 
       </div>}
       <div className="order-actions">{order.status === 'RECEIVED' || order.status === 'ACCEPTED' ? <button className="quiet-button danger-button" disabled={busyId === order.id} onClick={() => onStatus(order.id, 'CANCELLED')}>Cancel order</button> : null}
         {order.status === 'COMPLETED' && order.inventoryCostingStatus === 'PENDING' && order.inventoryCostingRetryable && canManageCosting && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRetryCosting(order.id)}>{busyId === order.id ? 'Retrying…' : 'Retry inventory costing'}</button>}
+        {canManageDiscounts && !order.discountType && order.paymentStatus === 'UNPAID' && ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY'].includes(order.status) && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onDiscount(order)}>Apply discount</button>}
+        {canManageDiscounts && order.status === 'COMPLETED' && ['PAID', 'PARTIALLY_REFUNDED'].includes(order.paymentStatus) && Number(order.remainingRefundableAmount) > 0 && <button className="quiet-button" disabled={busyId === order.id} onClick={() => onRefund(order)}>Record refund</button>}
         {nextStatus[order.status] && <button className="action-button" disabled={busyId === order.id} onClick={() => nextStatus[order.status] === 'COMPLETED' ? onComplete(order) : onStatus(order.id, nextStatus[order.status])}>{busyId === order.id ? 'Updating…' : nextStatus[order.status] === 'COMPLETED' ? 'Complete order' : kitchen ? `Move to ${statusLabel[nextStatus[order.status]]}` : `Mark ${statusLabel[nextStatus[order.status]]}`}</button>}
       </div>
     </article>)}</div> : <div className="workspace-empty"><div className="empty-mark">⌕</div><p className="eyebrow">{orders.length ? 'NO MATCHES' : 'LIVE ORDER QUEUE'}</p><h2>{orders.length ? 'No orders match these filters' : 'No orders yet'}</h2><p>{orders.length ? 'Try another search term or choose a different status.' : 'Customer orders will appear here as soon as they are submitted.'}</p>{orders.length > 0 && <button className="quiet-button" onClick={() => { setQuery(''); setFilter(kitchen ? 'ACTIVE' : 'ALL'); }}>Clear filters</button>}</div>}
@@ -920,6 +928,7 @@ function FinanceWorkspace({
   const closeouts = Array.isArray(data?.closeouts) ? data.closeouts : [];
   const daily = Array.isArray(overview?.daily) ? overview.daily : [];
   const orderRows = Array.isArray(overview?.orders) ? overview.orders : [];
+  const refundRows = Array.isArray(overview?.refunds) ? overview.refunds : [];
   const cogsTotalsByCurrency = Array.isArray(overview?.cogsTotalsByCurrency) ? overview.cogsTotalsByCurrency : [];
   const dailyCogs = Array.isArray(overview?.dailyCogs) ? overview.dailyCogs : [];
   const [openingCash, setOpeningCash] = useState('0.00');
@@ -1000,8 +1009,11 @@ function FinanceWorkspace({
   const collected = Number(overview?.cashCollected || 0) + Number(overview?.cardCollected || 0) + Number(overview?.otherCollected || 0);
   const previousGross = Number(comparison?.grossSales || 0);
   const previousOrders = Number(comparison?.completedOrderCount || 0);
-  const averageOrder = overview?.completedOrderCount ? gross / overview.completedOrderCount : null;
-  const previousAverage = previousOrders ? previousGross / previousOrders : null;
+  const netAfterDiscounts = Number(overview?.netSalesAfterDiscounts || 0);
+  const refundTotal = Number(overview?.refundTotal || 0);
+  const netAfterRefunds = Number(overview?.netSalesAfterRefunds || 0);
+  const averageOrder = overview?.completedOrderCount ? netAfterDiscounts / overview.completedOrderCount : null;
+  const previousAverage = previousOrders ? Number(comparison?.netSalesAfterDiscounts || 0) / previousOrders : null;
 
   function delta(current, previous, formatter = money) {
     if (previous === 0) return current === 0 ? 'No change vs previous period' : 'New activity vs previous period';
@@ -1011,12 +1023,16 @@ function FinanceWorkspace({
   }
 
   const kpis = [
-    { label: 'Gross completed sales', value: overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Includes paid and unpaid completed orders.' },
+    { label: 'Gross sales before discounts', value: overview?.grossSales, comparison: delta(gross, previousGross), hint: 'Subtotal of completed orders before manager discounts.' },
+    { label: 'Discounts', value: overview?.discountTotal, comparison: delta(Number(overview?.discountTotal || 0), Number(comparison?.discountTotal || 0)), hint: 'Recorded order-level percentage and fixed discounts.' },
+    { label: 'Sales after discounts', value: overview?.netSalesAfterDiscounts, comparison: delta(netAfterDiscounts, Number(comparison?.netSalesAfterDiscounts || 0)), hint: 'Completed order totals before refunds, tax and tips.' },
+    { label: 'Refunds recorded', value: overview?.refundTotal, comparison: delta(refundTotal, Number(comparison?.refundTotal || 0)), hint: 'Refunds recorded during this reporting period.' },
+    { label: 'Net sales after refunds', value: overview?.netSalesAfterRefunds, comparison: delta(netAfterRefunds, Number(comparison?.netSalesAfterRefunds || 0)), hint: 'Sales after discounts and refunds; before tax and tips.' },
     { label: 'Completed orders', value: overview?.completedOrderCount, comparison: delta(Number(overview?.completedOrderCount || 0), previousOrders, value => String(Math.round(value))), hint: 'Cancelled and unfinished orders excluded.' },
-    { label: 'Collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Cash + external card terminal + other.' },
-    { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders.' },
-    { label: 'Average order value', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Gross completed sales ÷ completed orders.' },
-    { label: 'Cash collected', value: overview?.cashCollected, comparison: delta(Number(overview?.cashCollected || 0), Number(comparison?.cashCollected || 0)), hint: 'Recorded cash tender only.' },
+    { label: 'Net collected tenders', value: collected, comparison: delta(collected, Number(comparison?.cashCollected || 0) + Number(comparison?.cardCollected || 0) + Number(comparison?.otherCollected || 0)), hint: 'Recorded tenders less refunds by refund method.' },
+    { label: 'Unpaid balance', value: overview?.unpaidBalance, comparison: delta(Number(overview?.unpaidBalance || 0), Number(comparison?.unpaidBalance || 0)), hint: 'Outstanding amount on completed unpaid orders; comped orders excluded.' },
+    { label: 'Average order value after discounts', value: averageOrder, comparison: previousAverage == null ? 'No comparable orders' : delta(averageOrder || 0, previousAverage, money), hint: 'Sales after discounts ÷ completed orders; before refunds, tax and tips.' },
+    { label: 'Comped orders', value: overview?.compedOrderCount, comparison: delta(Number(overview?.compedOrderCount || 0), Number(comparison?.compedOrderCount || 0), value => String(Math.round(value))), hint: 'Orders fully covered by a manager-approved 100% discount.' },
   ];
 
   const tenderData = [
@@ -1038,7 +1054,10 @@ function FinanceWorkspace({
     : new Date(right.completedAt) - new Date(left.completedAt));
   const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const visibleRows = filteredRows.slice(page * pageSize, (page + 1) * pageSize);
+  const filteredGross = filteredRows.reduce((sum, row) => sum + Number(row.subtotal || row.total || 0), 0);
+  const filteredDiscounts = filteredRows.reduce((sum, row) => sum + Number(row.discountAmount || 0), 0);
   const filteredTotal = filteredRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
+  const filteredRefunded = filteredRows.reduce((sum, row) => sum + Number(row.refundedAmount || 0), 0);
   const filteredCollected = filteredRows.reduce((sum, row) => sum + Number(row.collectedAmount || 0), 0);
   const filteredUnpaid = filteredRows.reduce((sum, row) => sum + Number(row.unpaidBalance || 0), 0);
 
@@ -1058,8 +1077,8 @@ function FinanceWorkspace({
       ['Generated at (UTC)', generatedAt],
       ['Applied filters', 'search=' + detailQuery, 'paymentStatus=' + detailStatus, 'tender=' + selectedTender, 'businessDate=' + (selectedDay || 'all')],
       [],
-      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Gross total', 'Payment status', 'Tender method', 'Collected amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
-      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.total, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
+      ['Business date', 'Public order reference', 'Completed at', 'Order type', 'Subtotal before discounts', 'Discount amount', 'Total after discount', 'Refunded lifetime', 'Payment status', 'Tender method', 'Original paid amount', 'Unpaid balance', 'Ingredient costing status', 'Ingredient COGS', 'COGS currency', 'Costing note'],
+      ...filteredRows.map(row => [row.businessDate, row.publicId, row.completedAt, row.orderType, row.subtotal, row.discountAmount, row.total, row.refundedAmount, row.paymentStatus, row.paymentMethod || '', row.collectedAmount, row.unpaidBalance, row.inventoryCostingStatus || 'NOT_ASSESSED', row.ingredientCogsAmount ?? '', row.ingredientCogsCurrency || '', row.inventoryCostingNote || '']),
     ];
     const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1080,7 +1099,7 @@ function FinanceWorkspace({
 
   return <div className="finance-workspace">
     <section className="data-panel finance-filter-panel finance-bi-filters">
-      <div><p className="eyebrow">MANAGER REPORTING</p><h2>Finance overview</h2><p>Reporting is based on completed order records and recorded tenders. Comparison uses the immediately preceding period of equal length.</p></div>
+      <div><p className="eyebrow">MANAGER REPORTING</p><h2>Finance overview</h2><p>Reporting separates gross sales, discounts, recorded refunds and net tenders. Sales are before tax and tips; comparison uses the immediately preceding period of equal length.</p></div>
       <div className="finance-range-presets" aria-label="Quick reporting periods">
         {[['7','7 days'],['30','30 days'],['90','90 days']].map(([value,label]) => <button key={value} type="button" className={preset === value ? 'active' : ''} aria-pressed={preset === value} onClick={() => choosePreset(Number(value))}>{label}</button>)}
       </div>
@@ -1090,14 +1109,14 @@ function FinanceWorkspace({
       <button className="quiet-button" type="button" onClick={onRefresh} disabled={loading || busy}>Refresh report</button>
     </section>
 
-    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Auto-refreshes every 30 seconds</span></p>}
+    {overview && <p className="finance-data-basis" role="status"><strong>Actual recorded data</strong><span>{overview.completedOrderCount} completed orders · {refundRows.length} refunds · {fromDate} to {toDate} · {timeZone}</span><span>Comparison: {data?.comparisonFrom} to {data?.comparisonTo}</span><span>Auto-refreshes every 30 seconds</span></p>}
     {overview && <section className="finance-bi-kpis" aria-label="Finance key performance indicators">
-      {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : item.label === 'Completed orders' ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
+      {kpis.map(item => <article className="finance-bi-kpi" key={item.label}><span>{item.label}</span><strong>{item.value == null ? '—' : ['Completed orders', 'Comped orders'].includes(item.label) ? item.value : money(item.value)}</strong><small>{item.comparison}</small><p>{item.hint}</p></article>)}
     </section>}
 
     <div className="finance-bi-chart-grid">
       <section className="data-panel finance-bi-panel">
-        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Gross completed sales by café business date.</p></div><span>{daily.length} days</span></div>
+        <div className="panel-heading"><div><h2>Daily sales trend</h2><p className="table-panel-subtitle">Completed order subtotals before discounts by café business date.</p></div><span>{daily.length} days</span></div>
         {daily.length ? <div className="finance-daily-chart" role="group" aria-label="Daily gross completed sales chart. Select a day to filter order details.">
           {daily.map((item, index) => {
             const amount = Number(item.grossSales || 0);
@@ -1107,19 +1126,32 @@ function FinanceWorkspace({
             </button>;
           })}
         </div> : <p className="panel-empty">No daily data is available for this period.</p>}
-        <p className="finance-footnote">Bars use the same gross-sales definition as the KPI cards. Select a bar to inspect its source orders.</p>
+        <p className="finance-footnote">Bars show order subtotals before discounts. Refunds are reported separately on the date they were recorded. Select a bar to inspect source orders.</p>
       </section>
 
       <section className="data-panel finance-bi-panel">
-        <div className="panel-heading"><div><h2>Tender mix</h2><p className="table-panel-subtitle">Money recorded as collected at order completion.</p></div><span>{money(tenderTotal)}</span></div>
+        <div className="panel-heading"><div><h2>Tender mix</h2><p className="table-panel-subtitle">Recorded tender amounts less refunds made by the same refund method.</p></div><span>{money(tenderTotal)}</span></div>
         <div className="finance-tender-chart">
           {tenderData.map(item => <button key={item.key} type="button" className={'finance-tender-row' + (selectedTender === item.key ? ' selected' : '')} aria-pressed={selectedTender === item.key} onClick={() => setSelectedTender(selectedTender === item.key ? 'ALL' : item.key)}>
             <span className="finance-tender-name">{item.label}</span><span className="finance-tender-track"><span style={{ width: (tenderTotal ? item.value / tenderTotal * 100 : 0) + '%' }} /></span><strong>{money(item.value)}</strong><small>{tenderTotal ? (item.value / tenderTotal * 100).toFixed(1) : '0.0'}%</small>
           </button>)}
         </div>
-        <p className="finance-footnote">Card means payment recorded as taken on an external terminal. This app does not process card payments.</p>
+        <p className="finance-footnote">Card means payment/refund recorded on an external terminal. This app does not process card payments.</p>
       </section>
     </div>
+
+    <section className="data-panel finance-bi-panel finance-refund-analysis">
+      <div className="panel-heading"><div><h2>Refunds recorded in period</h2><p className="table-panel-subtitle">Refunds are reported on the date they were recorded, including refunds for orders completed in earlier periods.</p></div><span>{refundRows.length} refund records · {money(refundTotal)}</span></div>
+      {refundRows.length ? <div className="finance-table-wrap"><table className="finance-table">
+        <thead><tr><th>Refund date</th><th>Order reference</th><th>Method</th><th>Amount</th><th>Reason</th><th>Reference</th><th>Recorded by</th></tr></thead>
+        <tbody>{refundRows.map((refund, index) => <tr key={refund.publicOrderId + ':' + refund.recordedAt + ':' + index}>
+          <td>{refund.businessDate} · {new Date(refund.recordedAt).toLocaleTimeString()}</td>
+          <td><code>{String(refund.publicOrderId).slice(0, 8)}</code></td>
+          <td>{refund.method}</td><td>{money(refund.amount)}</td><td>{refund.reason}</td><td>{refund.reference || '—'}</td><td>{refund.recordedBy}</td>
+        </tr>)}</tbody>
+      </table></div> : <p className="panel-empty">No refunds were recorded in this period.</p>}
+      <p className="finance-footnote">Refunds reduce net sales for the period in which they are recorded. They do not automatically restore stock; physical returns must be recorded separately in Inventory. This report is before tax and tips.</p>
+    </section>
 
     <section className="data-panel finance-bi-panel finance-cogs-analysis">
       <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based ingredient cost recorded when completed orders are fulfilled, including estimated shortage cost when a reliable last-known moving-average value is available.</p></div><span>{(overview?.cogsPostedOrderCount ?? 0) + (overview?.cogsPartiallyCostedOrderCount ?? 0)} orders with recorded COGS</span></div>
@@ -1171,27 +1203,27 @@ function FinanceWorkspace({
           <tbody>{channelRows.map(row => <tr key={row.orderType}><td>{row.orderType.replaceAll('_', ' ')}</td><td>{row.orderCount}</td><td>{money(row.grossSales)}</td></tr>)}</tbody>
         </table></div> : <p className="panel-empty">No channel data is available for this period.</p>}
       </div>
-      <p className="finance-footnote">Historical category snapshots are stored on new order lines. Older orders without category snapshots are grouped as “Unattributed (legacy orders)”. Item revenue uses recorded quantity × order-time unit price; channel revenue uses completed order totals. Discounts, refunds and tax are not yet recorded in this report.</p>
+      <p className="finance-footnote">Historical category snapshots are stored on new order lines. Older orders without category snapshots are grouped as “Unattributed (legacy orders)”. Item and channel sales use order-time subtotals before discounts; discounts are not allocated to individual items or categories. Refunds are reported in the Finance overview on the date recorded. All sales figures here are before tax and tips.</p>
     </section>
 
     <section className="data-panel finance-bi-panel finance-bi-detail">
       <div className="panel-heading"><div><h2>Completed order detail</h2><p className="table-panel-subtitle">Source rows behind the selected reporting period and charts.</p></div><button className="action-button" type="button" onClick={exportCsv} disabled={!filteredRows.length}>Export filtered CSV</button></div>
       <div className="finance-detail-filters">
         <label>Search reference or order type<input value={detailQuery} onChange={event => setDetailQuery(event.target.value)} placeholder="Search orders…" /></label>
-        <label>Payment state<select value={detailStatus} onChange={event => setDetailStatus(event.target.value)}><option value="ALL">All states</option><option value="PAID">Paid</option><option value="UNPAID">Unpaid</option></select></label>
+        <label>Payment state<select value={detailStatus} onChange={event => setDetailStatus(event.target.value)}><option value="ALL">All states</option><option value="PAID">Paid</option><option value="PARTIALLY_REFUNDED">Partially refunded</option><option value="REFUNDED">Refunded</option><option value="COMPED">Comped</option><option value="UNPAID">Unpaid</option></select></label>
         <label>Sort by<select value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="newest">Newest first</option><option value="highest">Highest total</option></select></label>
         {(selectedDay || selectedTender !== 'ALL' || detailStatus !== 'ALL' || detailQuery) && <button className="quiet-button" type="button" onClick={() => { setSelectedDay(''); setSelectedTender('ALL'); setDetailStatus('ALL'); setDetailQuery(''); }}>Clear filters</button>}
       </div>
-      <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Gross {money(filteredTotal)}</span><span>Collected {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span></div>
+      <div className="finance-detail-summary"><span>{filteredRows.length} matching orders</span><span>Subtotal {money(filteredGross)}</span><span>Discounts {money(filteredDiscounts)}</span><span>After discounts {money(filteredTotal)}</span><span>Original paid {money(filteredCollected)}</span><span>Unpaid {money(filteredUnpaid)}</span><span>Lifetime refunds {money(filteredRefunded)}</span></div>
       {filteredRows.length ? <div className="finance-table-wrap"><table className="finance-table finance-order-table">
         <caption className="sr-only">Completed order detail for the selected Finance reporting period</caption>
-        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Gross total</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Collected</th><th>Unpaid</th></tr></thead>
+        <thead><tr><th>Business date</th><th>Completed</th><th>Order reference</th><th>Type</th><th>Subtotal</th><th>Discount</th><th>Total after discount</th><th>Refunded (lifetime)</th><th>Ingredient COGS</th><th>Costing status</th><th>Payment</th><th>Tender</th><th>Original paid</th><th>Unpaid</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.publicId}>
-          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.total)}</td><td>{['POSTED', 'PARTIALLY_COSTED'].includes(row.inventoryCostingStatus) && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
+          <td>{row.businessDate || '—'}</td><td>{row.completedAt ? new Date(row.completedAt).toLocaleString() : '—'}</td><td><code>{String(row.publicId).slice(0, 8)}</code></td><td>{row.orderType}</td><td>{money(row.subtotal)}</td><td>{money(row.discountAmount)}</td><td>{money(row.total)}</td><td>{money(row.refundedAmount)}</td><td>{['POSTED', 'PARTIALLY_COSTED'].includes(row.inventoryCostingStatus) && row.ingredientCogsAmount != null ? money(row.ingredientCogsAmount) + ' ' + (row.ingredientCogsCurrency || '') : '—'}</td><td>{row.inventoryCostingStatus || 'NOT_ASSESSED'}</td><td>{row.paymentStatus}</td><td>{row.paymentMethod || '—'}</td><td>{money(row.collectedAmount)}</td><td>{money(row.unpaidBalance)}</td>
         </tr>)}</tbody>
       </table></div> : <p className="panel-empty">No completed orders match these filters.</p>}
       <div className="finance-pagination"><span>Page {Math.min(page + 1, pageCount)} of {pageCount}</span><div><button className="quiet-button" type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))}>Previous</button><button className="quiet-button" type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))}>Next</button></div></div>
-      <p className="finance-footnote">CSV export includes all matching rows (not only the visible page), report dates, comparison period, time zone, generation time and active filters. The API rejects ranges above 5,000 orders rather than returning partial financial totals.</p>
+      <p className="finance-footnote">CSV export includes all matching order rows (not only the visible page), subtotal, discounts, after-discount total, lifetime refunds, report dates, comparison period, time zone, generation time and active filters. The API rejects ranges above 5,000 orders rather than returning partial financial totals.</p>
     </section>
 
     {summary?.activityAfterCloseout && <p className="finance-warning" role="alert"><strong>Late activity detected.</strong> New completed-order activity exists for this business date after the closeout was locked. The saved figures remain unchanged. Review the orders before relying on this closeout; a controlled correction workflow is not yet available.</p>}
@@ -1206,10 +1238,10 @@ function FinanceWorkspace({
 
     {summary?.closeoutStatus === 'OPEN' && <section className="data-panel finance-action-panel">
       <div className="panel-heading"><div><h2>Close and reconcile {businessDate}</h2><p className="table-panel-subtitle">Compare the physical cash count and external terminal batch with recorded tenders.</p></div><span>Open session</span></div>
-      <div className="finance-reconcile-facts"><span>Opening float <strong>{money(summary.openingCash)}</strong></span><span>Expected cash <strong>{money(summary.expectedCash)}</strong></span><span>Recorded card <strong>{money(summary.cardCollected)}</strong></span></div>
+      <div className="finance-reconcile-facts"><span>Opening float <strong>{money(summary.openingCash)}</strong></span><span>Expected cash after refunds <strong>{money(summary.expectedCash)}</strong></span><span>Net card after refunds <strong>{money(summary.cardCollected)}</strong></span><span>Discounts <strong>{money(summary.discountTotal)}</strong></span><span>Refunds <strong>{money(summary.refundTotal)}</strong></span><span>Comped orders <strong>{summary.compedOrderCount ?? 0}</strong></span></div>
       <form className="finance-closeout-form finance-close-form" onSubmit={closeCloseout}>
         <label>Counted cash<input type="number" min="0" step="0.01" value={countedCash} onChange={event => setCountedCash(event.target.value)} required /></label>
-        <label>External card-terminal batch total<input type="number" min="0" step="0.01" value={externalCardBatchTotal} onChange={event => setExternalCardBatchTotal(event.target.value)} required /></label>
+        <label>External card-terminal batch total (net of refunds)<input type="number" min="0" step="0.01" value={externalCardBatchTotal} onChange={event => setExternalCardBatchTotal(event.target.value)} required /></label>
         <label className="finance-wide-field">Variance reason (required if totals do not match)<textarea rows="2" value={varianceReason} onChange={event => setVarianceReason(event.target.value)} maxLength={500} placeholder="Explain any cash or terminal difference." /></label>
         <label className="finance-wide-field">Closeout notes<textarea rows="2" value={notes} onChange={event => setNotes(event.target.value)} maxLength={1000} placeholder="Optional notes for the Manager." /></label>
         <button className="action-button" type="submit" disabled={busy || loading}>{busy ? 'Reconciling…' : 'Close and lock day'}</button>
@@ -1703,6 +1735,18 @@ function StaffWorkspace({ section, navigate, onPublic }) {
   const [completionMethod, setCompletionMethod] = useState('CASH');
   const [completionAmount, setCompletionAmount] = useState('');
   const [completionError, setCompletionError] = useState('');
+  const [discountOrder, setDiscountOrder] = useState(null);
+  const [discountType, setDiscountType] = useState('PERCENTAGE');
+  const [discountValue, setDiscountValue] = useState('10');
+  const [discountReason, setDiscountReason] = useState('');
+  const [discountError, setDiscountError] = useState('');
+  const [refundOrder, setRefundOrder] = useState(null);
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundMethod, setRefundMethod] = useState('CARD');
+  const [refundReason, setRefundReason] = useState('');
+  const [refundReference, setRefundReference] = useState('');
+  const [refundRequestKey, setRefundRequestKey] = useState(() => globalThis.crypto?.randomUUID?.() || ('refund-' + Date.now()));
+  const [refundError, setRefundError] = useState('');
   const [eyebrow, title, description] = copy[section] || copy.overview;
 
   useEffect(() => {
@@ -1941,6 +1985,87 @@ function StaffWorkspace({ section, navigate, onPublic }) {
     setCompletionError('');
   }
 
+  function openOrderDiscount(order) {
+    setDiscountOrder(order);
+    setDiscountType('PERCENTAGE');
+    setDiscountValue('10');
+    setDiscountReason('');
+    setDiscountError('');
+  }
+
+  function openOrderRefund(order) {
+    setRefundOrder(order);
+    setRefundAmount(String(order.remainingRefundableAmount ?? ''));
+    setRefundMethod(order.paymentMethod || 'CARD');
+    setRefundReason('');
+    setRefundReference('');
+
+    setRefundError('');
+  }
+
+  async function submitOrderDiscount(event) {
+    event.preventDefault();
+    if (!discountOrder) return;
+    const value = Number(discountValue);
+    const subtotal = Number(discountOrder.subtotal ?? discountOrder.total);
+    if (!Number.isFinite(value) || value <= 0
+        || (discountType === 'PERCENTAGE' && value > 100)
+        || (discountType === 'FIXED_AMOUNT' && value > subtotal)
+        || !discountReason.trim()) {
+      setDiscountError('Enter a valid discount and a reason. Percentage discounts cannot exceed 100%; fixed discounts cannot exceed the subtotal.');
+      return;
+    }
+    setBusyId(discountOrder.id);
+    setDiscountError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(discountOrder.id) + '/discount', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({ type: discountType, value, reason: discountReason.trim() }),
+      });
+      setNotice('Manager discount applied to the order.');
+      setDiscountOrder(null);
+      setRefresh(current => current + 1);
+    } catch (error) {
+      setDiscountError(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function submitOrderRefund(event) {
+    event.preventDefault();
+    if (!refundOrder) return;
+    const amount = Number(refundAmount);
+    const remaining = Number(refundOrder.remainingRefundableAmount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > remaining || !refundReason.trim()) {
+      setRefundError('Enter a positive refund no greater than the remaining refundable amount, and provide a reason.');
+      return;
+    }
+    setBusyId(refundOrder.id);
+    setRefundError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      await apiRequest('/staff/orders/' + encodeURIComponent(refundOrder.id) + '/refunds', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+        body: JSON.stringify({
+          requestKey: refundRequestKey, amount, method: refundMethod,
+          reason: refundReason.trim(), reference: refundReference.trim() || null,
+        }),
+      });
+      setNotice('Refund recorded. Inventory stock was not changed; record any physical return separately.');
+      setRefundOrder(null);
+      setRefundRequestKey(globalThis.crypto?.randomUUID?.() || ('refund-' + Date.now() + '-' + Math.random().toString(36).slice(2)));
+      setRefresh(current => current + 1);
+    } catch (error) {
+      setRefundError(messageFor(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function updateOrder(id, status, payment = null) {
     setBusyId(id);
     setNotice('');
@@ -2091,7 +2216,7 @@ function StaffWorkspace({ section, navigate, onPublic }) {
           : section === 'inventory' ? <InventoryManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'purchasing' ? <PurchasingManagement suppliers={state.data?.suppliers} purchaseOrders={state.data?.purchaseOrders} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
           : section === 'finance' ? <FinanceWorkspace data={state.data} businessDate={financeDate} timeZone={financeTimeZone} fromDate={financeFromDate} toDate={financeToDate} preset={financePreset} onDateChange={setFinanceDate} onFromDateChange={setFinanceFromDate} onToDateChange={value => { setFinanceToDate(value); setFinanceDate(value); }} onPresetChange={setFinancePreset} onTimeZoneChange={setFinanceTimeZone} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} />
-          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} canManageCosting={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
+          : section === 'orders' ? <><StaffOrderEntry onCreated={() => setRefresh(value => value + 1)} /><OrderList orders={orders} tables={orderTables} onStatus={updateOrder} onComplete={openOrderCompletion} onRetryCosting={retryInventoryCosting} onDiscount={openOrderDiscount} onRefund={openOrderRefund} canManageCosting={staffIdentity?.role === 'MANAGER'} canManageDiscounts={staffIdentity?.role === 'MANAGER'} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} /></>
           : section === 'kitchen' ? <KitchenDisplay orders={orders} onStatus={updateOrder} onComplete={openOrderCompletion} busyId={busyId} onRefresh={() => setRefresh(value => value + 1)} loading={state.loading} refreshError={state.refreshError} />
           : section === 'tables' ? <TableManagement tables={Array.isArray(state.data?.tables) ? state.data.tables : []} orders={Array.isArray(state.data?.orders) ? state.data.orders : []} onCreate={createTable} onStatus={updateTableStatus} onAssign={assignOrderToTable} busyId={busyId} />
           : section === 'menu' ? <MenuManagement data={state.data} onRefresh={() => setRefresh(value => value + 1)} />
@@ -2102,9 +2227,11 @@ function StaffWorkspace({ section, navigate, onPublic }) {
             <p className="eyebrow">ORDER HANDOVER</p>
             <h2 id="order-completion-title">Complete order #{String(completionOrder.id).slice(0, 8)}</h2>
             <p className="order-completion-total">Order total <strong>{money(completionOrder.total)}</strong></p>
-            {completionOrder.paymentStatus === 'PAID'
-              ? <div className="order-payment-paid"><strong>Payment already recorded</strong><span>{completionOrder.paymentMethod || 'Tender recorded'} · {money(completionOrder.paidAmount ?? completionOrder.total)}</span></div>
-              : <fieldset className="order-completion-fieldset">
+            {Number(completionOrder.total) === 0
+              ? <div className="order-payment-paid"><strong>Fully discounted order</strong><span>This is a manager-approved comped order. No payment is due.</span></div>
+              : completionOrder.paymentStatus === 'PAID'
+                ? <div className="order-payment-paid"><strong>Payment already recorded</strong><span>{completionOrder.paymentMethod || 'Tender recorded'} · {money(completionOrder.paidAmount ?? completionOrder.total)}</span></div>
+                : <fieldset className="order-completion-fieldset">
                 <legend>Has the café received the payment?</legend>
                 <label><input type="radio" name="completion-payment" checked={completionPaid} onChange={() => { setCompletionPaid(true); setCompletionError(''); }} /> Yes, payment received</label>
                 <label><input type="radio" name="completion-payment" checked={!completionPaid} onChange={() => { setCompletionPaid(false); setCompletionError(''); }} /> No, complete as unpaid</label>
@@ -2119,6 +2246,39 @@ function StaffWorkspace({ section, navigate, onPublic }) {
             <div className="order-completion-actions">
               <button type="button" className="quiet-button" disabled={busyId === completionOrder.id} onClick={() => setCompletionOrder(null)}>Cancel</button>
               <button type="submit" className="action-button" disabled={busyId === completionOrder.id}>{busyId === completionOrder.id ? 'Completing…' : 'Complete order'}</button>
+            </div>
+          </form>
+        </div>}
+        {discountOrder && <div className="order-completion-backdrop">
+          <form className="order-completion-dialog order-finance-dialog" role="dialog" aria-modal="true" aria-labelledby="order-discount-title" onSubmit={submitOrderDiscount}>
+            <p className="eyebrow">MANAGER APPROVAL</p>
+            <h2 id="order-discount-title">Apply discount to order #{String(discountOrder.id).slice(0, 8)}</h2>
+            <p className="order-completion-total">Current subtotal <strong>{money(discountOrder.subtotal ?? discountOrder.total)}</strong></p>
+            <label>Discount type<select value={discountType} onChange={event => setDiscountType(event.target.value)}><option value="PERCENTAGE">Percentage</option><option value="FIXED_AMOUNT">Fixed amount</option></select></label>
+            <label>{discountType === 'PERCENTAGE' ? 'Discount percentage' : 'Discount amount'}<input type="number" min="0.01" step="0.01" max={discountType === 'PERCENTAGE' ? 100 : Number(discountOrder.subtotal ?? discountOrder.total)} value={discountValue} onChange={event => setDiscountValue(event.target.value)} required /></label>
+            <label>Reason for discount<textarea value={discountReason} maxLength={500} onChange={event => setDiscountReason(event.target.value)} placeholder="Required audit reason" required rows={3} /></label>
+            <p className="finance-footnote">One discount per order. A 100% discount creates a comped order. This applies to the current order subtotal; tax is not calculated by this feature.</p>
+            {discountError && <p className="inline-error" role="alert">{discountError}</p>}
+            <div className="order-completion-actions">
+              <button type="button" className="quiet-button" disabled={busyId === discountOrder.id} onClick={() => setDiscountOrder(null)}>Cancel</button>
+              <button type="submit" className="action-button" disabled={busyId === discountOrder.id}>{busyId === discountOrder.id ? 'Applying…' : 'Apply discount'}</button>
+            </div>
+          </form>
+        </div>}
+        {refundOrder && <div className="order-completion-backdrop">
+          <form className="order-completion-dialog order-finance-dialog" role="dialog" aria-modal="true" aria-labelledby="order-refund-title" onSubmit={submitOrderRefund}>
+            <p className="eyebrow">MANAGER APPROVAL</p>
+            <h2 id="order-refund-title">Refund order #{String(refundOrder.id).slice(0, 8)}</h2>
+            <p className="order-completion-total">Remaining refundable <strong>{money(refundOrder.remainingRefundableAmount)}</strong></p>
+            <label>Refund amount<input type="number" min="0.01" step="0.01" max={refundOrder.remainingRefundableAmount} value={refundAmount} onChange={event => setRefundAmount(event.target.value)} required /></label>
+            <label>Refund method<select value={refundMethod} onChange={event => setRefundMethod(event.target.value)}><option value="CASH">Cash</option><option value="CARD">External card terminal</option><option value="OTHER">Other</option></select></label>
+            <label>Reason for refund<textarea value={refundReason} maxLength={500} onChange={event => setRefundReason(event.target.value)} placeholder="Required audit reason" required rows={3} /></label>
+            <label>Refund reference<input value={refundReference} maxLength={120} onChange={event => setRefundReference(event.target.value)} placeholder="Optional terminal / cash reference" /></label>
+            <p className="finance-footnote">Refunds are recorded only; this does not automatically restore ingredients or stock. Record any physical return separately in Inventory. Retrying the same submission is protected against duplicate refunds.</p>
+            {refundError && <p className="inline-error" role="alert">{refundError}</p>}
+            <div className="order-completion-actions">
+              <button type="button" className="quiet-button" disabled={busyId === refundOrder.id} onClick={() => setRefundOrder(null)}>Cancel</button>
+              <button type="submit" className="action-button" disabled={busyId === refundOrder.id}>{busyId === refundOrder.id ? 'Recording…' : 'Record refund'}</button>
             </div>
           </form>
         </div>}
