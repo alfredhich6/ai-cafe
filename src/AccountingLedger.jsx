@@ -144,6 +144,68 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
     setJournalForm(current => ({ ...current, lines: current.lines.map((line, i) => i === index ? { ...line, ...patch } : line) }));
     setJournalRequestId(requestId());
   }
+  function changeMapping(patch) {
+    setMappingForm(current => ({ ...current, ...patch }));
+    setMappingRequestId(requestId());
+  }
+  function changeOpening(patch) {
+    setOpeningForm(current => ({ ...current, ...patch }));
+    setOpeningRequestId(requestId());
+  }
+  function changeOpeningLine(index, patch) {
+    setOpeningForm(current => ({ ...current, lines: current.lines.map((line, i) => i === index ? { ...line, ...patch } : line) }));
+    setOpeningRequestId(requestId());
+  }
+  async function createMapping(event) {
+    event.preventDefault();
+    if (!mappingValid || busy) return;
+    setBusy('mapping');
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/mappings', {
+        mappingKey: mappingForm.mappingKey, accountId: mappingForm.accountId,
+        effectiveFrom: mappingForm.effectiveFrom, reason: mappingForm.reason.trim(), requestId: mappingRequestId,
+      });
+      setMappingForm(current => ({ ...current, reason: '' }));
+      setMappingRequestId(requestId());
+      setNotice('A new effective-dated account mapping version was recorded. Earlier versions remain in history.');
+      setReload(value => value + 1);
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
+  async function createOpeningBalance(event) {
+    event.preventDefault();
+    if (!openingValid || busy) return;
+    setBusy('opening');
+    setError('');
+    setNotice('');
+    try {
+      await sendJson('/staff/finance/accounting/opening-balances', {
+        effectiveDate: openingForm.effectiveDate,
+        currency: openingForm.currency.trim().toUpperCase(),
+        evidence: openingForm.evidence.trim(),
+        requestId: openingRequestId,
+        offsetAccountId: openingDifference === 0 ? null : openingForm.offsetAccountId,
+        lines: openingForm.lines.map(line => ({
+          accountId: line.accountId, description: line.description.trim() || null,
+          debit: Number(line.debit || 0), credit: Number(line.credit || 0),
+        })),
+      });
+      setOpeningForm({ effectiveDate: today(), currency: 'EUR', evidence: '', offsetAccountId: '', lines: [{ accountId: '', description: '', debit: '', credit: '' }] });
+      setOpeningRequestId(requestId());
+      setNotice('Opening balances were posted as one balanced, linked journal. This currency is now locked against a second opening batch.');
+      setReload(value => value + 1);
+      onRefresh?.();
+    } catch (requestError) {
+      setError(errorText(requestError));
+    } finally {
+      setBusy('');
+    }
+  }
   async function createAccount(event) {
     event.preventDefault();
     setBusy('account');
