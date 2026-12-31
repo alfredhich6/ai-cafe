@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from './lib/api.js';
 
+const EMPTY_PURCHASE_ORDERS = [];
 const today = () => new Date().toISOString().slice(0, 10);
 const amount = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
 const blankInvoice = () => ({
@@ -8,7 +9,7 @@ const blankInvoice = () => ({
   taxAmount: '', notes: '', lines: [],
 });
 
-export default function SupplierInvoiceManagement({ purchaseOrders = [], onRefresh, loading = false }) {
+export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCHASE_ORDERS, onRefresh, loading = false }) {
   const [invoices, setInvoices] = useState([]);
   const [form, setForm] = useState(blankInvoice);
   const [editingId, setEditingId] = useState('');
