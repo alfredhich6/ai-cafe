@@ -3,7 +3,7 @@ import { apiRequest } from './lib/api.js';
 
 function today() {
   const date = new Date();
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  return date.toISOString().slice(0, 10);
 }
 function daysAgo(value, days) {
   const date = new Date(value + 'T00:00:00Z');
@@ -42,6 +42,10 @@ const accountTypes = [
 export default function AccountingLedger({ enabled = false, onRefresh }) {
   const [accounts, setAccounts] = useState([]);
   const [journals, setJournals] = useState([]);
+  const [mappingKeys, setMappingKeys] = useState([]);
+  const [currentMappings, setCurrentMappings] = useState([]);
+  const [mappingHistory, setMappingHistory] = useState([]);
+  const [openingBalances, setOpeningBalances] = useState([]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -56,6 +60,10 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
   const [reverseTarget, setReverseTarget] = useState(null);
   const [reverseReason, setReverseReason] = useState('');
   const [reverseRequestId, setReverseRequestId] = useState(requestId);
+  const [mappingForm, setMappingForm] = useState({ mappingKey: 'SALES_REVENUE', accountId: '', effectiveFrom: today(), reason: '' });
+  const [mappingRequestId, setMappingRequestId] = useState(requestId);
+  const [openingForm, setOpeningForm] = useState({ effectiveDate: today(), currency: 'EUR', evidence: '', offsetAccountId: '', lines: [{ accountId: '', description: '', debit: '', credit: '' }] });
+  const [openingRequestId, setOpeningRequestId] = useState(requestId);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -63,13 +71,22 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
     setLoading(true);
     setError('');
     const end = today();
+    const options = { credentials: 'include', signal: controller.signal };
     Promise.all([
-      apiRequest('/staff/finance/accounting/accounts', { credentials: 'include', signal: controller.signal }),
-      apiRequest('/staff/finance/accounting/journals?' + new URLSearchParams({ fromDate: daysAgo(end, 90), toDate: end }), { credentials: 'include', signal: controller.signal }),
-    ]).then(([accountRows, journalRows]) => {
+      apiRequest('/staff/finance/accounting/accounts', options),
+      apiRequest('/staff/finance/accounting/journals?' + new URLSearchParams({ fromDate: daysAgo(end, 90), toDate: end }), options),
+      apiRequest('/staff/finance/accounting/mapping-keys', options),
+      apiRequest('/staff/finance/accounting/mappings/current', options),
+      apiRequest('/staff/finance/accounting/mappings', options),
+      apiRequest('/staff/finance/accounting/opening-balances', options),
+    ]).then(([accountRows, journalRows, keyRows, currentRows, historyRows, openingRows]) => {
       if (controller.signal.aborted) return;
       setAccounts(Array.isArray(accountRows) ? accountRows : []);
       setJournals(Array.isArray(journalRows) ? journalRows : []);
+      setMappingKeys(Array.isArray(keyRows) ? keyRows : []);
+      setCurrentMappings(Array.isArray(currentRows) ? currentRows : []);
+      setMappingHistory(Array.isArray(historyRows) ? historyRows : []);
+      setOpeningBalances(Array.isArray(openingRows) ? openingRows : []);
     }).catch(requestError => {
       if (!controller.signal.aborted) setError(errorText(requestError));
     }).finally(() => {
