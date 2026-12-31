@@ -580,7 +580,8 @@ test('Manager Purchasing manages purchase orders without making Inventory depend
   assert.ok(purchasing.includes('Create purchase pack'));
   assert.ok(purchasing.includes("apiRequest('/staff/inventory/locations'"));
   assert.ok(purchasing.includes('Purchase orders and delivery records continue to work without Inventory.'));
-  assert.ok(purchasing.includes('A saved link does not post stock yet.'));
+  assert.ok(purchasing.includes('Future deliveries will add the received quantity to the selected stock location.'));
+  assert.ok(purchasing.includes("apiRequest('/staff/inventory/valuation/settings'"));
   assert.match(styles, /\.purchasing-form/);
   assert.match(styles, /\.purchasing-order-card/);
 });
@@ -597,6 +598,16 @@ test('Purchasing supports partial/final delivery receipts and visible outstandin
   assert.match(purchasing, /Save delivery/);
   assert.match(purchasing, /Delivered quantity for/);
   assert.match(purchasing, /retry after a network interruption uses the same request key/);
+  assert.match(purchasing, /exchangeRateToBase/);
+  assert.match(purchasing, /Foreign-currency inventory valuation/);
+  assert.match(purchasing, /POSTED_VALUED/);
+  assert.match(purchasing, /POSTED_UNVALUED/);
+  assert.match(purchasing, /Retry Inventory posting \/ valuation/);
+  assert.match(purchasing, /inventoryPostingNote/);
+  assert.match(purchasing, /inventoryBaseValue/);
+  assert.match(purchasing, /inventory-posting\/retry/);
+  assert.match(styles, /\.purchasing-fx-fields/);
+  assert.match(styles, /\.purchasing-inventory-status/);
   assert.match(purchasing, /\/staff\/inventory\/purchase-packs/);
   assert.match(purchasing, /\/staff\/inventory\/locations/);
   assert.match(purchasing, /Inventory link options are unavailable/);
