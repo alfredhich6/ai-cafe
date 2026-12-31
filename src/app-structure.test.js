@@ -8,6 +8,7 @@ const valuation = await readFile(new URL('./InventoryValuation.jsx', import.meta
 const recipeCostEstimates = await readFile(new URL('./InventoryRecipeCostEstimates.jsx', import.meta.url), 'utf8');
 const purchasing = await readFile(new URL('./PurchasingManagement.jsx', import.meta.url), 'utf8');
 const supplierInvoices = await readFile(new URL('./SupplierInvoiceManagement.jsx', import.meta.url), 'utf8');
+const supplierCreditNotes = await readFile(new URL('./SupplierCreditNoteManagement.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -633,6 +634,24 @@ test('Purchasing records supplier invoices and matches ordered, received and inv
   assert.doesNotMatch(supplierInvoices, /\/staff\/inventory\//);
   assert.match(styles, /\.purchasing-invoice-panel/);
   assert.match(styles, /\.purchasing-invoice-status-discrepancy/);
+});
+
+test('Purchasing records supplier credits against invoices without changing Inventory', () => {
+  assert.ok(purchasing.includes("import SupplierCreditNoteManagement from './SupplierCreditNoteManagement.jsx'"));
+  assert.match(purchasing, /<SupplierCreditNoteManagement purchaseOrders=\{purchaseOrders\}/);
+  assert.match(supplierCreditNotes, /\/staff\/purchasing\/credit-notes/);
+  assert.match(supplierCreditNotes, /\/staff\/purchasing\/invoices/);
+  assert.match(supplierCreditNotes, /Create supplier credit note/);
+  assert.match(supplierCreditNotes, /taxCreditAmount/);
+  assert.match(supplierCreditNotes, /creditedQuantity/);
+  assert.match(supplierCreditNotes, /creditAmount/);
+  assert.match(supplierCreditNotes, /Record credit note/);
+  assert.match(supplierCreditNotes, /does not change Inventory stock/);
+  assert.doesNotMatch(supplierCreditNotes, /\/staff\/inventory\//);
+  assert.match(supplierInvoices, /creditedAmount/);
+  assert.match(supplierInvoices, /netPayableAmount/);
+  assert.match(styles, /\.purchasing-credit-panel/);
+  assert.match(styles, /\.purchasing-credit-status-recorded/);
 });
 
 test('Purchasing has its own Manager workspace and is no longer embedded in Finance', () => {
