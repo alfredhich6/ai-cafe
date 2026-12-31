@@ -693,6 +693,19 @@ test('Purchasing provides searchable supplier history and performance reporting'
   assert.match(styles, /\.purchasing-history-filters/);
 });
 
+test('Finance reports discounts, recorded refunds and net tender closeouts', () => {
+  assert.match(app, /netSalesAfterDiscounts/);
+  assert.match(app, /netSalesAfterRefunds/);
+  assert.match(app, /refundRows/);
+  assert.match(app, /finance-refund-analysis/);
+  assert.match(app, /discountTotal/);
+  assert.match(app, /compedOrderCount/);
+  assert.match(app, /Expected cash after refunds/);
+  assert.match(app, /Net card after refunds/);
+  assert.match(app, /before tax and tips/);
+  assert.match(styles, /\.order-refund-history/);
+});
+
 test('Orders support Manager discounts, comped orders and auditable refunds', () => {
   assert.match(app, /canManageDiscounts=\{staffIdentity\?\.role === 'MANAGER'\}/);
   assert.match(app, /\/staff\/orders\/.*\/discount/);
