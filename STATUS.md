@@ -571,3 +571,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - Opening balance UI requires evidence, explicit account balances, and an Equity offset if debits and credits differ. It warns when a currency already has an opening batch.
 - Local Windows SQLite/browser testing remains deferred; frontend PR and CI are pending.
 
+
+
+## Accounting — Stage C1 source posting monitor (frontend in progress, 2026-12-31)
+
+- Added Manager source posting activity UI for the backend sales/tender/refund posting ledger.
+- Displays POSTED/BLOCKED/EXCLUDED states, reasons, source references, linked journal IDs and append-only attempt history; Manager can retry blocked events.
+- Depends on backend PR #94 (sales/tender/refund source posting). Backend exact-head CI is pending; frontend PR/CI are pending.
+- Local Windows SQLite/browser verification remains deferred.
+

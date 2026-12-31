@@ -1152,3 +1152,19 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .accounting-opening-history article{display:grid;gap:4px;padding:9px;border:1px solid #e8ebe4;border-radius:4px;background:#fbfcfa}
 .accounting-opening-history article span,.accounting-opening-history article small{color:#718071;font-size:10px;overflow-wrap:anywhere}
 @media(max-width:980px){.accounting-configuration-grid{grid-template-columns:1fr}}
+
+.accounting-source-postings{display:grid;gap:12px}
+.accounting-source-list{display:grid;gap:10px}
+.accounting-source-card{display:grid;gap:9px;padding:12px;border:1px solid #e8ebe4;border-radius:5px;background:#fff}
+.accounting-source-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.accounting-source-header>div{display:grid;gap:4px;min-width:0}
+.accounting-source-header small,.accounting-source-meta{color:#718071;font-size:10px;overflow-wrap:anywhere}
+.accounting-source-detail{margin:0;padding:9px;border-left:3px solid #c78d57;background:#fff8f1;color:#76512f;font-size:11px;line-height:1.5}
+.accounting-source-meta{display:flex;flex-wrap:wrap;gap:12px}
+.accounting-source-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.accounting-source-attempts{display:grid;gap:8px;padding:10px;border-radius:4px;background:#f7f9f5}
+.accounting-source-attempts>div{display:grid;gap:3px;padding-bottom:8px;border-bottom:1px solid #e4e9e1}
+.accounting-source-attempts>div:last-child{padding-bottom:0;border-bottom:0}
+.accounting-source-attempts strong{color:#52604e;font-size:10px}
+.accounting-source-attempts small,.accounting-source-attempts p{margin:0;color:#718071;font-size:10px;overflow-wrap:anywhere}
+@media(max-width:560px){.accounting-source-header{display:grid}.accounting-source-meta{display:grid;gap:5px}}

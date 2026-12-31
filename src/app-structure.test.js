@@ -13,6 +13,7 @@ const supplierPayments = await readFile(new URL('./SupplierPaymentManagement.jsx
 const supplierHistory = await readFile(new URL('./SupplierHistoryPerformance.jsx', import.meta.url), 'utf8');
 const taxSettingsPanel = await readFile(new URL('./TaxSettingsPanel.jsx', import.meta.url), 'utf8');
 const accountingLedger = await readFile(new URL('./AccountingLedger.jsx', import.meta.url), 'utf8');
+const accountingSourcePostings = await readFile(new URL('./AccountingSourcePostings.jsx', import.meta.url), 'utf8');
 const inventoryUnits = await readFile(new URL('./inventory-units.js', import.meta.url), 'utf8');
 
 test('provides skip links to the public and staff main landmarks', () => {
@@ -817,4 +818,20 @@ test('accounting workspace records one evidence-backed opening balance batch per
   assert.match(accountingLedger, /Recorded opening batches/);
   assert.match(styles, /\.accounting-configuration-grid/);
   assert.match(styles, /\.accounting-opening-history/);
+});
+
+
+test('accounting workspace monitors automatic sales and refund postings with safe retries', () => {
+  assert.match(accountingLedger, /import AccountingSourcePostings from '\.\/AccountingSourcePostings\.jsx'/);
+  assert.match(accountingLedger, /<AccountingSourcePostings enabled=\{enabled\} \/>/);
+  assert.match(accountingSourcePostings, /\/staff\/finance\/accounting\/source-postings/);
+  assert.match(accountingSourcePostings, /source-postings\/.*\/attempts/);
+  assert.match(accountingSourcePostings, /source-postings\/.*\/retry/);
+  assert.match(accountingSourcePostings, /row\.status === 'BLOCKED'/);
+  assert.match(accountingSourcePostings, /row\.status === 'POSTED'/);
+  assert.match(accountingSourcePostings, /Repeated retries will not create another journal/);
+  assert.match(accountingSourcePostings, /Loading source posting activity/);
+  assert.match(accountingSourcePostings, /No source posting events have been recorded yet/);
+  assert.match(styles, /\.accounting-source-postings/);
+  assert.match(styles, /\.accounting-source-attempts/);
 });
