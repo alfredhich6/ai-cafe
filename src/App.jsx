@@ -1120,7 +1120,7 @@ function FinanceWorkspace({
     </div>
 
     <section className="data-panel finance-bi-panel finance-cogs-analysis">
-      <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based stock issue cost recorded when completed orders were fulfilled.</p></div><span>{(overview?.cogsPostedOrderCount ?? 0) + (overview?.cogsPartiallyCostedOrderCount ?? 0)} orders with recorded COGS</span></div>
+      <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based ingredient cost recorded when completed orders are fulfilled, including estimated shortage cost when a reliable last-known moving-average value is available.</p></div><span>{(overview?.cogsPostedOrderCount ?? 0) + (overview?.cogsPartiallyCostedOrderCount ?? 0)} orders with recorded COGS</span></div>
       <div className="finance-cogs-coverage" aria-label="Ingredient costing coverage">
         <div><strong>{overview?.cogsPostedOrderCount ?? 0}</strong><span>Posted COGS</span></div>
         <div><strong>{overview?.cogsPartiallyCostedOrderCount ?? 0}</strong><span>Partially costed</span></div>
@@ -1141,7 +1141,7 @@ function FinanceWorkspace({
           <tbody>{dailyCogs.map((row, index) => <tr key={row.businessDate + ':' + row.currency + ':' + index}><td>{row.businessDate}</td><td>{row.currency}</td><td>{row.orderCount}</td><td>{money(row.amount)} {row.currency}</td></tr>)}</tbody>
         </table></div>
       </div>}
-      <p className="finance-footnote">Recorded COGS totals include fully and partially costed orders, but only the valued quantity actually issued. Shortages, missing recipes and unvalued stock are excluded from cost totals and shown in the order costing note. Pending and historical NOT_ASSESSED orders are counted separately. Values stay in the currency recorded at completion; no exchange rates are inferred. This covers recipe ingredients only—not labor, packaging, waste not attributed to orders, overhead or profit.</p>
+      <p className="finance-footnote">Recorded COGS totals include fully and partially costed orders. They include the value of stock physically issued and, when a reliable positive moving-average cost was available, an estimated cost for recipe shortages that were not deducted from stock. Shortages without a reliable cost, missing recipes and unvalued stock are excluded from the totals and explained in the order costing note. Pending and historical NOT_ASSESSED orders are counted separately. Values stay in the currency recorded at completion; no exchange rates are inferred. This covers recipe ingredients only—not labor, packaging, waste not attributed to orders, overhead or profit.</p>
     </section>
 
     <section className="data-panel finance-bi-panel finance-sales-analysis">
