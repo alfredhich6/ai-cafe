@@ -1164,6 +1164,11 @@ function FinanceWorkspace({
       </section>
     </div>
 
+    <section className="data-panel finance-bi-panel finance-refund-analysis">
+      <div className="panel-heading"><div><h2>Refund activity</h2><p className="table-panel-subtitle">Recorded refunds are separate from sales and collected tenders. Physical returns and Inventory adjustments are not automatic.</p></div><span>{money(overview?.refundTotal || 0)}</span></div>
+      {refundRows.length ? <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Recorded</th><th>Order</th><th>Method</th><th>Reason</th><th>Recorded by</th><th>Amount</th></tr></thead><tbody>{refundRows.map((row, index) => <tr key={row.orderPublicId + "-" + row.recordedAt + "-" + index}><td>{new Date(row.recordedAt).toLocaleString()}</td><td>#{String(row.orderPublicId).slice(0, 8)}</td><td>{row.method}</td><td>{row.reason}</td><td>{row.recordedBy}</td><td>{money(row.amount)}</td></tr>)}</tbody></table></div> : <p className="panel-empty">No refunds were recorded in this period.</p>}
+    </section>
+
     <section className="data-panel finance-bi-panel finance-cogs-analysis">
       <div className="panel-heading"><div><h2>Actual ingredient COGS</h2><p className="table-panel-subtitle">Recipe-based ingredient cost recorded when completed orders are fulfilled, including estimated shortage cost when a reliable last-known moving-average value is available.</p></div><span>{(overview?.cogsPostedOrderCount ?? 0) + (overview?.cogsPartiallyCostedOrderCount ?? 0)} orders with recorded COGS</span></div>
       <div className="finance-cogs-coverage" aria-label="Ingredient costing coverage">
