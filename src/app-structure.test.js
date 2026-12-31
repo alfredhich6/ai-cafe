@@ -726,3 +726,12 @@ test('records tips separately during the existing order completion action', () =
   assert.match(app, /Tax refunded/);
   assert.match(app, /Tips refunded/);
 });
+
+
+test('does not present gross order totals as tax-excluded net sales when tax is unassessed', () => {
+  assert.match(app, /overview\?\.taxAssessmentStatus === 'ASSESSED'/);
+  assert.match(app, /Not assessed for \$\{overview\?\.taxNotAssessedOrderCount/);
+  assert.match(app, /taxAssessmentStatus/);
+  assert.match(app, /Unassessed days show gross order totals/);
+  assert.match(app, /Unavailable if any order has no tax assessment/);
+});
