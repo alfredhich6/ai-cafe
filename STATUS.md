@@ -443,3 +443,9 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Show purchase-order lines, delivery receipt history, supplier invoices, credits and paid/outstanding balances together.
 - Add supplier performance summaries for on-time deliveries, average lead time, invoice matching and currency-separated spend.
 - Backend PR dependency is being developed in parallel; frontend CI and merge are pending.
+
+
+## Purchasing actual receipt-cost capture — in review (2026-12-31)
+- The delivery form now accepts an optional actual supplier unit cost for each received line, distinct from the Purchase Order's planned unit price.
+- Delivery history displays the recorded actual unit cost. If cost is unknown, the physical receipt can still be recorded and Inventory remains unvalued; the retry panel can later capture the actual cost and documented FX evidence.
+- Backend contract changes and both database migration tracks are on the matching backend feature branch. Frontend CI and local browser verification are pending.
