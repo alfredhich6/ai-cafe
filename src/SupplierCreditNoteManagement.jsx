@@ -191,7 +191,7 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
       <div className="purchasing-credit-fields">
         <label>Recorded supplier invoice<select value={form.supplierInvoiceId} onChange={event => selectInvoice(event.target.value)} required disabled={Boolean(editingId)}>
           <option value="">Choose recorded invoice…</option>
-          {eligibleInvoices.map(invoice => <option key={invoice.id} value={invoice.id}>{invoice.supplierName} · {invoice.invoiceNumber} · {invoice.currency} {amount(invoice.netPayableAmount)} remaining</option>)}
+          {eligibleInvoices.map(invoice => <option key={invoice.id} value={invoice.id}>{invoice.supplierName} · {invoice.invoiceNumber} · {invoice.currency} {amount(invoice.netPayableAmount)} net after credits</option>)}
         </select></label>
         <label>Credit note number<input value={form.creditNoteNumber} maxLength={120} onChange={event => setForm(current => ({ ...current, creditNoteNumber: event.target.value }))} required /></label>
         <label>Credit date<input type="date" value={form.creditDate} onChange={event => setForm(current => ({ ...current, creditDate: event.target.value }))} required /></label>
