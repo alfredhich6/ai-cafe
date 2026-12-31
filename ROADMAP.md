@@ -607,6 +607,6 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Show blocked reasons and append-only attempt history.
 - [x] Add Manager retry controls for blocked events; posted/excluded events cannot be retried into duplicate journals.
 - [x] Include loading, error, empty and responsive states.
-- [x] Frontend PR #120 merged as `c9fc35975020710a3adddd197d57ae5ae3b02a58`; exact-head CI passed on `2f5171c151d4609dc83189dd14a23c38330069c7` (run 53009945203). Post-merge frontend workflow is pending.
+- [x] Frontend PR #120 merged as `c9fc35975020710a3adddd197d57ae5ae3b02a58`; exact-head CI passed on `2f5171c151d4609dc83189dd14a23c38330069c7` (run 53009945203). Post-merge frontend workflow passed on main commit `1b6da6ed88afa969fb993e1d05e13d23614e6067` (run 53010044703).
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
