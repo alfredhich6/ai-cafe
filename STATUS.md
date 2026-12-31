@@ -462,3 +462,9 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Discount and refund forms generate a request UUID and reuse it when the same submission is retried after a network or server error.
 - Editing any submitted field clears the previous UUID so the changed payload receives a new key. Successful submissions clear the key.
 - Backend fingerprint validation and unique request-ID persistence are being added in the paired backend change. CI and merge are pending; no local browser or SQLite verification is claimed.
+
+
+## Auditable discount reversals — in progress
+- Manager order cards can reverse an original order-level or item-level discount before order completion.
+- Reversal requires a reason, reuses the same request ID on retries, and is displayed as a separate compensating audit entry linked to the original discount. The original discount history is retained.
+- A discount already reversed cannot be reversed again. Backend CI and frontend CI are pending; no local browser or SQLite verification is claimed.
