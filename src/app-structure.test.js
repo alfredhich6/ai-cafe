@@ -791,7 +791,7 @@ test('accounting ledger exposes loading, empty and error states and responsive l
 });
 
 test('accounting journal amounts accept only non-negative decimal values with at most two places', () => {
-  assert.ok(accountingLedger.includes('if (!/^\\\\d+(?:\\\\.\\\\d{1,2})?$/'));
+  assert.ok(accountingLedger.includes('if (!/^\\d+(?:\\.\\d{1,2})?$/'));
   assert.match(accountingLedger, /amountCents\(line\.debit\)/);
   assert.match(accountingLedger, /amountCents\(line\.credit\)/);
 });
