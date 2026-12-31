@@ -771,7 +771,7 @@ test('Finance embeds a Manager general-ledger workspace without adding another s
   assert.match(accountingLedger, /Post a manual journal/);
   assert.match(accountingLedger, /Trial balance/);
   assert.match(accountingLedger, /Manual journals only/);
-  assert.match(accountingLedger, /not a complete accounting ledger or a set of financial statements/);
+  assert.match(accountingLedger, /not yet a complete accounting ledger or a set of financial statements/);
   assert.match(styles, /\.accounting-grid/);
   assert.match(styles, /\.accounting-journal-card/);
 });
