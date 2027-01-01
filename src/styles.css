@@ -1507,3 +1507,222 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
   .tax-settings-panel { padding:15px; }
   .tax-settings-panel .data-panel-heading h2 { font-size:22px; }
 }
+
+
+/* Purchasing visual consistency: make secondary actions, remove controls and status
+   chips intentional instead of falling back to browser-default button styling. */
+.purchasing-panel .text-button,
+.purchasing-invoice-panel .text-button,
+.purchasing-credit-panel .text-button,
+.purchasing-payment-panel .text-button,
+.purchasing-history-performance .text-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  box-sizing:border-box;
+  min-height:36px;
+  max-width:100%;
+  margin:0;
+  padding:8px 12px;
+  border:1px solid #d8e0d5;
+  border-radius:6px;
+  background:#f7f9f5;
+  color:#40533f;
+  font:700 11px/1.25 inherit;
+  text-decoration:none;
+  text-underline-offset:3px;
+  white-space:normal;
+  cursor:pointer;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+
+.purchasing-panel .text-button:hover:not(:disabled),
+.purchasing-invoice-panel .text-button:hover:not(:disabled),
+.purchasing-credit-panel .text-button:hover:not(:disabled),
+.purchasing-payment-panel .text-button:hover:not(:disabled),
+.purchasing-history-performance .text-button:hover:not(:disabled) {
+  border-color:#aebda9;
+  background:#edf2e9;
+  color:#2f4933;
+}
+
+.purchasing-panel .text-button:focus-visible,
+.purchasing-invoice-panel .text-button:focus-visible,
+.purchasing-credit-panel .text-button:focus-visible,
+.purchasing-payment-panel .text-button:focus-visible,
+.purchasing-history-performance .text-button:focus-visible {
+  outline:3px solid rgba(88,126,94,.2);
+  outline-offset:2px;
+}
+
+.purchasing-panel .text-button:disabled,
+.purchasing-invoice-panel .text-button:disabled,
+.purchasing-credit-panel .text-button:disabled,
+.purchasing-payment-panel .text-button:disabled,
+.purchasing-history-performance .text-button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.purchasing-panel button[aria-label^="Remove"],
+.purchasing-invoice-panel button[aria-label^="Remove"],
+.purchasing-credit-panel button[aria-label^="Remove"],
+.purchasing-payment-panel button[aria-label^="Remove"] {
+  min-height:34px;
+  padding:7px 11px;
+  border:1px solid #ead8d4;
+  border-radius:6px;
+  background:#fbf6f4;
+  color:#925247;
+  font-size:10px;
+  font-weight:700;
+  text-decoration:none;
+}
+
+.purchasing-panel button[aria-label^="Remove"]:hover:not(:disabled),
+.purchasing-invoice-panel button[aria-label^="Remove"]:hover:not(:disabled),
+.purchasing-credit-panel button[aria-label^="Remove"]:hover:not(:disabled),
+.purchasing-payment-panel button[aria-label^="Remove"]:hover:not(:disabled) {
+  border-color:#d7b8b0;
+  background:#f6eae6;
+  color:#783e35;
+}
+
+.purchasing-panel button[aria-label^="Remove"]:disabled,
+.purchasing-invoice-panel button[aria-label^="Remove"]:disabled,
+.purchasing-credit-panel button[aria-label^="Remove"]:disabled,
+.purchasing-payment-panel button[aria-label^="Remove"]:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.purchasing-panel .action-button,
+.purchasing-invoice-panel .action-button,
+.purchasing-credit-panel .action-button,
+.purchasing-payment-panel .action-button,
+.purchasing-history-performance .action-button,
+.purchasing-panel .quiet-button,
+.purchasing-invoice-panel .quiet-button,
+.purchasing-credit-panel .quiet-button,
+.purchasing-payment-panel .quiet-button,
+.purchasing-history-performance .quiet-button {
+  box-sizing:border-box;
+  min-height:36px;
+  padding:8px 13px;
+  border-radius:6px;
+  font-size:11px;
+  line-height:1.25;
+  white-space:normal;
+}
+
+.purchasing-panel button:focus-visible,
+.purchasing-invoice-panel button:focus-visible,
+.purchasing-credit-panel button:focus-visible,
+.purchasing-payment-panel button:focus-visible,
+.purchasing-history-performance button:focus-visible {
+  outline:3px solid rgba(88,126,94,.2);
+  outline-offset:2px;
+}
+
+.purchasing-panel .purchasing-status,
+.purchasing-invoice-panel [class*="status"],
+.purchasing-credit-panel [class*="status"] {
+  border:1px solid transparent;
+  border-radius:999px;
+  font-weight:700;
+}
+
+.purchasing-panel .purchasing-status-ordered,
+.purchasing-panel .purchasing-receiving-received,
+.purchasing-invoice-panel .purchasing-invoice-status-matched,
+.purchasing-credit-panel .purchasing-credit-status-recorded {
+  border-color:#d6e5d5;
+  background:#eff5ed;
+  color:#456b45;
+}
+
+.purchasing-panel .purchasing-receiving-partially_received,
+.purchasing-invoice-panel .purchasing-invoice-status-pending_receipt {
+  border-color:#eadfc5;
+  background:#faf5e9;
+  color:#806b3e;
+}
+
+.purchasing-panel .purchasing-status-cancelled,
+.purchasing-invoice-panel .purchasing-invoice-status-discrepancy,
+.purchasing-credit-panel .purchasing-credit-status-void {
+  border-color:#ead7d2;
+  background:#faf1ee;
+  color:#8b5147;
+}
+
+.purchasing-panel .purchasing-status,
+.purchasing-invoice-panel .purchasing-invoice-status-draft,
+.purchasing-credit-panel .purchasing-credit-status-draft {
+  border-color:#e2e6df;
+  background:#f5f7f3;
+  color:#657061;
+}
+
+.purchasing-panel .purchasing-form,
+.purchasing-panel .purchasing-pack-panel,
+.purchasing-panel .purchasing-receive-form,
+.purchasing-panel .purchasing-history,
+.purchasing-panel .purchasing-fx-fields,
+.purchasing-panel .purchasing-fx-retry,
+.purchasing-invoice-panel .purchasing-invoice-form,
+.purchasing-credit-panel .purchasing-credit-form,
+.purchasing-payment-panel .purchasing-payment-form,
+.purchasing-payment-panel .purchasing-payables,
+.purchasing-history-performance .purchasing-history-filters,
+.purchasing-history-performance .purchasing-supplier-performance {
+  box-sizing:border-box;
+  min-width:0;
+  border-radius:8px;
+}
+
+.purchasing-panel *,
+.purchasing-invoice-panel *,
+.purchasing-credit-panel *,
+.purchasing-payment-panel *,
+.purchasing-history-performance * {
+  box-sizing:border-box;
+}
+
+.purchasing-panel .purchasing-order-card,
+.purchasing-invoice-panel .purchasing-invoice-card,
+.purchasing-credit-panel .purchasing-credit-card,
+.purchasing-payment-panel .purchasing-payment-card,
+.purchasing-history-performance .purchasing-history-order {
+  min-width:0;
+  overflow-wrap:anywhere;
+  border-radius:8px;
+}
+
+@media (max-width:640px) {
+  .purchasing-panel .purchasing-form-heading,
+  .purchasing-panel .purchasing-lines-heading,
+  .purchasing-invoice-panel .purchasing-form-heading,
+  .purchasing-invoice-panel .purchasing-lines-heading,
+  .purchasing-credit-panel .purchasing-form-heading,
+  .purchasing-credit-panel .purchasing-lines-heading,
+  .purchasing-payment-panel .purchasing-form-heading,
+  .purchasing-payment-panel .purchasing-lines-heading {
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+
+  .purchasing-panel .purchasing-actions,
+  .purchasing-panel .purchasing-actions > button,
+  .purchasing-panel .purchasing-form-heading > button,
+  .purchasing-invoice-panel .purchasing-lines-heading > button,
+  .purchasing-credit-panel .purchasing-lines-heading > button,
+  .purchasing-payment-panel .purchasing-lines-heading > button {
+    max-width:100%;
+  }
+
+  .purchasing-panel .purchasing-actions > button {
+    flex:1 1 auto;
+  }
+}
