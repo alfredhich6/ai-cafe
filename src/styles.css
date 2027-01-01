@@ -1301,3 +1301,209 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
     min-height:42px;
   }
 }
+
+
+/* Refined accounting line editor and tax configuration card. */
+.accounting-ledger-panel,
+.accounting-ledger-panel * { min-width:0; }
+.accounting-ledger-panel .accounting-subpanel,
+.accounting-ledger-panel .accounting-form { box-sizing:border-box; width:100%; }
+.accounting-ledger-panel .accounting-form { overflow:hidden; }
+.accounting-ledger-panel .accounting-lines { width:100%; }
+.accounting-ledger-panel .accounting-line {
+  box-sizing:border-box;
+  width:100%;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) repeat(2,minmax(76px,.7fr));
+  gap:10px;
+  padding:13px;
+  border-color:#e1e7dd;
+  border-radius:7px;
+  background:linear-gradient(180deg,#fff 0%,#fbfcfa 100%);
+}
+.accounting-ledger-panel .accounting-line label { min-width:0; }
+.accounting-ledger-panel .accounting-line input,
+.accounting-ledger-panel .accounting-line select {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+.accounting-ledger-panel .accounting-remove-line {
+  grid-column:1/-1;
+  justify-self:end;
+  align-self:center;
+  margin-top:1px;
+  padding:6px 11px;
+  border:1px solid #eadbd5;
+  border-radius:5px;
+  background:#fff9f7;
+  color:#995746;
+  font-size:10px;
+  font-weight:700;
+}
+.accounting-ledger-panel .accounting-remove-line:hover {
+  border-color:#d8b7ac;
+  background:#fff1ec;
+}
+.accounting-ledger-panel .accounting-add-line {
+  justify-self:start;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:36px;
+  padding:8px 13px;
+  border:1px solid #cbd9c8;
+  border-radius:6px;
+  background:#f4f7f1;
+  color:#355b45;
+  font-size:11px;
+  font-weight:700;
+  text-decoration:none;
+}
+.accounting-ledger-panel .accounting-add-line:hover:not(:disabled) {
+  border-color:#9eb49a;
+  background:#eaf1e7;
+}
+.accounting-ledger-panel .accounting-add-line:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+.accounting-ledger-panel .accounting-balance-row {
+  box-sizing:border-box;
+  width:100%;
+  padding:13px 15px;
+  border:1px solid #e0e8dc;
+  border-radius:7px;
+  background:#f3f7f0;
+}
+.tax-settings-panel {
+  box-sizing:border-box;
+  display:grid;
+  gap:18px;
+  padding:22px 24px 24px;
+  border:1px solid #dfe6dc;
+  border-radius:9px;
+  background:linear-gradient(145deg,#fff 0%,#fcfdfb 100%);
+  box-shadow:0 5px 18px rgba(40,57,39,.045);
+}
+.tax-settings-panel .data-panel-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px;
+  margin:0;
+  padding:0 0 17px;
+  border-bottom:1px solid #e9eee6;
+}
+.tax-settings-panel .data-panel-heading>div { min-width:0; }
+.tax-settings-panel .data-panel-heading .eyebrow {
+  margin:0 0 8px;
+  color:#688064;
+  font-size:9px;
+  letter-spacing:.19em;
+}
+.tax-settings-panel .data-panel-heading h2 {
+  margin:0;
+  color:#29382c;
+  font:500 25px/1.18 'Playfair Display',serif;
+  letter-spacing:-.025em;
+}
+.tax-settings-panel .data-panel-heading p:not(.eyebrow) {
+  max-width:660px;
+  margin:9px 0 0;
+  color:#737d70;
+  font-size:11px;
+  line-height:1.7;
+}
+.tax-settings-panel .tax-settings-form {
+  display:grid;
+  gap:15px;
+  min-width:0;
+  padding:16px;
+  border:1px solid #e7ece3;
+  border-radius:7px;
+  background:#fbfcfa;
+}
+.tax-settings-panel .tax-settings-fields {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+.tax-settings-panel .tax-settings-fields label {
+  display:grid;
+  align-content:start;
+  gap:7px;
+  min-width:0;
+  color:#596657;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.45;
+}
+.tax-settings-panel .tax-settings-fields input,
+.tax-settings-panel .tax-settings-fields select {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:41px;
+  padding:9px 34px 9px 11px;
+  border:1px solid #d8e1d4;
+  border-radius:6px;
+  background-color:#fff;
+  color:#2f3b30;
+  font:inherit;
+  font-size:12px;
+}
+.tax-settings-panel .tax-settings-fields select {
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#64745f 50%),linear-gradient(135deg,#64745f 50%,transparent 50%);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+}
+.tax-settings-panel .tax-config-toggle {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:fit-content;
+  max-width:100%;
+  padding:10px 12px;
+  border:1px solid #e3eae0;
+  border-radius:6px;
+  background:#fff;
+  color:#435342;
+  font-size:11px;
+  font-weight:700;
+}
+.tax-settings-panel .tax-config-toggle input {
+  flex:0 0 17px;
+  width:17px;
+  height:17px;
+  margin:0;
+  accent-color:#456d4b;
+}
+.tax-settings-panel .finance-footnote {
+  margin:0;
+  padding:10px 12px;
+  border-left:3px solid #cbd9c6;
+  background:#f2f6ef;
+  color:#697666;
+  font-size:10px;
+  line-height:1.65;
+}
+.tax-settings-panel .action-button { justify-self:start; min-width:150px; }
+@media(max-width:980px) {
+  .accounting-ledger-panel .accounting-line { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .accounting-ledger-panel .accounting-remove-line { grid-column:1/-1; }
+}
+@media(max-width:720px) {
+  .tax-settings-panel { padding:18px; }
+  .tax-settings-panel .data-panel-heading { display:grid; }
+  .tax-settings-panel .tax-settings-fields { grid-template-columns:1fr; }
+  .tax-settings-panel .tax-settings-form { padding:12px; }
+}
+@media(max-width:560px) {
+  .accounting-ledger-panel .accounting-line { grid-template-columns:minmax(0,1fr); }
+  .accounting-ledger-panel .accounting-remove-line { grid-column:auto; justify-self:start; }
+  .tax-settings-panel { padding:15px; }
+  .tax-settings-panel .data-panel-heading h2 { font-size:22px; }
+}
