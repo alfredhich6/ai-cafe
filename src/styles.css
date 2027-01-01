@@ -1168,3 +1168,136 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 .accounting-source-attempts strong{color:#52604e;font-size:10px}
 .accounting-source-attempts small,.accounting-source-attempts p{margin:0;color:#718071;font-size:10px;overflow-wrap:anywhere}
 @media(max-width:560px){.accounting-source-header{display:grid}.accounting-source-meta{display:grid;gap:5px}}
+
+
+/* Finance and Purchasing: consistent, padded form controls across all submodules. */
+.finance-workspace input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.finance-workspace select,
+.finance-workspace textarea,
+.purchasing-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-panel select,
+.purchasing-panel textarea,
+.purchasing-invoice-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-invoice-panel select,
+.purchasing-invoice-panel textarea,
+.purchasing-credit-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-credit-panel select,
+.purchasing-credit-panel textarea,
+.purchasing-payment-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-payment-panel select,
+.purchasing-payment-panel textarea,
+.purchasing-history-performance input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-history-performance select,
+.purchasing-history-performance textarea {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  padding:9px 11px;
+  border:1px solid #d5ddd2;
+  border-radius:6px;
+  background-color:#fff;
+  color:#283329;
+  font:inherit;
+  font-size:12px;
+  line-height:1.4;
+}
+
+.finance-workspace select,
+.purchasing-panel select,
+.purchasing-invoice-panel select,
+.purchasing-credit-panel select,
+.purchasing-payment-panel select,
+.purchasing-history-performance select {
+  padding-right:34px;
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:
+    linear-gradient(45deg,transparent 50%,#64745f 50%),
+    linear-gradient(135deg,#64745f 50%,transparent 50%);
+  background-position:
+    calc(100% - 15px) 50%,
+    calc(100% - 10px) 50%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  cursor:pointer;
+}
+
+.finance-workspace textarea,
+.purchasing-panel textarea,
+.purchasing-invoice-panel textarea,
+.purchasing-credit-panel textarea,
+.purchasing-payment-panel textarea,
+.purchasing-history-performance textarea {
+  min-height:88px;
+  resize:vertical;
+}
+
+.finance-workspace label,
+.purchasing-panel label,
+.purchasing-invoice-panel label,
+.purchasing-credit-panel label,
+.purchasing-payment-panel label,
+.purchasing-history-performance label {
+  line-height:1.45;
+}
+
+.finance-workspace input:focus,
+.finance-workspace select:focus,
+.finance-workspace textarea:focus,
+.purchasing-panel input:focus,
+.purchasing-panel select:focus,
+.purchasing-panel textarea:focus,
+.purchasing-invoice-panel input:focus,
+.purchasing-invoice-panel select:focus,
+.purchasing-invoice-panel textarea:focus,
+.purchasing-credit-panel input:focus,
+.purchasing-credit-panel select:focus,
+.purchasing-credit-panel textarea:focus,
+.purchasing-payment-panel input:focus,
+.purchasing-payment-panel select:focus,
+.purchasing-payment-panel textarea:focus,
+.purchasing-history-performance input:focus,
+.purchasing-history-performance select:focus,
+.purchasing-history-performance textarea:focus {
+  border-color:#789477;
+  outline:3px solid rgba(88,126,94,.14);
+  outline-offset:1px;
+}
+
+.finance-workspace input:disabled,
+.finance-workspace select:disabled,
+.finance-workspace textarea:disabled,
+.purchasing-panel input:disabled,
+.purchasing-panel select:disabled,
+.purchasing-panel textarea:disabled,
+.purchasing-invoice-panel input:disabled,
+.purchasing-invoice-panel select:disabled,
+.purchasing-credit-panel input:disabled,
+.purchasing-credit-panel select:disabled,
+.purchasing-payment-panel input:disabled,
+.purchasing-payment-panel select:disabled,
+.purchasing-history-performance input:disabled,
+.purchasing-history-performance select:disabled {
+  cursor:not-allowed;
+  opacity:.65;
+}
+
+@media(max-width:600px) {
+  .finance-workspace input:not([type="checkbox]):not([type="radio"]),
+  .finance-workspace select,
+  .finance-workspace textarea,
+  .purchasing-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-panel select,
+  .purchasing-panel textarea,
+  .purchasing-invoice-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-invoice-panel select,
+  .purchasing-credit-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-credit-panel select,
+  .purchasing-payment-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-payment-panel select,
+  .purchasing-history-performance input:not([type="checkbox]):not([type="radio]),
+  .purchasing-history-performance select {
+    min-height:42px;
+  }
+}
