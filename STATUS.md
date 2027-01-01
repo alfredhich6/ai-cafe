@@ -596,3 +596,10 @@ This update supersedes earlier entries in this document that describe discount/r
 - Actual Inventory COGS remains a separate posting path. Estimated shortage costs are excluded from Inventory Asset reductions, and transfers do not post GL journals.
 - Frontend source-posting labels already support `INVENTORY_ADJUSTMENT`; the Accounting Ledger coverage note is being corrected to reflect the expanded scope.
 - Local Windows SQLite/browser verification remains deferred by request.
+
+
+## Accounting visual insights — in review (2027-01-01)
+
+- Frontend PR #129 adds an accounting activity overview with posted/draft journal counts, active-account count, and monthly posted-journal debit charts separated by currency.
+- Charts are explicitly limited to the loaded 90-day journal sample. They are not account balances, cash flow, or formal financial statements; draft journals are excluded and currencies are never combined.
+- Exact-head frontend CI is pending. Local Windows/browser verification remains deferred.
