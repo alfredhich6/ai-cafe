@@ -10,6 +10,7 @@ function sourceLabel(type) {
   if (type === 'INVENTORY_COGS') return 'Inventory COGS';
   if (type === 'INVENTORY_ADJUSTMENT') return 'Inventory valuation';
   if (type === 'SUPPLIER_INVOICE') return 'Supplier invoice';
+  if (type === 'SUPPLIER_CREDIT_NOTE') return 'Supplier credit note';
   if (type === 'SUPPLIER_PAYMENT') return 'Supplier payment';
   if (type === 'EXPENSE_BILL') return 'Expense bill';
   if (type === 'EXPENSE_PAYMENT') return 'Expense payment';
