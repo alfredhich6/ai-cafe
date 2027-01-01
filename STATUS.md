@@ -667,3 +667,11 @@ This update supersedes earlier entries in this document that describe discount/r
 - The existing Accounting Ledger now includes an as-of-date Trial Balance, per-currency account balances, debit/credit totals, visual comparison bars and report-basis limitations.
 - Draft and future-effective journals are excluded; currencies remain separate without assumed FX conversion.
 - CSV export is the next small UI enhancement. Local Windows SQLite/browser verification remains deferred.
+
+
+
+## Accounting — expense-bill tax treatment UI (frontend PR in progress, 2027-01-01)
+
+- Added a conditional tax-treatment selector to the existing expense bill form. It appears only when tax is non-zero and requires an explicit recoverable/non-recoverable choice.
+- The UI sends the treatment to the expense API and labels the saved treatment in the expense register; it does not calculate or infer tax rules.
+- Depends on backend PR #114. Exact-head frontend CI and local browser verification pending.
