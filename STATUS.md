@@ -633,3 +633,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - Supplier-level balances and missing/BLOCKED source events are visible in separate tables. Pending events are explicitly excluded from posted subledger totals.
 - Added responsive layout styling and an as-of date selector with manual refresh.
 - Frontend PR pending. It depends on backend PR #108's endpoint contract. Export, persisted reconciliation history and local Windows SQLite/browser verification remain outstanding.
+
+
+## Accounting update — supplier payable reconciliation history UI (implementation in progress, 2027-01-01)
+
+- Added saved reconciliation history to the existing Accounting Ledger → Supplier Payable reconciliation panel; no new sidebar navigation item.
+- Managers can save the currently loaded as-of result and browse the latest 100 stored snapshots. Each row shows the as-of date, capture time and authenticated actor.
+- Selecting a history row loads the stored snapshot detail and labels it as a frozen historical result. It does not present the old result as a live recalculation.
+- Existing live as-of date selection, refresh, supplier balances and pending-posting evidence remain available.
+- Backend snapshot endpoints are being delivered in backend PR #109. Exact-head frontend CI, review and merge pending; CSV export and local Windows SQLite/browser testing remain outstanding.

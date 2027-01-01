@@ -32,6 +32,11 @@ export default function AccountingPayableReconciliation({ enabled = false }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [snapshotBusy, setSnapshotBusy] = useState(false);
+  const [selectedSnapshot, setSelectedSnapshot] = useState(null);
 
   useEffect(() => {
     if (!enabled || !asOfDate) return undefined;
@@ -51,6 +56,60 @@ export default function AccountingPayableReconciliation({ enabled = false }) {
     return () => controller.abort();
   }, [enabled, asOfDate, reload]);
 
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const controller = new AbortController();
+    setHistoryLoading(true);
+    setHistoryError('');
+    apiRequest('/staff/finance/accounting/payables/reconciliation/snapshots', {
+      credentials: 'include', signal: controller.signal,
+    }).then(rows => {
+      if (!controller.signal.aborted) setHistory(Array.isArray(rows) ? rows : []);
+    }).catch(requestError => {
+      if (!controller.signal.aborted) setHistoryError(errorMessage(requestError));
+    }).finally(() => {
+      if (!controller.signal.aborted) setHistoryLoading(false);
+    });
+    return () => controller.abort();
+  }, [enabled, reload]);
+
+  async function captureSnapshot() {
+    if (!asOfDate || snapshotBusy) return;
+    setSnapshotBusy(true);
+    setHistoryError('');
+    try {
+      const csrf = await apiRequest('/security/csrf', { credentials: 'include' });
+      const saved = await apiRequest('/staff/finance/accounting/payables/reconciliation/snapshots?' +
+        new URLSearchParams({ asOfDate }), {
+        method: 'POST', credentials: 'include',
+        headers: { [csrf.headerName]: csrf.token },
+      });
+      setSelectedSnapshot(saved);
+      setData(saved.reconciliation);
+      setHistory(current => [saved, ...current.filter(item => item.id !== saved.id)].slice(0, 100));
+    } catch (requestError) {
+      setHistoryError(errorMessage(requestError));
+    } finally {
+      setSnapshotBusy(false);
+    }
+  }
+
+  async function openSnapshot(id) {
+    setHistoryError('');
+    try {
+      const snapshot = await apiRequest('/staff/finance/accounting/payables/reconciliation/snapshots/' + encodeURIComponent(id), {
+        credentials: 'include',
+      });
+      setSelectedSnapshot(snapshot);
+      setAsOfDate(snapshot.asOfDate);
+    } catch (requestError) {
+      setHistoryError(errorMessage(requestError));
+    }
+  }
+
+  const displayData = selectedSnapshot ? selectedSnapshot.reconciliation : data;
+
   if (!enabled) return null;
   return <section className="data-panel accounting-payable-reconciliation">
     <div className="panel-heading">
@@ -58,16 +117,34 @@ export default function AccountingPayableReconciliation({ enabled = false }) {
         <p className="table-panel-subtitle">Compare posted supplier invoices, credit notes and payments with the effective-dated Supplier Payable control account. Pending source events are shown separately.</p>
       </div>
       <div className="accounting-reconciliation-controls">
-        <label>As of date<input type="date" value={asOfDate} onChange={event => setAsOfDate(event.target.value)} /></label>
-        <button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || !asOfDate}>Refresh</button>
+        <label>As of date<input type="date" value={asOfDate} onChange={event => { setAsOfDate(event.target.value); setSelectedSnapshot(null); }} /></label>
+        <button className="quiet-button" type="button" onClick={() => { setSelectedSnapshot(null); setReload(value => value + 1); }} disabled={loading || !asOfDate}>Refresh</button>
+        <button className="quiet-button" type="button" onClick={captureSnapshot} disabled={snapshotBusy || loading || !data || !asOfDate}>{snapshotBusy ? "Saving…" : "Save snapshot"}</button>
       </div>
+    </div>
+    <div className="accounting-reconciliation-history">
+      <div className="panel-heading">
+        <div><h3>Saved reconciliation history</h3><p className="table-panel-subtitle">Snapshots preserve the result and pending-posting evidence as it was recorded. Later changes do not rewrite earlier captures.</p></div>
+        <span>{history.length} saved</span>
+      </div>
+      {historyError && <p className="inline-error" role="alert">{historyError}</p>}
+      {historyLoading && <p className="panel-empty" role="status">Loading saved snapshots…</p>}
+      {!historyLoading && history.length > 0 && <div className="finance-table-wrap"><table className="finance-table">
+        <thead><tr><th>As-of date</th><th>Captured</th><th>Captured by</th><th>Action</th></tr></thead>
+        <tbody>{history.map(item => <tr key={item.id}>
+          <td>{item.asOfDate}</td><td>{item.capturedAt ? new Date(item.capturedAt).toLocaleString() : "—"}</td>
+          <td>{item.capturedBy}</td><td><button className="text-button" type="button" onClick={() => openSnapshot(item.id)}>View snapshot</button></td>
+        </tr>)}</tbody>
+      </table></div>}
+      {!historyLoading && history.length === 0 && <p className="panel-empty">No saved snapshots yet. Load a reconciliation and save it to establish an audit point.</p>}
+      {selectedSnapshot && <p className="finance-footnote">Viewing saved snapshot captured {new Date(selectedSnapshot.capturedAt).toLocaleString()} by {selectedSnapshot.capturedBy}. This is a frozen historical result, not a live recalculation.</p>}
     </div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {loading && <p className="panel-empty" role="status">Loading supplier payable reconciliation…</p>}
-    {!loading && data && <>
-      <p className="finance-footnote">{data.accountingBasis}</p>
-      {data.currencies?.length ? <div className="accounting-reconciliation-currencies">
-        {data.currencies.map(currency => <article className="accounting-reconciliation-currency" key={currency.currency}>
+    {!loading && displayData && <>
+      <p className="finance-footnote">{displayData.accountingBasis}</p>
+      {displayData.currencies?.length ? <div className="accounting-reconciliation-currencies">
+        {displayData.currencies.map(currency => <article className="accounting-reconciliation-currency" key={currency.currency}>
           <div className="accounting-reconciliation-currency-heading">
             <h3>{currency.currency}</h3>
             <span className={'status-pill ' + (currency.status === 'RECONCILED' ? 'status-configured' : 'status-offline')}>{statusLabel(currency.status)}</span>
@@ -88,11 +165,11 @@ export default function AccountingPayableReconciliation({ enabled = false }) {
       </div> : <p className="panel-empty">No posted supplier payable activity or mapped GL balance exists for this date.</p>}
       <div className="accounting-reconciliation-pending">
         <div className="panel-heading"><div><h3>Pending source postings</h3><p className="table-panel-subtitle">These operational records are not included in the posted supplier subledger until their accounting source event is POSTED.</p></div>
-          <span>{data.pendingPostings?.length || 0} pending</span>
+          <span>{displayData.pendingPostings?.length || 0} pending</span>
         </div>
-        {data.pendingPostings?.length ? <div className="finance-table-wrap"><table className="finance-table">
+        {displayData.pendingPostings?.length ? <div className="finance-table-wrap"><table className="finance-table">
           <thead><tr><th>Source</th><th>Reference</th><th>Supplier</th><th>Currency</th><th>Effective date</th><th>Status</th><th>Reason</th></tr></thead>
-          <tbody>{data.pendingPostings.map(row => <tr key={row.sourceType + row.sourceId}>
+          <tbody>{displayData.pendingPostings.map(row => <tr key={row.sourceType + row.sourceId}>
             <td>{sourceLabel(row.sourceType)}</td><td>{row.sourceReference}</td><td>{row.supplierName}</td>
             <td>{row.currency}</td><td>{row.effectiveDate}</td><td><span className="status-pill status-offline">{row.status}</span></td><td>{row.detail || 'No posting detail supplied.'}</td>
           </tr>)}</tbody>

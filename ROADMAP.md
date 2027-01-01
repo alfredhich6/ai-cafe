@@ -670,3 +670,14 @@ This update supersedes earlier entries in this document that describe discount/r
 - [ ] Add reconciliation export and persisted reconciliation history after backend API/retention design is complete.
 - [ ] Merge frontend only after exact-head CI passes and backend API PR #108 is accepted.
 - [ ] Local Windows SQLite/browser verification remains deferred.
+
+
+## Accounting — supplier payable reconciliation history UI (implementation in progress, 2027-01-01)
+
+- [x] Add a saved-history list to the existing Supplier Payable reconciliation panel; no new sidebar item.
+- [x] Let a Manager capture the currently loaded as-of reconciliation with the existing CSRF/session API flow.
+- [x] Display capture date, timestamp and actor; open a saved snapshot and clearly label it as frozen historical evidence rather than a live recalculation.
+- [x] Preserve the existing live reconciliation refresh/date selector and separate-currency display.
+- [ ] Exact-head frontend CI, review and merge pending.
+- [ ] CSV export of currency totals, supplier balances and pending postings remains outstanding.
+- [ ] Local Windows SQLite/browser testing remains deferred.
