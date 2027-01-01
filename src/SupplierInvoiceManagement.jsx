@@ -232,7 +232,7 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
           <small>{amount(line.unitPrice)} × {line.quantity} {line.unit}</small>
           <strong>{amount(line.lineTotal)} {invoice.currency}</strong>
         </div>)}</div>
-        <div className="purchasing-order-foot"><span>Subtotal {amount(invoice.subtotal)} · Tax {amount(invoice.taxAmount)} ({invoice.taxTreatment === 'RECOVERABLE' ? 'recoverable' : invoice.taxTreatment === 'NON_RECOVERABLE' ? 'non-recoverable' : 'none'}) · Credits {amount(invoice.creditedAmount)} · Paid {amount(invoice.paidAmount)}</span><strong>{Number(invoice.outstandingAmount) < 0 ? 'Supplier credit balance' : 'Outstanding'} {amount(Math.abs(Number(invoice.outstandingAmount || 0)))} {invoice.currency}</strong></div>
+        <div className="purchasing-order-foot"><span>Subtotal {amount(invoice.subtotal)} · Tax {amount(invoice.taxAmount)} ({invoice.taxTreatment === 'RECOVERABLE' ? 'recoverable' : invoice.taxTreatment === 'NON_RECOVERABLE' ? 'non-recoverable' : invoice.taxTreatment === 'UNSPECIFIED' ? 'treatment not recorded' : 'none'}) · Credits {amount(invoice.creditedAmount)} · Paid {amount(invoice.paidAmount)}</span><strong>{Number(invoice.outstandingAmount) < 0 ? 'Supplier credit balance' : 'Outstanding'} {amount(Math.abs(Number(invoice.outstandingAmount || 0)))} {invoice.currency}</strong></div>
         {invoice.status === 'DRAFT' && <div className="purchasing-actions">
           <button type="button" className="quiet-button" onClick={() => editDraft(invoice)} disabled={Boolean(busy)}>Edit draft</button>
           <button type="button" className="action-button" onClick={() => recordInvoice(invoice)} disabled={Boolean(busy)}>Record and match invoice</button>
