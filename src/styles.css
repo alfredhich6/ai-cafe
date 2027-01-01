@@ -1909,3 +1909,32 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
   .accounting-reconciliation-controls input{width:100%}
   .accounting-reconciliation-currency{padding:11px}
 }
+
+
+/* Posted-ledger Trial Balance */
+.accounting-trial-balance{display:grid;gap:14px;margin:18px 0;padding:16px;border:1px solid #e5e9e1;border-radius:8px;background:#fff}
+.accounting-trial-balance-heading{align-items:flex-start;gap:14px;flex-wrap:wrap}
+.accounting-trial-balance-heading h3{margin:0;color:#354034;font-size:17px}
+.accounting-trial-balance-currencies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
+.accounting-trial-balance-currency{display:grid;gap:12px;min-width:0;padding:13px;border:1px solid #e8ebe4;border-radius:7px;background:#fff}
+.accounting-trial-balance-currency-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.accounting-trial-balance-currency-title h4{margin:0;color:#354034;font-size:16px}
+.accounting-trial-balance-currency-title small{color:#758071;font-size:10px}
+.accounting-trial-balance-status{padding:5px 9px;border:1px solid #dfe5dc;border-radius:99px;background:#f5f7f3;color:#566253;font-size:10px;font-weight:700}
+.accounting-trial-balance-status.is-balanced{border-color:#d6e5d5;background:#eff5ed;color:#456b45}
+.accounting-trial-balance-status.is-unbalanced{border-color:#eadfc5;background:#faf5e9;color:#806b3e}
+.accounting-trial-balance-visual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.accounting-trial-balance-visual>div{display:grid;gap:5px;min-width:0}
+.accounting-trial-balance-visual span{color:#718071;font-size:10px}
+.accounting-trial-balance-visual strong{color:#354034;font-size:13px;font-variant-numeric:tabular-nums}
+.accounting-trial-balance-track{height:9px;overflow:hidden;border-radius:99px;background:#edf0eb}
+.accounting-trial-balance-track i{display:block;height:100%;min-width:0;border-radius:99px;background:#71866d}
+.accounting-trial-balance-visual>div:nth-child(2) .accounting-trial-balance-track i{background:#8a91a0}
+.accounting-trial-balance .finance-table{min-width:620px}
+.accounting-trial-balance .finance-table tfoot th{border-top:1px solid #dfe5dc;color:#354034;font-weight:700}
+.accounting-trial-balance-basis{line-height:1.55}
+@media(max-width:620px){
+ .accounting-trial-balance{padding:11px}
+ .accounting-trial-balance-visual{grid-template-columns:1fr}
+ .accounting-trial-balance-currency{padding:10px}
+}
