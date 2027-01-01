@@ -642,3 +642,11 @@ This update supersedes earlier entries in this document that describe discount/r
 - Selecting a history row loads the stored snapshot detail and labels it as a frozen historical result. It does not present the old result as a live recalculation.
 - Existing live as-of date selection, refresh, supplier balances and pending-posting evidence remain available.
 - Backend snapshot endpoints are being delivered in backend PR #109. Exact-head frontend CI, review and merge pending; CSV export and local Windows SQLite/browser testing remain outstanding.
+
+
+## Accounting update — supplier payable reconciliation CSV export (implementation in progress, 2027-01-01)
+
+- Added CSV export to the existing Supplier Payable reconciliation panel. It exports the currently displayed live result or selected frozen snapshot.
+- CSV includes per-currency subledger/GL/difference rows, supplier-level balances, pending source-posting details, as-of date, snapshot capture metadata when applicable, and accounting-basis explanation.
+- All currency values remain separate; no FX conversion or cross-currency aggregation is introduced.
+- Exact-head frontend CI and review pending. Local Windows browser verification remains deferred.
