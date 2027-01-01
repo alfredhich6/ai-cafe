@@ -1886,3 +1886,26 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 @media(max-width:560px) {
   .accounting-source-health-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Supplier Payable control-account reconciliation */
+.accounting-payable-reconciliation{display:grid;gap:14px}
+.accounting-reconciliation-controls{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap}
+.accounting-reconciliation-controls label{display:grid;gap:5px;color:#687267;font-size:10px;font-weight:700}
+.accounting-reconciliation-controls input{min-height:35px;padding:7px 9px;border:1px solid #dfe5dc;border-radius:4px;background:#fff;color:#354034;font:inherit;font-size:11px}
+.accounting-reconciliation-currencies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.accounting-reconciliation-currency{display:grid;gap:12px;min-width:0;padding:14px;border:1px solid #e8ebe4;border-radius:6px;background:#fff}
+.accounting-reconciliation-currency-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.accounting-reconciliation-currency-heading h3{margin:0;color:#354034;font:500 20px 'Playfair Display',serif}
+.accounting-reconciliation-currency h4{margin:2px 0 0;color:#52604e;font-size:11px}
+.accounting-reconciliation-pending{display:grid;gap:10px;min-width:0}
+.accounting-reconciliation-pending .panel-heading{align-items:flex-start}
+.accounting-reconciliation-pending .panel-heading h3{margin:0;color:#354034;font-size:15px}
+.accounting-reconciliation-pending .finance-table{white-space:normal;min-width:760px}
+.accounting-reconciliation-pending .finance-table td{overflow-wrap:anywhere;vertical-align:top}
+@media(max-width:560px){
+  .accounting-reconciliation-controls{width:100%;align-items:stretch}
+  .accounting-reconciliation-controls label{flex:1;min-width:140px}
+  .accounting-reconciliation-controls input{width:100%}
+  .accounting-reconciliation-currency{padding:11px}
+}
