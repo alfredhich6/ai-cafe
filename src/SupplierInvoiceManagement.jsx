@@ -6,7 +6,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const amount = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
 const blankInvoice = () => ({
   purchaseOrderId: '', invoiceNumber: '', invoiceDate: today(), dueDate: '',
-  taxAmount: '', notes: '', lines: [],
+  taxAmount: '', taxTreatment: 'NONE', notes: '', lines: [],
 });
 
 export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCHASE_ORDERS, onRefresh, loading = false }) {
@@ -104,7 +104,8 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
 
   async function saveDraft(event) {
     event.preventDefault();
-    if (!form.purchaseOrderId || !form.invoiceNumber.trim() || !form.invoiceDate || form.taxAmount === '' || !form.lines.length) {
+    if (!form.purchaseOrderId || !form.invoiceNumber.trim() || !form.invoiceDate || form.taxAmount === '' || !form.lines.length
+        || (Number(form.taxAmount) > 0 && !['RECOVERABLE', 'NON_RECOVERABLE'].includes(form.taxTreatment))) {
       setError('Choose a purchase order and enter the invoice number, date, tax amount and at least one line.');
       return;
     }
@@ -114,6 +115,7 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
       invoiceDate: form.invoiceDate,
       dueDate: form.dueDate || null,
       taxAmount: form.taxAmount,
+      taxTreatment: Number(form.taxAmount) > 0 ? form.taxTreatment : 'NONE',
       notes: form.notes.trim() || null,
       lines: form.lines.map(line => ({
         purchaseOrderLineId: line.purchaseOrderLineId,
@@ -141,6 +143,7 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
       invoiceDate: invoice.invoiceDate,
       dueDate: invoice.dueDate || '',
       taxAmount: String(invoice.taxAmount),
+      taxTreatment: invoice.taxTreatment || (Number(invoice.taxAmount) > 0 ? '' : 'NONE'),
       notes: invoice.notes || '',
       lines: invoice.lines.map(line => ({
         purchaseOrderLineId: line.purchaseOrderLineId,
@@ -183,7 +186,8 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
         <label>Supplier invoice number<input value={form.invoiceNumber} maxLength={120} onChange={event => setForm(current => ({ ...current, invoiceNumber: event.target.value }))} required /></label>
         <label>Invoice date<input type="date" value={form.invoiceDate} onChange={event => setForm(current => ({ ...current, invoiceDate: event.target.value }))} required /></label>
         <label>Due date<input type="date" value={form.dueDate} onChange={event => setForm(current => ({ ...current, dueDate: event.target.value }))} /></label>
-        <label>Tax amount ({selectedOrder?.currency || 'currency'})<input type="number" min="0" step="0.01" value={form.taxAmount} onChange={event => setForm(current => ({ ...current, taxAmount: event.target.value }))} required placeholder="Enter tax shown on invoice" /></label>
+        <label>Tax amount ({selectedOrder?.currency || 'currency'})<input type="number" min="0" step="0.01" value={form.taxAmount} onChange={event => setForm(current => ({ ...current, taxAmount: event.target.value, taxTreatment: Number(event.target.value) > 0 ? (current.taxTreatment === 'NONE' ? '' : current.taxTreatment) : 'NONE' }))} required placeholder="Enter tax shown on invoice" /></label>
+        <label>Tax treatment<select value={form.taxTreatment} disabled={Number(form.taxAmount) <= 0} onChange={event => setForm(current => ({ ...current, taxTreatment: event.target.value }))}><option value="NONE">No tax / not applicable</option><option value="">Choose treatment</option><option value="RECOVERABLE">Recoverable — separate tax asset</option><option value="NON_RECOVERABLE">Non-recoverable — inventory cost allocation pending</option></select></label>
         <label>Notes<input value={form.notes} maxLength={1000} onChange={event => setForm(current => ({ ...current, notes: event.target.value }))} placeholder="Optional invoice notes" /></label>
       </div>
 
@@ -203,8 +207,8 @@ export default function SupplierInvoiceManagement({ purchaseOrders = EMPTY_PURCH
         {!form.lines.length && <p className="panel-empty">Choose a purchase order and add one or more lines.</p>}
       </div>
       <div className="purchasing-total"><span>Subtotal {amount(subtotal)} · Tax {amount(form.taxAmount || 0)}</span><strong>Total {amount(total)} {selectedOrder?.currency || ''}</strong></div>
-      <p className="finance-footnote">Tax is entered exactly as shown on the supplier invoice. Invoice matching checks cumulative billed quantity against received and ordered quantities, and compares line unit prices; it does not estimate tax.</p>
-      <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !selectedOrder || !form.lines.length || form.taxAmount === ''}>
+      <p className="finance-footnote">Tax is entered exactly as shown on the supplier invoice. Recoverable tax posts to a separate mapped input-tax asset. Non-recoverable tax remains blocked in accounting until it can be allocated across receipt valuation and already-consumed stock; the app does not guess this allocation.</p>
+      <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !selectedOrder || !form.lines.length || form.taxAmount === '' || (Number(form.taxAmount) > 0 && !['RECOVERABLE', 'NON_RECOVERABLE'].includes(form.taxTreatment))}>
         {busy ? 'Saving…' : editingId ? 'Save invoice draft' : 'Create invoice draft'}
       </button>
     </form>
