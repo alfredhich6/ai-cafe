@@ -706,7 +706,7 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Add as-of-date Trial Balance over posted journals, excluding drafts and later-effective entries.
 - [x] Keep currency balances separate, show account-level debit/credit balances and visual debit/credit comparison; do not infer FX or cross-currency totals.
 - [x] Show posted journal count, balance status and explicit posted-ledger coverage limitations.
-- [ ] Add CSV export with account rows, per-currency totals, report date and accounting-basis note.
+- [x] Add CSV export with account rows, per-currency totals, report date and accounting-basis note (frontend PR #138 merged; Pages deployment passed).
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
 **Next accounting gate:** improve source-posting completeness and reconciliation evidence before implementing formal P&L, Balance Sheet or Cash Flow statements. A balanced Trial Balance alone does not prove all operational sources are accounted for.
@@ -718,5 +718,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Require a treatment when tax is greater than zero; do not preselect recoverability.
 - [x] Explain that recoverability must follow the supplier document and applicable tax policy; show that recoverable tax needs a mapped input-tax asset.
 - [x] Display the recorded treatment in the expense register and distinguish historical tax bills with no treatment.
-- [ ] Merge after backend PR #115 is merged and its API is available.
-- [ ] Frontend CI and GitHub Pages deployment pending; local browser verification remains deferred.
+- [x] Backend PR #115 merged; frontend PR #140 merged with exact-head CI and GitHub Pages deployment passed.
+- [ ] Local browser verification remains deferred.
+
+
+## Accounting — Trial Balance CSV and expense tax treatment completed (2027-01-01)
+
+- [x] Trial Balance CSV export merged in frontend PR #138 as `1f182fb5fee7a2a8174df736c3232efb4e931c9c`; exact-head CI run #53144229216 passed and GitHub Pages deployment run #53144289475 passed.
+- [x] Expense tax treatment UI merged in frontend PR #140 as `4f9bd3b09dbdd8346124289368b2da317823c01b`; exact-head CI run #53145079630 passed and GitHub Pages deployment run #53145235670 passed.
+- [x] Tax-bearing bills require a manager-selected RECOVERABLE or NON_RECOVERABLE treatment; zero-tax bills use NONE. The UI does not infer legal tax treatment.
+- [ ] Local browser verification remains deferred.
