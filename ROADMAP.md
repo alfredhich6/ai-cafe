@@ -690,3 +690,10 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Keep currencies in separate rows; do not calculate cross-currency totals or infer exchange rates.
 - [ ] Exact-head frontend CI and review pending.
 - [ ] Local Windows browser verification remains deferred.
+
+
+## Accounting — Trial Balance presentation (frontend implementation in progress, 2027-01-01)
+
+- Added a date-filtered Trial Balance panel to the existing Accounting Ledger workspace (no new sidebar item).
+- Shows posted-ledger balances by account and currency, debit/credit totals, balance status and compact visual comparison bars. Currencies remain separate; the accounting-basis limitation is displayed alongside the report.
+- Backend endpoint is being delivered separately; exact-head frontend CI and end-to-end API verification remain pending. Local Windows browser verification is deferred.

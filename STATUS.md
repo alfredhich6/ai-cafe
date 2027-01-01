@@ -650,3 +650,10 @@ This update supersedes earlier entries in this document that describe discount/r
 - CSV includes per-currency subledger/GL/difference rows, supplier-level balances, pending source-posting details, as-of date, snapshot capture metadata when applicable, and accounting-basis explanation.
 - All currency values remain separate; no FX conversion or cross-currency aggregation is introduced.
 - Exact-head frontend CI and review pending. Local Windows browser verification remains deferred.
+
+
+## Accounting — Trial Balance presentation (frontend implementation in progress, 2027-01-01)
+
+- Added a date-filtered Trial Balance panel to the existing Accounting Ledger workspace (no new sidebar item).
+- Shows posted-ledger balances by account and currency, debit/credit totals, balance status and compact visual comparison bars. Currencies remain separate; the accounting-basis limitation is displayed alongside the report.
+- Backend endpoint is being delivered separately; exact-head frontend CI and end-to-end API verification remain pending. Local Windows browser verification is deferred.
