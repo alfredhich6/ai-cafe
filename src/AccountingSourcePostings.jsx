@@ -9,6 +9,7 @@ function sourceLabel(type) {
   if (type === 'ORDER_REFUND') return 'Order refund';
   if (type === 'INVENTORY_COGS') return 'Inventory COGS';
   if (type === 'INVENTORY_ADJUSTMENT') return 'Inventory valuation';
+  if (type === 'SUPPLIER_PAYMENT') return 'Supplier payment';
   return type || 'Accounting source';
 }
 function dateTime(value) {
@@ -93,12 +94,34 @@ export default function AccountingSourcePostings({ enabled = false }) {
     }
   }
 
+  const statusCounts = rows.reduce((counts, row) => {
+    const status = ['POSTED', 'BLOCKED', 'EXCLUDED'].includes(row.status) ? row.status : 'OTHER';
+    counts[status] += 1;
+    return counts;
+  }, { POSTED: 0, BLOCKED: 0, EXCLUDED: 0, OTHER: 0 });
+  const sampleTotal = rows.length;
+
   if (!enabled) return null;
   return <section className="data-panel accounting-source-postings">
-    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales, refunds, actual valued inventory issues and supported stock valuation adjustments are posted only when source evidence and effective account mappings are complete. Blocked events do not stop the operational workflow.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
+    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales, refunds, inventory valuation events and supplier payments are posted only when source evidence and effective account mappings are complete. Blocked events do not stop the operational workflow.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
     {loading && <p className="panel-empty" role="status">Loading source posting activity…</p>}
+    {!loading && rows.length > 0 && <div className="accounting-source-health" aria-label="Source posting health for the latest loaded events">
+      <div className="accounting-source-health-metrics">
+        <article><span>Posted</span><strong>{statusCounts.POSTED}</strong></article>
+        <article><span>Blocked</span><strong>{statusCounts.BLOCKED}</strong></article>
+        <article><span>Excluded</span><strong>{statusCounts.EXCLUDED}</strong></article>
+        <article><span>Other</span><strong>{statusCounts.OTHER}</strong></article>
+      </div>
+      <div className="accounting-source-health-bar" role="img" aria-label={statusCounts.POSTED + ' posted, ' + statusCounts.BLOCKED + ' blocked, ' + statusCounts.EXCLUDED + ' excluded, ' + statusCounts.OTHER + ' other out of ' + sampleTotal + ' latest source events'}>
+        {statusCounts.POSTED > 0 && <span className="posted" style={{ width: (statusCounts.POSTED / sampleTotal * 100) + '%' }} />}
+        {statusCounts.BLOCKED > 0 && <span className="blocked" style={{ width: (statusCounts.BLOCKED / sampleTotal * 100) + '%' }} />}
+        {statusCounts.EXCLUDED > 0 && <span className="excluded" style={{ width: (statusCounts.EXCLUDED / sampleTotal * 100) + '%' }} />}
+        {statusCounts.OTHER > 0 && <span className="other" style={{ width: (statusCounts.OTHER / sampleTotal * 100) + '%' }} />}
+      </div>
+      <p className="finance-footnote">Status distribution for the latest {sampleTotal} source events returned by the ledger. Excluded events are intentionally not journaled; blocked events need review. This is not a measure of financial value.</p>
+    </div>}
     {rows.length ? <div className="accounting-source-list">{rows.map(row => <article className="accounting-source-card" key={row.id}>
       <div className="accounting-source-header">
         <div><strong>{sourceLabel(row.sourceType)} · {row.sourceReference}</strong><small>{row.eventType} · {row.currency || 'Currency unavailable'} · Recorded by {row.createdBy}</small></div>
@@ -116,6 +139,6 @@ export default function AccountingSourcePostings({ enabled = false }) {
         </div>) : <p className="panel-empty">{busy === 'attempts-' + row.id ? 'Loading attempt history…' : 'No attempt details are available.'}</p>}
       </div>}
     </article>)}</div> : !loading && <p className="panel-empty">No source posting events have been recorded yet.</p>}
-    <p className="finance-footnote">This activity covers order completion, refunds, actual valued inventory issues, priced receipts, waste, count reductions and evidence-backed count gains. Estimated shortage costs are excluded from Inventory asset postings. Opening valuations belong in opening balances, transfers do not change total inventory value, and base-currency revaluations are not auto-posted. Supplier invoices/payments and expenses remain separate integrations.</p>
+    <p className="finance-footnote">This activity covers order completion, refunds, actual valued inventory issues, priced receipts, waste, count reductions and evidence-backed count gains, plus supplier payments where enabled. Estimated shortage costs are excluded from Inventory asset postings. Opening valuations belong in opening balances, transfers do not change total inventory value, and base-currency revaluations are not auto-posted. The chart summarizes event counts, not money values.</p>
   </section>;
 }

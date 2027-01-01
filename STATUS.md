@@ -603,3 +603,10 @@ This update supersedes earlier entries in this document that describe discount/r
 - Frontend PR #129 adds an accounting activity overview with posted/draft journal counts, active-account count, and monthly posted-journal debit charts separated by currency.
 - Charts are explicitly limited to the loaded 90-day journal sample. They are not account balances, cash flow, or formal financial statements; draft journals are excluded and currencies are never combined.
 - Exact-head frontend CI is pending. Local Windows/browser verification remains deferred.
+
+
+## Accounting source-posting health visuals — in review (2027-01-01)
+
+- Added a status summary for the latest source-posting events: posted, blocked, excluded and other, with a proportional status bar.
+- The visualization is explicitly event-count based, not monetary value, and identifies that it summarizes only the latest rows returned by the API.
+- Added a supplier-payment source label and updated source coverage copy. Frontend CI pending; local browser verification deferred.

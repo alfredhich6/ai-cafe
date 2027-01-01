@@ -637,3 +637,9 @@ This update supersedes earlier entries in this document that describe discount/r
 - [ ] Add source-posting health charts for blocked, posted and excluded events, with drill-down to attempts and reasons.
 - [ ] After supplier invoice/payment, expense and cash-closeout postings are complete and reconciled, add trustworthy cash movement, payables, expense and financial statement visualizations.
 - [ ] Formal Trial Balance, Profit & Loss, Balance Sheet and Cash Flow remain gated on complete source mappings, opening balances, reconciliation and period controls.
+
+
+## Accounting source-posting visual reporting
+
+- [x] Add status counts and proportional chart for the latest source-posting events, separating posted, blocked, excluded and other outcomes. Clearly label this as event counts rather than monetary value (frontend PR in review).
+- [ ] Add monetary trend charts only after each source family is posted and reconciled; keep currencies separate and allow drill-down to journal/source evidence.
