@@ -666,7 +666,7 @@ This update supersedes earlier entries in this document that describe discount/r
 - Frontend PR #137 merged to `main` as `ba45b1d0c1fbac86dbafe4597e1ec594597f4b7c`; exact-head frontend CI run #53143436645 passed and GitHub Pages deployment run #53144112166 is running.
 - The existing Accounting Ledger now includes an as-of-date Trial Balance, per-currency account balances, debit/credit totals, visual comparison bars and report-basis limitations.
 - Draft and future-effective journals are excluded; currencies remain separate without assumed FX conversion.
-- CSV export is the next small UI enhancement. Local Windows SQLite/browser verification remains deferred.
+- Trial Balance CSV export is merged in frontend PR #138; exact-head CI and GitHub Pages deployment passed. Local Windows SQLite/browser verification remains deferred.
 
 
 ## Finance — expense tax treatment UI (implementation branch, 2027-01-01)
@@ -674,4 +674,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - Expense bill entry now requires an explicit RECOVERABLE or NON_RECOVERABLE choice when tax is greater than zero. Zero-tax bills use NONE.
 - The form explains that tax recoverability is a manager-recorded classification based on the supplier document and applicable policy; the app does not determine legal treatment.
 - Expense register shows the stored tax treatment and labels legacy tax-bearing records without a treatment.
-- Depends on backend PR #115. Frontend exact-head CI and deployment are pending; local browser verification remains deferred.
+- Backend PR #115 and frontend PR #140 are merged. Frontend exact-head CI run #53145079630 and GitHub Pages deployment run #53145235670 passed. Local browser verification remains deferred.
+
+
+
+## Accounting — Trial Balance CSV and expense tax treatment UI merged (2027-01-01)
+
+- Trial Balance CSV export merged in PR #138 as `1f182fb5fee7a2a8174df736c3232efb4e931c9c`; exact-head CI #53144229216 and Pages deployment #53144289475 passed.
+- Expense tax treatment selector merged in PR #140 as `4f9bd3b09dbdd8346124289368b2da317823c01b`; exact-head CI #53145079630 and Pages deployment #53145235670 passed.
+- Tax-bearing expense entry requires explicit recoverable/non-recoverable classification; zero-tax bills use NONE. No tax rate or recoverability is inferred.
+- Local Windows SQLite/browser verification remains deferred.
