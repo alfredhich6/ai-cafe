@@ -200,7 +200,8 @@ export default function SupplierCreditNoteManagement({ purchaseOrders = EMPTY_PU
       </div>
 
       <div className="purchasing-lines-heading"><h4>Credited invoice lines</h4></div>
-      {selectedInvoice && <p className="finance-footnote">Currency is inherited from the original invoice ({selectedInvoice.currency}). Credited quantities, line amounts and tax cannot exceed the remaining invoice balances (tax remaining: {amount(selectedInvoice.remainingCreditableTax)} {selectedInvoice.currency}).</p>}
+      {selectedInvoice && <p className="finance-footnote">Currency is inherited from the original invoice ({selectedInvoice.currency}). Credited quantities, line amounts and tax cannot exceed the remaining invoice balances (tax remaining: {amount(selectedInvoice.remainingCreditableTax)} {selectedInvoice.currency}). Original tax treatment: {selectedInvoice.taxTreatment || 'UNSPECIFIED'}.</p>}
+      {selectedInvoice && Number(form.taxCreditAmount) > 0 && selectedInvoice.taxTreatment !== 'RECOVERABLE' && <p className="inline-warning" role="status">This invoice's tax was not recorded as recoverable. The tax credit cannot be posted until the related inventory/COGS allocation is supported; do not classify it as recoverable.</p>}
       <div className="purchasing-credit-lines">
         {form.lines.map((line, index) => <div className="purchasing-credit-line" key={line.supplierInvoiceLineId}>
           <div><strong>{line.description}</strong><small>Original: {line.originalQuantity} {line.unit} · {amount(line.originalLineAmount)} {selectedInvoice?.currency || ''}</small><small>Remaining creditable: {line.remainingQuantity} {line.unit} · {amount(line.remainingAmount)} {selectedInvoice?.currency || ''}</small></div>
