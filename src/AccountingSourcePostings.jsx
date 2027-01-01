@@ -9,7 +9,10 @@ function sourceLabel(type) {
   if (type === 'ORDER_REFUND') return 'Order refund';
   if (type === 'INVENTORY_COGS') return 'Inventory COGS';
   if (type === 'INVENTORY_ADJUSTMENT') return 'Inventory valuation';
+  if (type === 'SUPPLIER_INVOICE') return 'Supplier invoice';
   if (type === 'SUPPLIER_PAYMENT') return 'Supplier payment';
+  if (type === 'EXPENSE_BILL') return 'Expense bill';
+  if (type === 'EXPENSE_PAYMENT') return 'Expense payment';
   return type || 'Accounting source';
 }
 function dateTime(value) {
@@ -103,7 +106,7 @@ export default function AccountingSourcePostings({ enabled = false }) {
 
   if (!enabled) return null;
   return <section className="data-panel accounting-source-postings">
-    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales, refunds, inventory valuation events and supplier payments are posted only when source evidence and effective account mappings are complete. Blocked events do not stop the operational workflow.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
+    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales, refunds, inventory valuation events, supplier invoices/payments and expense bills/payments are posted only when source evidence and effective account mappings are complete. Blocked events do not stop the operational workflow.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
     {loading && <p className="panel-empty" role="status">Loading source posting activity…</p>}
@@ -139,6 +142,6 @@ export default function AccountingSourcePostings({ enabled = false }) {
         </div>) : <p className="panel-empty">{busy === 'attempts-' + row.id ? 'Loading attempt history…' : 'No attempt details are available.'}</p>}
       </div>}
     </article>)}</div> : !loading && <p className="panel-empty">No source posting events have been recorded yet.</p>}
-    <p className="finance-footnote">This activity covers order completion, refunds, actual valued inventory issues, priced receipts, waste, count reductions and evidence-backed count gains, plus supplier payments where enabled. Estimated shortage costs are excluded from Inventory asset postings. Opening valuations belong in opening balances, transfers do not change total inventory value, and base-currency revaluations are not auto-posted. The chart summarizes event counts, not money values.</p>
+    <p className="finance-footnote">This activity covers order completion, refunds, actual valued inventory issues, priced receipts, waste, count reductions, evidence-backed count gains, supplier invoice recognition and settlement, and expense bill/payment postings. Estimated shortage costs are excluded from Inventory asset postings. Opening valuations belong in opening balances, transfers do not change total inventory value, and base-currency revaluations are not auto-posted. The chart summarizes event counts, not money values.</p>
   </section>;
 }
