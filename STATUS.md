@@ -666,12 +666,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - Frontend PR #137 merged to `main` as `ba45b1d0c1fbac86dbafe4597e1ec594597f4b7c`; exact-head frontend CI run #53143436645 passed and GitHub Pages deployment run #53144112166 is running.
 - The existing Accounting Ledger now includes an as-of-date Trial Balance, per-currency account balances, debit/credit totals, visual comparison bars and report-basis limitations.
 - Draft and future-effective journals are excluded; currencies remain separate without assumed FX conversion.
-- CSV export is the next small UI enhancement. Local Windows SQLite/browser verification remains deferred.
+- CSV export is merged in frontend PR #138; exact-head CI #53144229216 and Pages deployment #53144289475 passed. Local Windows SQLite/browser verification remains deferred.
 
 
-## Finance — expense tax treatment UI (implementation branch, 2027-01-01)
+## Finance — expense tax treatment UI (merged, 2027-01-01)
 
 - Expense bill entry now requires an explicit RECOVERABLE or NON_RECOVERABLE choice when tax is greater than zero. Zero-tax bills use NONE.
 - The form explains that tax recoverability is a manager-recorded classification based on the supplier document and applicable policy; the app does not determine legal treatment.
 - Expense register shows the stored tax treatment and labels legacy tax-bearing records without a treatment.
-- Depends on backend PR #115. Frontend exact-head CI and deployment are pending; local browser verification remains deferred.
+- Backend PR #115 merged as `3b009b504eb91e67ac1624b2820aae66c577dfb6`; frontend PR #140 merged as `4f9bd3b09dbdd8346124289368b2da317823c01b`.
+- Exact-head frontend CI #53145079630 and GitHub Pages deployment #53145235670 passed. Local browser verification remains deferred.
