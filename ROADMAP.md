@@ -659,3 +659,14 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Include supplier credit notes in the panel guidance; existing status, attempts, journal links and Manager retry remain shared.
 - [ ] Exact-head frontend CI and merge pending.
 - [ ] Local browser verification remains deferred.
+
+
+## Accounting — Supplier Payable reconciliation UI (in progress, 2027-01-01)
+
+- [x] Add a Manager Finance panel for as-of Supplier Payable reconciliation using the backend reconciliation API.
+- [x] Show per-currency posted subledger, GL control-account balance, difference and reconciliation status.
+- [x] Show supplier-level balances and missing/BLOCKED source postings separately.
+- [x] Add responsive date and refresh controls; reuse the existing Finance workspace and navigation.
+- [ ] Add reconciliation export and persisted reconciliation history after backend API/retention design is complete.
+- [ ] Merge frontend only after exact-head CI passes and backend API PR #108 is accepted.
+- [ ] Local Windows SQLite/browser verification remains deferred.
