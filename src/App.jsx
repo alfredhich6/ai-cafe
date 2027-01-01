@@ -1354,7 +1354,7 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
   const [billForm, setBillForm] = useState({
     supplierId: '', invoiceNumber: '', description: '', category: 'INGREDIENTS',
     incurredDate: new Date().toISOString().slice(0, 10), dueDate: '',
-    currency: '', netAmount: '', taxAmount: '', grossAmount: '', recurring: false,
+    currency: '', netAmount: '', taxAmount: '', taxTreatment: '', grossAmount: '', recurring: false,
   });
   const [payments, setPayments] = useState({});
   const [busy, setBusy] = useState('');
@@ -1394,6 +1394,10 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
     const net = Number(billForm.netAmount);
     const tax = Number(billForm.taxAmount);
     const gross = Number(billForm.grossAmount);
+    if (tax > 0 && !['RECOVERABLE', 'NON_RECOVERABLE'].includes(billForm.taxTreatment)) {
+      setError('Choose whether the recorded tax is recoverable or non-recoverable before recording this bill.');
+      return;
+    }
     if (!Number.isFinite(net) || !Number.isFinite(tax) || !Number.isFinite(gross) || Math.round((net + tax) * 100) !== Math.round(gross * 100)) {
       setError('Gross amount must equal net amount plus tax.');
       return;
@@ -1403,10 +1407,10 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
       supplierId: billForm.supplierId || null,
       dueDate: billForm.dueDate || null,
       currency: billForm.currency.trim().toUpperCase(),
-      netAmount: net, taxAmount: tax, grossAmount: gross,
+      netAmount: net, taxAmount: tax, taxTreatment: tax > 0 ? billForm.taxTreatment : null, grossAmount: gross,
     }, 'Expense bill recorded.');
     if (saved) setBillForm(current => ({
-      ...current, invoiceNumber: '', description: '', netAmount: '', taxAmount: '', grossAmount: '', dueDate: '',
+      ...current, invoiceNumber: '', description: '', netAmount: '', taxAmount: '', taxTreatment: '', grossAmount: '', dueDate: '',
     }));
   }
 
@@ -1465,6 +1469,14 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
         <label>Currency code (ISO 4217)<input value={billForm.currency} onChange={event => setBillForm(current => ({ ...current, currency: event.target.value.toUpperCase() }))} placeholder="e.g. EUR" minLength={3} maxLength={3} pattern="[A-Z]{3}" required /></label>
         <div className="expense-form-row"><label>Net amount<input type="number" min="0" step="0.01" value={billForm.netAmount} onChange={event => setBillForm(current => ({ ...current, netAmount: event.target.value }))} required /></label><label>Tax amount<input type="number" min="0" step="0.01" value={billForm.taxAmount} onChange={event => setBillForm(current => ({ ...current, taxAmount: event.target.value }))} required /></label></div>
         <label>Gross total<input type="number" min="0.01" step="0.01" value={billForm.grossAmount} onChange={event => setBillForm(current => ({ ...current, grossAmount: event.target.value }))} required /></label>
+        {Number(billForm.taxAmount) > 0 && <label>Tax treatment
+          <select value={billForm.taxTreatment} onChange={event => setBillForm(current => ({ ...current, taxTreatment: event.target.value }))} required>
+            <option value="">Choose the treatment shown by your accounting advice</option>
+            <option value="RECOVERABLE">Recoverable input tax</option>
+            <option value="NON_RECOVERABLE">Non-recoverable — included in expense cost</option>
+          </select>
+          <small>Use the treatment applicable to this supplier bill. The café does not infer tax recoverability.</small>
+        </label>}
         <label className="expense-checkbox"><input type="checkbox" checked={billForm.recurring} onChange={event => setBillForm(current => ({ ...current, recurring: event.target.checked }))} /> Recurring expense</label>
         <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !billForm.description.trim() || !billForm.currency.trim()}>{busy === '/staff/finance/expenses' ? 'Saving…' : 'Record expense'}</button>
       </form>
@@ -1477,7 +1489,7 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
       <tbody>{sortedExpenses.map(expense => <tr key={expense.id}>
         <td>{expense.incurredDate}<small>{expense.dueDate ? 'Due ' + expense.dueDate : 'No due date'}</small></td>
         <td>{expense.supplierName || 'Direct expense'}<small>{expense.invoiceNumber || 'No invoice reference'}</small></td>
-        <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}</td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
+        <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}<small>{Number(expense.taxAmount) > 0 ? (expense.taxTreatment === 'RECOVERABLE' ? 'Recoverable tax' : expense.taxTreatment === 'NON_RECOVERABLE' ? 'Non-recoverable tax' : 'Tax treatment not set') : 'No tax'}</small></td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
       </tr>)}</tbody>
     </table></div> : <p className="panel-empty">No expense bills have been recorded yet.</p>}
     {sortedExpenses.filter(expense => Array.isArray(expense.payments) && expense.payments.length > 0).map(expense => <details className="expense-payment-history-panel" key={expense.id}>
