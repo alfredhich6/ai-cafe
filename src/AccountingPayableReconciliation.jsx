@@ -39,7 +39,7 @@ function exportReconciliationCsv(data, snapshot) {
   }
   rows.push(['ACCOUNTING_BASIS', data.asOfDate, snapshot?.capturedAt, snapshot?.capturedBy,
     '', '', '', '', '', '', '', '', '', '', data.accountingBasis]);
-  const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+  const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -49,7 +49,7 @@ function exportReconciliationCsv(data, snapshot) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function errorMessage(error) {
