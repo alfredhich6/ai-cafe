@@ -103,7 +103,7 @@ export default function AccountingSourcePostings({ enabled = false }) {
 
   if (!enabled) return null;
   return <section className="data-panel accounting-source-postings">
-    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales, refunds, actual valued inventory issues and supported stock valuation adjustments are posted only when source evidence and effective account mappings are complete. Blocked events do not stop the operational workflow.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
+    <div className="panel-heading"><div><p className="eyebrow">AUTOMATIC ACCOUNTING</p><h2>Source posting activity</h2><p className="table-panel-subtitle">Sales, refunds, inventory valuation events and supplier payments are posted only when source evidence and effective account mappings are complete. Blocked events do not stop the operational workflow.</p></div><button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || Boolean(busy)}>Refresh</button></div>
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
     {loading && <p className="panel-empty" role="status">Loading source posting activity…</p>}
