@@ -681,3 +681,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - [ ] Exact-head frontend CI, review and merge pending.
 - [ ] CSV export of currency totals, supplier balances and pending postings remains outstanding.
 - [ ] Local Windows SQLite/browser testing remains deferred.
+
+
+## Accounting — supplier payable reconciliation CSV export (implementation in progress, 2027-01-01)
+
+- [x] Export the currently displayed live reconciliation or selected frozen snapshot as CSV.
+- [x] Include per-currency totals, supplier balances, pending posting evidence, as-of date and accounting-basis explanation.
+- [x] Keep currencies in separate rows; do not calculate cross-currency totals or infer exchange rates.
+- [ ] Exact-head frontend CI and review pending.
+- [ ] Local Windows browser verification remains deferred.

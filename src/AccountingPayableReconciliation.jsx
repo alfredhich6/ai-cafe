@@ -10,6 +10,48 @@ function money(value, currency) {
   if (!Number.isFinite(amount) || !/^[A-Z]{3}$/.test(String(currency || ''))) return '—';
   return new Intl.NumberFormat(undefined, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 }
+
+function csvCell(value) {
+  const text = value == null ? '' : String(value);
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+function exportReconciliationCsv(data, snapshot) {
+  if (!data) return;
+  const rows = [[
+    'record_type', 'as_of_date', 'captured_at', 'captured_by', 'currency', 'status',
+    'supplier_name', 'posted_subledger_balance', 'posted_gl_balance', 'difference',
+    'source_type', 'source_reference', 'source_status', 'effective_date', 'detail',
+  ]];
+  for (const currency of data.currencies || []) {
+    rows.push(['CURRENCY_TOTAL', data.asOfDate, snapshot?.capturedAt, snapshot?.capturedBy,
+      currency.currency, currency.status, '', currency.postedSubledgerBalance,
+      currency.postedGeneralLedgerBalance, currency.difference, '', '', '', '', '']);
+    for (const supplier of currency.suppliers || []) {
+      rows.push(['SUPPLIER_BALANCE', data.asOfDate, snapshot?.capturedAt, snapshot?.capturedBy,
+        currency.currency, currency.status, supplier.supplierName,
+        supplier.postedPayableBalance, '', '', '', '', '', '', '']);
+    }
+  }
+  for (const pending of data.pendingPostings || []) {
+    rows.push(['PENDING_POSTING', data.asOfDate, snapshot?.capturedAt, snapshot?.capturedBy,
+      pending.currency, pending.status, pending.supplierName, '', '', '',
+      pending.sourceType, pending.sourceReference, pending.status, pending.effectiveDate, pending.detail]);
+  }
+  rows.push(['ACCOUNTING_BASIS', data.asOfDate, snapshot?.capturedAt, snapshot?.capturedBy,
+    '', '', '', '', '', '', '', '', '', '', data.accountingBasis]);
+  const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'supplier-payable-reconciliation-' + data.asOfDate +
+    (snapshot ? '-snapshot' : '') + '.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function errorMessage(error) {
   return error?.body?.detail || error?.message || 'Supplier payable reconciliation could not be loaded.';
 }
@@ -119,7 +161,7 @@ export default function AccountingPayableReconciliation({ enabled = false }) {
       <div className="accounting-reconciliation-controls">
         <label>As of date<input type="date" value={asOfDate} onChange={event => { setAsOfDate(event.target.value); setSelectedSnapshot(null); }} /></label>
         <button className="quiet-button" type="button" onClick={() => { setSelectedSnapshot(null); setReload(value => value + 1); }} disabled={loading || !asOfDate}>Refresh</button>
-        <button className="quiet-button" type="button" onClick={captureSnapshot} disabled={snapshotBusy || loading || !data || !asOfDate}>{snapshotBusy ? "Saving…" : "Save snapshot"}</button>
+        <button className="quiet-button" type="button" onClick={captureSnapshot} disabled={snapshotBusy || loading || !data || !asOfDate}>{snapshotBusy ? "Saving…" : "Save snapshot"}</button>\n        <button className="quiet-button" type="button" onClick={() => exportReconciliationCsv(displayData, selectedSnapshot)} disabled={!displayData}>Export CSV</button>
       </div>
     </div>
     <div className="accounting-reconciliation-history">
