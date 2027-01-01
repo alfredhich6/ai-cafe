@@ -470,28 +470,26 @@ All planned Inventory coding is implemented and merged. Only the local Windows S
 - [x] Display recorded actual cost in delivery history and allow missing cost to be supplied during reconciliation retry.
 - [ ] Verify with backend API and local browser on Windows SQLite; merge only after CI passes.
 
-## Next Finance milestone: Discounts and refunds
-- [ ] Keep the existing sidebar unchanged. Discount actions belong in Orders; financial summaries belong in Finance.
-- [x] Add Orders controls for order-level and item-level fixed and percentage discounts with Manager authorization, reasons and audit history.
-- [x] Display original subtotal, discounts and payable total distinctly; the backend prevents discounts after completion.
-- [x] Add Orders controls for full and partial refund records on completed paid orders, with amount, method, reason and audit history.
-- [x] Prevent refunds above collected amounts and display refund history; backend refund records are append-only.
-- [x] Keep refunds separate from physical Inventory returns; refund actions do not automatically restore stock or reverse ingredient COGS.
-- [x] Update Finance summaries to separate gross subtotal, discounts, net sales after discounts, collected tenders and refund activity.
-- [x] Preserve the existing order lifecycle and external-terminal payment model; no payment gateway.
+## Finance milestone: Discounts and refunds — implementation complete (2026-12-31)
+- [x] Keep the existing sidebar unchanged. Discount actions remain in Orders; financial summaries remain in Finance.
+- [x] Manager-authorized order-level and item-level fixed/percentage discounts, available before completion, with reasons and immutable audit history.
+- [x] Partial/full refund records for completed paid orders, capped at the amount collected, with method, reason and audit history.
+- [x] Refunds do not automatically restore Inventory stock or reverse ingredient COGS; physical returns remain separate auditable Inventory movements.
+- [x] Finance summaries separate gross subtotal, discounts, net sales after discounts and refund activity.
+- [x] Request UUIDs and persisted payload fingerprints make retries idempotent; changed-payload reuse is rejected.
+- [x] Managers can reverse an original discount before completion using a linked compensating audit entry; original history remains immutable and each original can be reversed once.
+- [x] Backend PRs #82–#84 and frontend PRs #108–#110 are merged; exact-head CI passed.
+- [ ] Local Windows SQLite and browser end-to-end testing is intentionally deferred to the owner's later test session.
 
+## Finance discount/refund retry protection — implementation complete
+- The frontend reuses a request UUID for retries of an unchanged submission and creates a new key when the payload changes.
+- The backend persists the UUID and normalized payload fingerprint; exact retries do not duplicate records and changed-payload reuse is rejected.
+- Backend PR #83 and frontend PR #109 merged; CI passed. Local verification remains deferred.
 
-## Finance discount/refund retry protection — implementation in review
-- Discount and refund forms generate a request UUID and reuse it when the same submission is retried after a network or server error.
-- Editing any submitted field clears the previous UUID so the changed payload receives a new key. Successful submissions clear the key.
-- Backend fingerprint validation and unique request-ID persistence are being added in the paired backend change. CI and merge are pending; no local browser or SQLite verification is claimed.
-
-
-## Auditable discount reversals — in progress
-- Manager order cards can reverse an original order-level or item-level discount before order completion.
-- Reversal requires a reason, reuses the same request ID on retries, and is displayed as a separate compensating audit entry linked to the original discount. The original discount history is retained.
-- A discount already reversed cannot be reversed again. Backend CI and frontend CI are pending; no local browser or SQLite verification is claimed.
-
+## Auditable discount reversals — implementation complete
+- Managers can reverse an original order/item discount before completion with a required reason.
+- Reversal is a linked compensating audit row; the original discount is retained and can be reversed only once.
+- Backend PR #84 and frontend PR #110 merged; exact-head and post-merge checks passed. Local verification remains deferred.
 
 ## Finance milestone update — Discounts and Refunds complete (2026-12-31)
 
