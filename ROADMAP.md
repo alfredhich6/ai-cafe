@@ -628,3 +628,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Backend PR #100 merged as `2cb5a24834312071ffb241158ba171b2db4a990f`; exact-head backend CI passed on `297ed64ce09e176a35dd5ac99c89fec396f04509` (run 53111204849). Backend post-merge CI is running.
 - [ ] Frontend accounting coverage note and documentation update are in review.
 - [ ] Local Windows SQLite and browser verification remains deferred.
+
+
+## Accounting visual reporting — next layer
+
+- [x] Add an accounting activity overview with posted/draft journal counts and active-account count (frontend PR #129; CI pending at time of documentation).
+- [x] Show monthly posted-journal debit activity, grouped by currency and limited to the loaded 90-day journal sample. Do not combine currencies or label journal activity as cash flow, account balances, or formal statements.
+- [ ] Add source-posting health charts for blocked, posted and excluded events, with drill-down to attempts and reasons.
+- [ ] After supplier invoice/payment, expense and cash-closeout postings are complete and reconciled, add trustworthy cash movement, payables, expense and financial statement visualizations.
+- [ ] Formal Trial Balance, Profit & Loss, Balance Sheet and Cash Flow remain gated on complete source mappings, opening balances, reconciliation and period controls.

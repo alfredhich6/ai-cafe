@@ -97,6 +97,25 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
   }, [enabled, reload]);
 
   const activeAccounts = useMemo(() => accounts.filter(account => account.active), [accounts]);
+  const journalAnalytics = useMemo(() => {
+    const posted = journals.filter(journal => journal.status === 'POSTED');
+    const drafts = journals.filter(journal => journal.status === 'DRAFT');
+    const byCurrency = new Map();
+    for (const journal of posted) {
+      const currency = journal.currency || 'Unknown';
+      const month = String(journal.effectiveDate || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(month)) continue;
+      const debit = (journal.lines || []).reduce((sum, line) => sum + (Number(line.debit) || 0), 0);
+      if (!byCurrency.has(currency)) byCurrency.set(currency, new Map());
+      const months = byCurrency.get(currency);
+      months.set(month, (months.get(month) || 0) + debit);
+    }
+    const series = [...byCurrency.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([currency, months]) => {
+      const values = [...months.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-6);
+      return { currency, values, maximum: Math.max(1, ...values.map(([, amount]) => amount)) };
+    });
+    return { postedCount: posted.length, draftCount: drafts.length, series };
+  }, [journals]);
   const totals = useMemo(() => journalForm.lines.reduce((result, line) => {
     result.debit += amountCents(line.debit) ?? 0;
     result.credit += amountCents(line.credit) ?? 0;
@@ -324,6 +343,29 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
     {error && <p className="inline-error" role="alert">{error}</p>}
     {notice && <p className="notice-message" role="status">{notice}</p>}
     {loading && <p className="panel-empty" role="status">Loading accounting records…</p>}
+
+
+    <section className="accounting-insights" aria-label="Accounting activity insights">
+      <div className="panel-heading"><div><p className="eyebrow">LEDGER AT A GLANCE</p><h3>Accounting activity</h3><p className="table-panel-subtitle">Visual summary of the posted journals currently loaded for the last 90 days. These are journal movements, not account balances or formal financial statements.</p></div></div>
+      <div className="accounting-insight-metrics">
+        <article><span>Posted journals</span><strong>{journalAnalytics.postedCount}</strong><small>Included in the activity charts</small></article>
+        <article><span>Draft journals</span><strong>{journalAnalytics.draftCount}</strong><small>Not included in posted activity</small></article>
+        <article><span>Active accounts</span><strong>{activeAccounts.length}</strong><small>Available for new postings</small></article>
+      </div>
+      {journalAnalytics.series.length ? <div className="accounting-activity-charts">
+        {journalAnalytics.series.map(series => <article className="accounting-activity-chart" key={series.currency}>
+          <div className="accounting-chart-heading"><strong>Posted journal debits · {series.currency}</strong><span>{series.values.length} month{series.values.length === 1 ? '' : 's'}</span></div>
+          <div className="accounting-chart-bars" role="img" aria-label={'Posted journal debit totals by month in ' + series.currency + '; values are not cash flow or account balances'}>
+            {series.values.map(([month, amount]) => <div className="accounting-chart-column" key={month} title={month + ': ' + amount.toFixed(2) + ' ' + series.currency}>
+              <strong>{amount.toLocaleString(undefined, { maximumFractionDigits: 0 })}</strong>
+              <div className="accounting-chart-track"><span style={{ height: Math.max(3, amount / series.maximum * 100) + '%' }} /></div>
+              <small>{month.slice(5)}</small>
+            </div>)}
+          </div>
+          <p className="finance-footnote">Monthly total debits across posted journals. Each journal is balanced, so total credits equal total debits. Amounts are never combined across currencies.</p>
+        </article>)}
+      </div> : <p className="panel-empty">No posted journals are available for the current 90-day view. Drafts are excluded from these charts.</p>}
+    </section>
 
     <div className="accounting-ledger-grid">
       <section className="accounting-subpanel">
