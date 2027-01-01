@@ -728,3 +728,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Expense tax treatment UI merged in frontend PR #140 as `4f9bd3b09dbdd8346124289368b2da317823c01b`; exact-head CI run #53145079630 passed and GitHub Pages deployment run #53145235670 passed.
 - [x] Tax-bearing bills require a manager-selected RECOVERABLE or NON_RECOVERABLE treatment; zero-tax bills use NONE. The UI does not infer legal tax treatment.
 - [ ] Local browser verification remains deferred.
+
+
+## Purchasing — supplier invoice tax treatment (implementation in progress, 2027-01-01)
+
+- [x] Add a supplier invoice tax-treatment selector for NONE, RECOVERABLE and NON_RECOVERABLE.
+- [x] Require an explicit selection when tax is greater than zero and show the treatment in the invoice register.
+- [x] Explain that recoverable tax requires a mapped input-tax asset; non-recoverable tax remains blocked until inventory valuation and already-consumed stock can be allocated safely.
+- [x] Show the original invoice tax treatment and warn when a credit note attempts to credit tax that was not recorded as recoverable.
+- [ ] Merge after the paired backend tax-treatment API and accounting PR passes CI and merges.
+- [ ] Local browser verification remains deferred.

@@ -684,3 +684,10 @@ This update supersedes earlier entries in this document that describe discount/r
 - Expense tax treatment selector merged in PR #140 as `4f9bd3b09dbdd8346124289368b2da317823c01b`; exact-head CI #53145079630 and Pages deployment #53145235670 passed.
 - Tax-bearing expense entry requires explicit recoverable/non-recoverable classification; zero-tax bills use NONE. No tax rate or recoverability is inferred.
 - Local Windows SQLite/browser verification remains deferred.
+
+
+## Purchasing — supplier invoice tax treatment (implementation branch, 2027-01-01)
+
+- Supplier invoice entry now sends an explicit NONE/RECOVERABLE/NON_RECOVERABLE tax treatment when tax is present; the register displays the treatment.
+- Credit-note entry displays the original invoice treatment and warns when a tax credit cannot be posted against a non-recoverable or unspecified treatment.
+- Depends on backend PR for the matching API and accounting behavior. Frontend CI and merge pending; local browser verification remains deferred.
