@@ -624,3 +624,12 @@ This update supersedes earlier entries in this document that describe discount/r
 - The existing Accounting activity panel now identifies supplier credit note source events by name.
 - No new sidebar page or workflow was introduced; existing posting status, attempt history, journal references and Manager retry controls are reused.
 - Frontend PR/CI pending. Local browser verification remains deferred.
+
+
+## Accounting update — Supplier Payable reconciliation UI (implementation in progress, 2027-01-01)
+
+- Added `AccountingPayableReconciliation` to the existing Manager Accounting Ledger panel; no new sidebar section is introduced.
+- The panel calls the as-of backend endpoint and displays each currency separately, with posted supplier subledger, posted GL control balance, difference and status.
+- Supplier-level balances and missing/BLOCKED source events are visible in separate tables. Pending events are explicitly excluded from posted subledger totals.
+- Added responsive layout styling and an as-of date selector with manual refresh.
+- Frontend PR pending. It depends on backend PR #108's endpoint contract. Export, persisted reconciliation history and local Windows SQLite/browser verification remain outstanding.
