@@ -1354,7 +1354,7 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
   const [billForm, setBillForm] = useState({
     supplierId: '', invoiceNumber: '', description: '', category: 'INGREDIENTS',
     incurredDate: new Date().toISOString().slice(0, 10), dueDate: '',
-    currency: '', netAmount: '', taxAmount: '', grossAmount: '', recurring: false,
+    currency: '', netAmount: '', taxAmount: '', taxTreatment: 'NONE', grossAmount: '', recurring: false,
   });
   const [payments, setPayments] = useState({});
   const [busy, setBusy] = useState('');
@@ -1398,15 +1398,19 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
       setError('Gross amount must equal net amount plus tax.');
       return;
     }
+    if (tax > 0 && !['RECOVERABLE', 'NON_RECOVERABLE'].includes(billForm.taxTreatment)) {
+      setError('Choose whether the recorded purchase tax is recoverable or non-recoverable.');
+      return;
+    }
     const saved = await submit('/staff/finance/expenses', {
       ...billForm,
       supplierId: billForm.supplierId || null,
       dueDate: billForm.dueDate || null,
       currency: billForm.currency.trim().toUpperCase(),
-      netAmount: net, taxAmount: tax, grossAmount: gross,
+      netAmount: net, taxAmount: tax, taxTreatment: tax > 0 ? billForm.taxTreatment : 'NONE', grossAmount: gross,
     }, 'Expense bill recorded.');
     if (saved) setBillForm(current => ({
-      ...current, invoiceNumber: '', description: '', netAmount: '', taxAmount: '', grossAmount: '', dueDate: '',
+      ...current, invoiceNumber: '', description: '', netAmount: '', taxAmount: '', taxTreatment: 'NONE', grossAmount: '', dueDate: '',
     }));
   }
 
@@ -1463,7 +1467,9 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
         <label>Category<input value={billForm.category} onChange={event => setBillForm(current => ({ ...current, category: event.target.value.toUpperCase() }))} maxLength={60} required /></label>
         <div className="expense-form-row"><label>Expense date<input type="date" value={billForm.incurredDate} onChange={event => setBillForm(current => ({ ...current, incurredDate: event.target.value }))} required /></label><label>Due date<input type="date" value={billForm.dueDate} onChange={event => setBillForm(current => ({ ...current, dueDate: event.target.value }))} /></label></div>
         <label>Currency code (ISO 4217)<input value={billForm.currency} onChange={event => setBillForm(current => ({ ...current, currency: event.target.value.toUpperCase() }))} placeholder="e.g. EUR" minLength={3} maxLength={3} pattern="[A-Z]{3}" required /></label>
-        <div className="expense-form-row"><label>Net amount<input type="number" min="0" step="0.01" value={billForm.netAmount} onChange={event => setBillForm(current => ({ ...current, netAmount: event.target.value }))} required /></label><label>Tax amount<input type="number" min="0" step="0.01" value={billForm.taxAmount} onChange={event => setBillForm(current => ({ ...current, taxAmount: event.target.value }))} required /></label></div>
+        <div className="expense-form-row"><label>Net amount<input type="number" min="0" step="0.01" value={billForm.netAmount} onChange={event => setBillForm(current => ({ ...current, netAmount: event.target.value }))} required /></label><label>Tax amount<input type="number" min="0" step="0.01" value={billForm.taxAmount} onChange={event => setBillForm(current => ({ ...current, taxAmount: event.target.value, taxTreatment: Number(event.target.value) > 0 ? (current.taxTreatment === 'NONE' ? '' : current.taxTreatment) : 'NONE' }))} required /></label></div>
+        <label>Tax treatment<select value={billForm.taxTreatment} disabled={Number(billForm.taxAmount) <= 0} onChange={event => setBillForm(current => ({ ...current, taxTreatment: event.target.value }))}><option value="NONE">No tax / not applicable</option><option value="">Choose treatment</option><option value="RECOVERABLE">Recoverable — separate tax asset</option><option value="NON_RECOVERABLE">Non-recoverable — include in expense</option></select></label>
+        <p className="finance-footnote">Choose the treatment shown by the supplier document and your applicable tax policy. Recoverable tax also needs a mapped input-tax asset account. The app does not decide legal recoverability.</p>
         <label>Gross total<input type="number" min="0.01" step="0.01" value={billForm.grossAmount} onChange={event => setBillForm(current => ({ ...current, grossAmount: event.target.value }))} required /></label>
         <label className="expense-checkbox"><input type="checkbox" checked={billForm.recurring} onChange={event => setBillForm(current => ({ ...current, recurring: event.target.checked }))} /> Recurring expense</label>
         <button className="action-button" type="submit" disabled={Boolean(busy) || loading || !billForm.description.trim() || !billForm.currency.trim()}>{busy === '/staff/finance/expenses' ? 'Saving…' : 'Record expense'}</button>
@@ -1477,7 +1483,7 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
       <tbody>{sortedExpenses.map(expense => <tr key={expense.id}>
         <td>{expense.incurredDate}<small>{expense.dueDate ? 'Due ' + expense.dueDate : 'No due date'}</small></td>
         <td>{expense.supplierName || 'Direct expense'}<small>{expense.invoiceNumber || 'No invoice reference'}</small></td>
-        <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}</td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
+        <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}<small>{expense.taxTreatment === 'RECOVERABLE' ? 'Recoverable tax' : expense.taxTreatment === 'NON_RECOVERABLE' ? 'Non-recoverable tax' : Number(expense.taxAmount) > 0 ? 'Treatment not set' : 'No tax'}</small></td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
       </tr>)}</tbody>
     </table></div> : <p className="panel-empty">No expense bills have been recorded yet.</p>}
     {sortedExpenses.filter(expense => Array.isArray(expense.payments) && expense.payments.length > 0).map(expense => <details className="expense-payment-history-panel" key={expense.id}>

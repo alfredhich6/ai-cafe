@@ -667,3 +667,11 @@ This update supersedes earlier entries in this document that describe discount/r
 - The existing Accounting Ledger now includes an as-of-date Trial Balance, per-currency account balances, debit/credit totals, visual comparison bars and report-basis limitations.
 - Draft and future-effective journals are excluded; currencies remain separate without assumed FX conversion.
 - CSV export is the next small UI enhancement. Local Windows SQLite/browser verification remains deferred.
+
+
+## Finance — expense tax treatment UI (implementation branch, 2027-01-01)
+
+- Expense bill entry now requires an explicit RECOVERABLE or NON_RECOVERABLE choice when tax is greater than zero. Zero-tax bills use NONE.
+- The form explains that tax recoverability is a manager-recorded classification based on the supplier document and applicable policy; the app does not determine legal treatment.
+- Expense register shows the stored tax treatment and labels legacy tax-bearing records without a treatment.
+- Depends on backend PR #115. Frontend exact-head CI and deployment are pending; local browser verification remains deferred.
