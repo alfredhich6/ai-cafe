@@ -119,7 +119,7 @@ export default function AccountingPayableReconciliation({ enabled = false }) {
       <div className="accounting-reconciliation-controls">
         <label>As of date<input type="date" value={asOfDate} onChange={event => { setAsOfDate(event.target.value); setSelectedSnapshot(null); }} /></label>
         <button className="quiet-button" type="button" onClick={() => { setSelectedSnapshot(null); setReload(value => value + 1); }} disabled={loading || !asOfDate}>Refresh</button>
-        <button className="action-button" type="button" onClick={captureSnapshot} disabled={snapshotBusy || loading || !data || !asOfDate}>{snapshotBusy ? "Saving…" : "Save snapshot"}</button>
+        <button className="quiet-button" type="button" onClick={captureSnapshot} disabled={snapshotBusy || loading || !data || !asOfDate}>{snapshotBusy ? "Saving…" : "Save snapshot"}</button>
       </div>
     </div>
     <div className="accounting-reconciliation-history">
