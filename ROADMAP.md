@@ -699,24 +699,24 @@ This update supersedes earlier entries in this document that describe discount/r
 - Backend endpoint is being delivered separately; exact-head frontend CI and end-to-end API verification remain pending. Local Windows browser verification is deferred.
 
 
-## Accounting — Trial Balance report and export (merged foundation; CSV follow-up in progress, 2027-01-01)
+## Accounting — Trial Balance report and CSV export (merged, 2027-01-01)
 
 - [x] Backend PR #112 merged as `cbc1d82f012ff70243013704fc1ebdea39d6b34f`; exact-head CI passed.
 - [x] Frontend PR #137 merged as `ba45b1d0c1fbac86dbafe4597e1ec594597f4b7c`; exact-head CI passed.
 - [x] Add as-of-date Trial Balance over posted journals, excluding drafts and later-effective entries.
 - [x] Keep currency balances separate, show account-level debit/credit balances and visual debit/credit comparison; do not infer FX or cross-currency totals.
 - [x] Show posted journal count, balance status and explicit posted-ledger coverage limitations.
-- [ ] Add CSV export with account rows, per-currency totals, report date and accounting-basis note.
+- [x] Add CSV export with account rows, per-currency totals, report date and accounting-basis note; frontend PR #138 merged as `1f182fb5fee7a2a8174df736c3232efb4e931c9c`, exact-head CI #53144229216 and Pages deployment #53144289475 passed.
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
 **Next accounting gate:** improve source-posting completeness and reconciliation evidence before implementing formal P&L, Balance Sheet or Cash Flow statements. A balanced Trial Balance alone does not prove all operational sources are accounted for.
 
 
-## Finance — expense tax treatment UI (implementation in progress, 2027-01-01)
+## Finance — expense tax treatment UI (merged, 2027-01-01)
 
 - [x] Add a tax-treatment selector to expense entry: NONE for zero tax, RECOVERABLE or NON_RECOVERABLE for tax-bearing bills.
 - [x] Require a treatment when tax is greater than zero; do not preselect recoverability.
 - [x] Explain that recoverability must follow the supplier document and applicable tax policy; show that recoverable tax needs a mapped input-tax asset.
 - [x] Display the recorded treatment in the expense register and distinguish historical tax bills with no treatment.
-- [ ] Merge after backend PR #115 is merged and its API is available.
-- [ ] Frontend CI and GitHub Pages deployment pending; local browser verification remains deferred.
+- [x] Backend PR #115 merged as `3b009b504eb91e67ac1624b2820aae66c577dfb6`; frontend PR #140 merged as `4f9bd3b09dbdd8346124289368b2da317823c01b`.
+- [x] Exact-head frontend CI #53145079630 and GitHub Pages deployment #53145235670 passed; local browser verification remains deferred.
