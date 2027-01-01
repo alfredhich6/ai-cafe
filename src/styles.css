@@ -1171,22 +1171,22 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 
 
 /* Finance and Purchasing: consistent, padded form controls across all submodules. */
-.finance-workspace input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.finance-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
 .finance-workspace select,
 .finance-workspace textarea,
-.purchasing-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
 .purchasing-panel select,
 .purchasing-panel textarea,
-.purchasing-invoice-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-invoice-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
 .purchasing-invoice-panel select,
 .purchasing-invoice-panel textarea,
-.purchasing-credit-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-credit-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
 .purchasing-credit-panel select,
 .purchasing-credit-panel textarea,
-.purchasing-payment-panel input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-payment-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
 .purchasing-payment-panel select,
 .purchasing-payment-panel textarea,
-.purchasing-history-performance input:not([type="checkbox]):not([type="radio]):not([type="file]):not([type="submit]):not([type="button"]),
+.purchasing-history-performance input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
 .purchasing-history-performance select,
 .purchasing-history-performance textarea {
   box-sizing:border-box;
@@ -1284,19 +1284,19 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
 }
 
 @media(max-width:600px) {
-  .finance-workspace input:not([type="checkbox]):not([type="radio"]),
+  .finance-workspace input:not([type="checkbox"]):not([type="radio"]),
   .finance-workspace select,
   .finance-workspace textarea,
-  .purchasing-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-panel input:not([type="checkbox"]):not([type="radio"]),
   .purchasing-panel select,
   .purchasing-panel textarea,
-  .purchasing-invoice-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-invoice-panel input:not([type="checkbox"]):not([type="radio"]),
   .purchasing-invoice-panel select,
-  .purchasing-credit-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-credit-panel input:not([type="checkbox"]):not([type="radio"]),
   .purchasing-credit-panel select,
-  .purchasing-payment-panel input:not([type="checkbox]):not([type="radio]),
+  .purchasing-payment-panel input:not([type="checkbox"]):not([type="radio"]),
   .purchasing-payment-panel select,
-  .purchasing-history-performance input:not([type="checkbox]):not([type="radio]),
+  .purchasing-history-performance input:not([type="checkbox"]):not([type="radio"]),
   .purchasing-history-performance select {
     min-height:42px;
   }
