@@ -643,3 +643,11 @@ This update supersedes earlier entries in this document that describe discount/r
 
 - [x] Add status counts and proportional chart for the latest source-posting events, separating posted, blocked, excluded and other outcomes. Clearly label this as event counts rather than monetary value (frontend PR in review).
 - [ ] Add monetary trend charts only after each source family is posted and reconciled; keep currencies separate and allow drill-down to journal/source evidence.
+
+
+## Accounting source-posting visibility update (2027-01-01)
+
+- [x] Label supplier invoice, supplier payment, expense bill and expense payment source events in the existing Accounting activity panel.
+- [x] Update panel guidance to include supplier invoice recognition and expense bill/payment accounting coverage.
+- [x] Reuse the existing status distribution, attempt history, journal reference and safe retry UI; no duplicate sidebar page is added.
+- [ ] Exact-head frontend CI and merge pending.
