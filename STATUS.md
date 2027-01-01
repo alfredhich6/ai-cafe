@@ -657,3 +657,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - Added a date-filtered Trial Balance panel to the existing Accounting Ledger workspace (no new sidebar item).
 - Shows posted-ledger balances by account and currency, debit/credit totals, balance status and compact visual comparison bars. Currencies remain separate; the accounting-basis limitation is displayed alongside the report.
 - Backend endpoint is being delivered separately; exact-head frontend CI and end-to-end API verification remain pending. Local Windows browser verification is deferred.
+
+
+
+## Accounting — controlled Trial Balance merged (2027-01-01)
+
+- Backend PR #112 merged to `main` as `cbc1d82f012ff70243013704fc1ebdea39d6b34f`; exact-head CI run #53143535747 passed and post-merge CI run #53144096964 is running.
+- Frontend PR #137 merged to `main` as `ba45b1d0c1fbac86dbafe4597e1ec594597f4b7c`; exact-head frontend CI run #53143436645 passed and GitHub Pages deployment run #53144112166 is running.
+- The existing Accounting Ledger now includes an as-of-date Trial Balance, per-currency account balances, debit/credit totals, visual comparison bars and report-basis limitations.
+- Draft and future-effective journals are excluded; currencies remain separate without assumed FX conversion.
+- CSV export is the next small UI enhancement. Local Windows SQLite/browser verification remains deferred.

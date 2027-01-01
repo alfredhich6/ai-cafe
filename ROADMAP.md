@@ -697,3 +697,16 @@ This update supersedes earlier entries in this document that describe discount/r
 - Added a date-filtered Trial Balance panel to the existing Accounting Ledger workspace (no new sidebar item).
 - Shows posted-ledger balances by account and currency, debit/credit totals, balance status and compact visual comparison bars. Currencies remain separate; the accounting-basis limitation is displayed alongside the report.
 - Backend endpoint is being delivered separately; exact-head frontend CI and end-to-end API verification remain pending. Local Windows browser verification is deferred.
+
+
+## Accounting — Trial Balance report and export (merged foundation; CSV follow-up in progress, 2027-01-01)
+
+- [x] Backend PR #112 merged as `cbc1d82f012ff70243013704fc1ebdea39d6b34f`; exact-head CI passed.
+- [x] Frontend PR #137 merged as `ba45b1d0c1fbac86dbafe4597e1ec594597f4b7c`; exact-head CI passed.
+- [x] Add as-of-date Trial Balance over posted journals, excluding drafts and later-effective entries.
+- [x] Keep currency balances separate, show account-level debit/credit balances and visual debit/credit comparison; do not infer FX or cross-currency totals.
+- [x] Show posted journal count, balance status and explicit posted-ledger coverage limitations.
+- [ ] Add CSV export with account rows, per-currency totals, report date and accounting-basis note.
+- [ ] Local Windows SQLite/browser verification remains deferred.
+
+**Next accounting gate:** improve source-posting completeness and reconciliation evidence before implementing formal P&L, Balance Sheet or Cash Flow statements. A balanced Trial Balance alone does not prove all operational sources are accounted for.
