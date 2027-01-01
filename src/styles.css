@@ -1529,7 +1529,10 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
   border-radius:6px;
   background:#f7f9f5;
   color:#40533f;
-  font:700 11px/1.25 inherit;
+  font-family:inherit;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.25;
   text-decoration:none;
   text-underline-offset:3px;
   white-space:normal;
