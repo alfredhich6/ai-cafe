@@ -104,7 +104,7 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
     for (const journal of posted) {
       const currency = journal.currency || 'Unknown';
       const month = String(journal.effectiveDate || '').slice(0, 7);
-      if (!/^\\d{4}-\\d{2}$/.test(month)) continue;
+      if (!/^\d{4}-\d{2}$/.test(month)) continue;
       const debit = (journal.lines || []).reduce((sum, line) => sum + (Number(line.debit) || 0), 0);
       if (!byCurrency.has(currency)) byCurrency.set(currency, new Map());
       const months = byCurrency.get(currency);
