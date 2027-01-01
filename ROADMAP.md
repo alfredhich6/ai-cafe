@@ -620,3 +620,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Frontend PR #121 merged as `6006c8d386792aa13e2bcf04ab20c6d6559cbaa6`; exact-head CI passed (run 53011604587) and post-merge frontend workflow passed (run 53011869349).
 - [x] Backend PR #95 merged as `2b628f8f02c7b6ecdef6af91831b6f685ea116c3`; exact-head CI passed (run 53011817900). Backend post-merge CI is pending.
 - [ ] Local Windows SQLite/browser verification remains deferred.
+
+
+## Accounting — Inventory valuation source posting merged (2027-01-01)
+
+- [x] Connect valued Inventory receipt, waste and stock-count valuation events to the general ledger source-posting adapter.
+- [x] Preserve the separate actual Inventory COGS posting path. Estimated shortage costs are not posted as Inventory Asset reductions; stock transfers do not create GL journals because they do not change total inventory value.
+- [x] Support blocked-posting recovery after account mappings are configured, with retry idempotency and retained posting-attempt history.
+- [x] Backend PR #100 merged as `2cb5a24834312071ffb241158ba171b2db4a990f`; exact-head backend CI passed on `297ed64ce09e176a35dd5ac99c89fec396f04509` (run 53111204849). Backend post-merge CI is running.
+- [ ] Frontend accounting coverage note and documentation update are in review.
+- [ ] Local Windows SQLite and browser verification remains deferred.
