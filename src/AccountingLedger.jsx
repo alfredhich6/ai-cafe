@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apiRequest } from './lib/api.js';
 import AccountingSourcePostings from './AccountingSourcePostings.jsx';
+import AccountingPayableReconciliation from './AccountingPayableReconciliation.jsx';
 
 function today() {
   const date = new Date();
@@ -487,7 +488,8 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
         <div><button className="action-button" type="submit" disabled={busy === 'reverse' || !reverseReason.trim()}>{busy === 'reverse' ? 'Posting reversal…' : 'Post reversal'}</button><button className="text-button" type="button" onClick={() => setReverseTarget(null)}>Cancel</button></div>
       </form>}
     </section>
+    <AccountingPayableReconciliation enabled={enabled} />
     <AccountingSourcePostings enabled={enabled} />
-    <p className="finance-footnote">Automatic posting currently covers sales, tenders and refunds; actual Inventory COGS; and valued Inventory receipts, waste and stock-count adjustments. Estimated shortage costs are not posted as Inventory asset reductions. Purchasing supplier invoices/payments, expenses and cash closeouts are not yet integrated. Period controls and formal financial statements are also pending. Do not treat this screen as a complete accounting report.</p>
+    <p className="finance-footnote">Automatic posting covers supported sales, tenders, refunds, actual Inventory COGS and valued Inventory events, supplier invoice/credit-note/payment events, and supported expense bills/payments. Blocked source events remain visible for review. Period controls, complete tax treatment, reconciliation history/export and formal financial statements are still pending. Do not treat this screen as a complete accounting report.</p>
   </section>;
 }
