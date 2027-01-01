@@ -651,3 +651,11 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Update panel guidance to include supplier invoice recognition and expense bill/payment accounting coverage.
 - [x] Reuse the existing status distribution, attempt history, journal reference and safe retry UI; no duplicate sidebar page is added.
 - [x] Frontend PR #131 merged to `main` as `6f545a9da4ada97650ccef0037ed9564d4692228`; exact-head CI run #53128208284 and post-merge CI run #53128282833 passed.
+
+
+## Accounting source-posting visibility — supplier credit notes (2027-01-01)
+
+- [x] Add a clear "Supplier credit note" label to the existing Accounting source-posting activity panel.
+- [x] Include supplier credit notes in the panel guidance; existing status, attempts, journal links and Manager retry remain shared.
+- [ ] Exact-head frontend CI and merge pending.
+- [ ] Local browser verification remains deferred.

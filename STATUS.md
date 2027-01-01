@@ -617,3 +617,10 @@ This update supersedes earlier entries in this document that describe discount/r
 - Updated the existing Accounting source-posting panel to name supplier invoices and expense bills/payments explicitly.
 - The existing health summary, attempt history, journal links and Manager retry controls continue to serve all source event types; this is a focused label/help-text update, not a new Accounting page.
 - Frontend PR #131 merged to `main` as `6f545a9da4ada97650ccef0037ed9564d4692228`; exact-head CI run #53128208284 and post-merge CI run #53128282833 passed. Local browser verification remains deferred.
+
+
+## Accounting source-posting UI — supplier credit notes (2027-01-01)
+
+- The existing Accounting activity panel now identifies supplier credit note source events by name.
+- No new sidebar page or workflow was introduced; existing posting status, attempt history, journal references and Manager retry controls are reused.
+- Frontend PR/CI pending. Local browser verification remains deferred.
