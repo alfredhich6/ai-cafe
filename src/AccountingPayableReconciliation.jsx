@@ -7,9 +7,8 @@ function today() {
 function money(value, currency) {
   if (value == null) return 'Unavailable';
   const amount = Number(value);
-  return Number.isFinite(amount)
-    ? new Intl.NumberFormat(undefined, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)
-    : '—';
+  if (!Number.isFinite(amount) || !/^[A-Z]{3}$/.test(String(currency || ''))) return '—';
+  return new Intl.NumberFormat(undefined, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 }
 function errorMessage(error) {
   return error?.body?.detail || error?.message || 'Supplier payable reconciliation could not be loaded.';
@@ -39,6 +38,7 @@ export default function AccountingPayableReconciliation({ enabled = false }) {
     const controller = new AbortController();
     setLoading(true);
     setError('');
+    setData(null);
     apiRequest('/staff/finance/accounting/payables/reconciliation?' + new URLSearchParams({ asOfDate }), {
       credentials: 'include', signal: controller.signal,
     }).then(result => {
