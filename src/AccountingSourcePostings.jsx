@@ -139,6 +139,6 @@ export default function AccountingSourcePostings({ enabled = false }) {
         </div>) : <p className="panel-empty">{busy === 'attempts-' + row.id ? 'Loading attempt history…' : 'No attempt details are available.'}</p>}
       </div>}
     </article>)}</div> : !loading && <p className="panel-empty">No source posting events have been recorded yet.</p>}
-    <p className="finance-footnote">This activity covers the latest supported source events, including order sales, refunds, actual valued inventory issues, inventory valuation adjustments and supplier payments where enabled. Estimated shortage costs are excluded from Inventory asset postings. Opening valuations belong in opening balances, transfers do not change total inventory value, and base-currency revaluations are not auto-posted. The chart summarizes event counts, not money values.</p>
+    <p className="finance-footnote">This activity covers order completion, refunds, actual valued inventory issues, priced receipts, waste, count reductions and evidence-backed count gains, plus supplier payments where enabled. Estimated shortage costs are excluded from Inventory asset postings. Opening valuations belong in opening balances, transfers do not change total inventory value, and base-currency revaluations are not auto-posted. The chart summarizes event counts, not money values.</p>
   </section>;
 }
