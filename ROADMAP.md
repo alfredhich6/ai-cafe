@@ -710,3 +710,13 @@ This update supersedes earlier entries in this document that describe discount/r
 - [ ] Local Windows SQLite/browser verification remains deferred.
 
 **Next accounting gate:** improve source-posting completeness and reconciliation evidence before implementing formal P&L, Balance Sheet or Cash Flow statements. A balanced Trial Balance alone does not prove all operational sources are accounted for.
+
+
+## Finance — expense tax treatment UI (implementation in progress, 2027-01-01)
+
+- [x] Add a tax-treatment selector to expense entry: NONE for zero tax, RECOVERABLE or NON_RECOVERABLE for tax-bearing bills.
+- [x] Require a treatment when tax is greater than zero; do not preselect recoverability.
+- [x] Explain that recoverability must follow the supplier document and applicable tax policy; show that recoverable tax needs a mapped input-tax asset.
+- [x] Display the recorded treatment in the expense register and distinguish historical tax bills with no treatment.
+- [ ] Merge after backend PR #115 is merged and its API is available.
+- [ ] Frontend CI and GitHub Pages deployment pending; local browser verification remains deferred.
