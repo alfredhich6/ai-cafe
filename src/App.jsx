@@ -1483,7 +1483,7 @@ function ExpenseBookkeeping({ suppliers = [], expenses = [], expenseReport, onRe
       <tbody>{sortedExpenses.map(expense => <tr key={expense.id}>
         <td>{expense.incurredDate}<small>{expense.dueDate ? 'Due ' + expense.dueDate : 'No due date'}</small></td>
         <td>{expense.supplierName || 'Direct expense'}<small>{expense.invoiceNumber || 'No invoice reference'}</small></td>
-        <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}<small>{expense.taxTreatment === 'RECOVERABLE' ? 'Recoverable tax' : expense.taxTreatment === 'NON_RECOVERABLE' ? 'Non-recoverable tax' : 'No tax'}</small></td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
+        <td>{expense.description}</td><td>{expense.category}</td><td>{money(expense.grossAmount)} {expense.currency}<small>{expense.taxTreatment === 'RECOVERABLE' ? 'Recoverable tax' : expense.taxTreatment === 'NON_RECOVERABLE' ? 'Non-recoverable tax' : Number(expense.taxAmount) > 0 ? 'Treatment not set' : 'No tax'}</small></td><td>{money(expense.paidAmount)} {expense.currency}</td><td>{money(expense.outstandingAmount)} {expense.currency}</td><td>{expense.status}</td>
       </tr>)}</tbody>
     </table></div> : <p className="panel-empty">No expense bills have been recorded yet.</p>}
     {sortedExpenses.filter(expense => Array.isArray(expense.payments) && expense.payments.length > 0).map(expense => <details className="expense-payment-history-panel" key={expense.id}>
