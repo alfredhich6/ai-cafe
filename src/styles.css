@@ -1836,3 +1836,53 @@ button{font:inherit;cursor:pointer}.header-action,.footer-workspace-link{font-fa
   .accounting-insights { padding: 0.8rem; }
   .accounting-chart-bars { gap: 0.35rem; }
 }
+
+
+/* Accounting source-posting health chart */
+.accounting-source-health {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e8ebe4;
+  border-radius: 8px;
+  background: #fbfcfa;
+}
+.accounting-source-health-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.accounting-source-health-metrics article {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #e8ebe4;
+  border-radius: 6px;
+  background: #fff;
+}
+.accounting-source-health-metrics article span {
+  color: #718071;
+  font-size: 10px;
+}
+.accounting-source-health-metrics article strong {
+  color: #344434;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.accounting-source-health-bar {
+  display: flex;
+  width: 100%;
+  height: 13px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #edf0eb;
+}
+.accounting-source-health-bar span { display: block; min-width: 2px; }
+.accounting-source-health-bar .posted { background: #628b68; }
+.accounting-source-health-bar .blocked { background: #c47a4b; }
+.accounting-source-health-bar .excluded { background: #9aa49a; }
+.accounting-source-health-bar .other { background: #8b82ad; }
+@media(max-width:560px) {
+  .accounting-source-health-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
