@@ -12,6 +12,41 @@ function money(value, currency) {
     return amount.toFixed(2) + ' ' + currency;
   }
 }
+function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+function exportTrialBalanceCsv(report) {
+  if (!report || !Array.isArray(report.currencies) || !report.currencies.length) return;
+  const rows = [
+    ['Report', 'Trial balance'],
+    ['As of date', report.asOfDate],
+    ['Accounting basis', report.accountingBasis || ''],
+    [],
+    ['Currency', 'Account code', 'Account name', 'Account type', 'Normal balance', 'Debit balance', 'Credit balance'],
+  ];
+  for (const currency of report.currencies) {
+    for (const account of currency.accounts || []) {
+      rows.push([currency.currency, account.accountCode, account.accountName, account.accountType,
+        account.normalBalance, account.debitBalance, account.creditBalance]);
+    }
+    rows.push([currency.currency, '', 'TOTAL', '', '',
+      currency.totalDebitBalances, currency.totalCreditBalances]);
+    rows.push([currency.currency, '', 'Posted journals', currency.postedJournalCount, '', '', '']);
+    rows.push([]);
+  }
+  const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'trial-balance-' + report.asOfDate + '.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 function errorText(error) {
   return error?.body?.detail || error?.message || 'The trial balance could not be loaded.';
 }
@@ -60,6 +95,9 @@ export default function AccountingTrialBalance({ enabled = false }) {
         </label>
         <button className="quiet-button" type="button" onClick={() => setReload(value => value + 1)} disabled={loading || !asOfDate}>
           {loading ? 'Loading…' : 'Refresh'}
+        </button>
+        <button className="quiet-button" type="button" onClick={() => exportTrialBalanceCsv(report)} disabled={loading || !currencies.length}>
+          Export CSV
         </button>
       </div>
     </div>
