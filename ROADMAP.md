@@ -650,4 +650,4 @@ This update supersedes earlier entries in this document that describe discount/r
 - [x] Label supplier invoice, supplier payment, expense bill and expense payment source events in the existing Accounting activity panel.
 - [x] Update panel guidance to include supplier invoice recognition and expense bill/payment accounting coverage.
 - [x] Reuse the existing status distribution, attempt history, journal reference and safe retry UI; no duplicate sidebar page is added.
-- [ ] Exact-head frontend CI and merge pending.
+- [x] Frontend PR #131 merged to `main` as `6f545a9da4ada97650ccef0037ed9564d4692228`; exact-head CI run #53128208284 and post-merge CI run #53128282833 passed.
