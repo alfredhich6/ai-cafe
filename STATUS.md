@@ -610,3 +610,10 @@ This update supersedes earlier entries in this document that describe discount/r
 - Added a status summary for the latest source-posting events: posted, blocked, excluded and other, with a proportional status bar.
 - The visualization is explicitly event-count based, not monetary value, and identifies that it summarizes only the latest rows returned by the API.
 - Added a supplier-payment source label and updated source coverage copy. Frontend CI pending; local browser verification deferred.
+
+
+## Accounting source-posting visibility update (2027-01-01)
+
+- Updated the existing Accounting source-posting panel to name supplier invoices and expense bills/payments explicitly.
+- The existing health summary, attempt history, journal links and Manager retry controls continue to serve all source event types; this is a focused label/help-text update, not a new Accounting page.
+- Frontend PR/CI pending. Local browser verification remains deferred.
