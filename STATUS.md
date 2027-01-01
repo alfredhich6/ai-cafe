@@ -451,24 +451,21 @@ The planned Inventory coding scope is implemented and merged across frontend and
 - Backend contract changes and both database migration tracks are on the matching backend feature branch. Frontend CI and local browser verification are pending.
 
 
-## Finance — Discounts and refunds (in progress)
-- Added Manager-only discount and refund controls inside existing Orders cards; no sidebar item was added.
-- Supports order-level and item-level fixed/percentage discounts, reason capture, discounted totals, and an audit history showing the actor and timestamp.
-- Supports partial and full refunds for completed paid orders, showing the collected amount, prior refunds and remaining refundable balance.
-- Finance dashboard now separates gross subtotal, discounts, net sales after discounts and refund activity, including refund audit rows. Backend CI/merge and local browser verification remain pending; discount reversal/amendment workflow is still outstanding.
+## Finance — Discounts and refunds (implemented and merged)
+- Manager-only order-level and item-level fixed/percentage discounts are available before completion, with required reasons and immutable audit history.
+- Partial/full refunds are recorded for completed paid orders and cannot exceed the amount collected. Refunds do not automatically restore Inventory or reverse ingredient COGS.
+- Finance reporting separates gross subtotal, discounts, net sales after discounts and refund activity.
+- Backend PR #82 and frontend PR #108 merged; exact-head CI passed.
 
+## Finance discount/refund retry protection (implemented and merged)
+- Request UUIDs and persisted payload fingerprints make identical retries idempotent; changed-payload reuse is rejected.
+- Backend PR #83 and frontend PR #109 merged; exact-head CI passed. Local Windows SQLite/browser verification remains deferred.
 
-## Finance discount/refund retry protection — implementation in review
-- Discount and refund forms generate a request UUID and reuse it when the same submission is retried after a network or server error.
-- Editing any submitted field clears the previous UUID so the changed payload receives a new key. Successful submissions clear the key.
-- Backend fingerprint validation and unique request-ID persistence are being added in the paired backend change. CI and merge are pending; no local browser or SQLite verification is claimed.
-
-
-## Auditable discount reversals — in progress
-- Manager order cards can reverse an original order-level or item-level discount before order completion.
-- Reversal requires a reason, reuses the same request ID on retries, and is displayed as a separate compensating audit entry linked to the original discount. The original discount history is retained.
-- A discount already reversed cannot be reversed again. Backend CI and frontend CI are pending; no local browser or SQLite verification is claimed.
-
+## Auditable discount reversals (implemented and merged)
+- Managers can reverse an original order/item discount before completion with a required reason. The original remains immutable and a linked compensating audit entry records the reversal.
+- Each original discount can be reversed once; reversal requests are idempotent.
+- Backend PR #84 and frontend PR #110 merged; exact-head and post-merge workflows passed.
+- Local Windows SQLite and browser end-to-end testing is intentionally deferred until the owner requests the local test phase.
 
 ## Finance milestone update — Discounts and Refunds complete (2026-12-31)
 
