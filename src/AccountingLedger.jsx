@@ -446,6 +446,6 @@ export default function AccountingLedger({ enabled = false, onRefresh }) {
       </form>}
     </section>
     <AccountingSourcePostings enabled={enabled} />
-    <p className="finance-footnote">Automatic posting currently covers sales, tenders and refunds only. Inventory/COGS, Purchasing, supplier payments, expenses, cash closeouts, period controls and formal financial statements are not yet enabled. Do not treat this screen as a complete accounting report.</p>
+    <p className="finance-footnote">Automatic posting currently covers sales, tenders and refunds; actual Inventory COGS; and valued Inventory receipts, waste and stock-count adjustments. Estimated shortage costs are not posted as Inventory asset reductions. Purchasing supplier invoices/payments, expenses and cash closeouts are not yet integrated. Period controls and formal financial statements are also pending. Do not treat this screen as a complete accounting report.</p>
   </section>;
 }
